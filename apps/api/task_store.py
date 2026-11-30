@@ -4,8 +4,12 @@ import json
 from collections.abc import Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
+from functools import partial
 from time import monotonic
 from uuid import uuid4
+
+from research_core import observability
+from research_core.pipeline_metrics import model_event, task_transition
 
 from .business_store import BusinessStore, Connection, TaskError, now
 
@@ -220,26 +224,41 @@ class TaskStore(BusinessStore):
                 raise TaskError("RATE_LIMITED", "此账号的查证或深研在途任务已达上限，请稍后重试。")
         db.execute(
             """INSERT INTO tasks (id, knowledge_base_id, kind, status, stage, created_at, payload,
-                   conversation_id, document_id, request_key, retry_of, resume_of, owner_id)
-               VALUES (?, ?, ?, 'queued', 'queued', ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (task_id, kb_id, kind, created, encode(payload), conversation_id, document_id, request_key, retry_of, resume_of, owner_id),
+                   conversation_id, document_id, request_key, retry_of, resume_of, owner_id, request_id)
+               VALUES (?, ?, ?, 'queued', 'queued', ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (task_id, kb_id, kind, created, encode(payload), conversation_id, document_id, request_key, retry_of, resume_of, owner_id,
+             observability.request_id() or task_id),
         )
         if conversation_id and retry_of is None:
             db.execute(
                 "INSERT INTO messages(id,conversation_id,role,content,created_at,task_id,citations,status) VALUES (?, ?, 'user', ?, ?, ?, '[]', 'completed')",
                 (uuid4().hex, conversation_id, payload["question"], created, task_id),
             )
-        self._event(db, task_id, "progress", {"stage": "queued"})
-        return public_task(self._row(db, task_id))
+        occurred_at = self._event(db, task_id, "progress", {"stage": "queued"})
+        task = self._row(db, task_id)
+        self._transition(db, task, "task.dispatched", "queued", occurred_at)
+        return public_task(task)
 
     @staticmethod
-    def _event(db: Connection, task_id: str, event_type: str, data: dict) -> None:
+    def _transition(db, task, name, status, occurred_at, *, worker_id=None):
+        # Freeze scalar fields only. Never attach the prompt, result or DB row to a log.
+        mode = "ingest" if task["kind"] == "ingest" else json.loads(task["payload"]).get("mode", "rag")
+        db.telemetry_after_commit.append(partial(
+            task_transition, name, request_id=task["request_id"] or task["id"], task_id=task["id"],
+            worker_id=worker_id or task["leased_by"], lane=task["lane"], mode=mode, status=status,
+            created_at=task["created_at"], occurred_at=occurred_at,
+        ))
+
+    @staticmethod
+    def _event(db: Connection, task_id: str, event_type: str, data: dict) -> str:
+        occurred_at = now()
         db.execute(
             """INSERT INTO run_events
                SELECT ?, COALESCE(MAX(seq), 0)+1, ?, ?, ? FROM run_events WHERE task_id=?""",
-            (task_id, event_type, encode(data), now(), task_id),
+            (task_id, event_type, encode(data), occurred_at, task_id),
         )
         db.changed_tasks.add(task_id)
+        return occurred_at
 
     def list_tasks(self, kb_id: str | None, *, owner_id: str = "demo") -> list[dict]:
         with self.connection() as db:
@@ -328,6 +347,12 @@ class TaskStore(BusinessStore):
                 **work, "report": report,
             }
 
+    def queue_counts(self) -> dict[tuple[str, str], int]:
+        with self.connection() as db:
+            rows = db.execute("""SELECT lane,status,count(*) AS n FROM tasks
+                                 WHERE status IN ('queued','running') GROUP BY lane,status""")
+            return {(row["lane"], row["status"]): row["n"] for row in rows}
+
     def claim(self, lane: str, *, leased_by: str | None = None, lease_seconds: float = 30) -> dict | None:
         # "answer" is retained for legacy offline callers; service loops select an exact lane.
         if lane not in {"answer", "fast", "slow", "ingest"}:
@@ -349,9 +374,12 @@ class TaskStore(BusinessStore):
                            (stage, leased_by or uuid4().hex, lease_seconds, task_id))
             else:
                 db.execute("UPDATE tasks SET status='running', stage=? WHERE id=?", (stage, task_id))
-            self._event(db, task_id, "progress", {"stage": stage})
-            return {**public_task(self._row(db, task_id)), "payload": json.loads(task["payload"]),
-                    "owner_id": task["owner_id"]}
+            occurred_at = self._event(db, task_id, "progress", {"stage": stage})
+            claimed = self._row(db, task_id)
+            self._transition(db, claimed, "task.claimed", "running", occurred_at, worker_id=leased_by)
+            return {**public_task(claimed), "payload": json.loads(task["payload"]), "owner_id": task["owner_id"],
+                    "lane": task["lane"], "worker_id": leased_by or claimed["leased_by"],
+                    "request_id": task["request_id"] or task_id}
 
     def renew(self, task_id: str, owner: str, seconds: float) -> bool:
         with self.connection(write=True) as db:
@@ -426,6 +454,8 @@ class TaskStore(BusinessStore):
             if stage is not None:
                 db.execute("UPDATE tasks SET stage=? WHERE id=?", (stage, task_id))
             self._event(db, task_id, event_type, data)
+            if event_type in {"model.completed", "graph.decision"}:
+                db.telemetry_after_commit.append(partial(model_event, event_type, data))
 
     def request_cancel(self, task_id: str) -> dict:
         with self.connection(write=True) as db:
@@ -463,6 +493,8 @@ class TaskStore(BusinessStore):
                 return False
             status, error = ("cancelled", cancelled) if task["cancel_requested"] else ("interrupted", interrupted)
             self._settle(db, task, status, error, reconcile)
+            if task["status"] == "running":
+                self._transition(db, task, "task.lease_recovered", status, now())
             return True
 
     def settle_stopped(self, task_id: str, status: str, error: dict, reconcile, cancelled: dict) -> None:
@@ -514,7 +546,8 @@ class TaskStore(BusinessStore):
                 "INSERT INTO messages(id,conversation_id,role,content,created_at,task_id,citations,status) VALUES (?, ?, 'assistant', ?, ?, ?, ?, 'completed')",
                 (uuid4().hex, task["conversation_id"], result["answer"], now(), task["id"], encode(result["citations"])),
             )
-        self._event(db, task["id"], stage, error or {"stage": stage})
+        occurred_at = self._event(db, task["id"], stage, error or {"stage": stage})
+        self._transition(db, task, "task.terminal", status, occurred_at)
 
     def retry(self, task_id: str, *, regenerate: bool = False) -> dict:
         with self.connection(write=True) as db:

@@ -17,6 +17,8 @@ from uuid import uuid4
 from dotenv import dotenv_values
 from pydantic import Field, FiniteFloat, ValidationError
 
+from . import observability
+from .pipeline_metrics import HYBRID_SEARCH, QDRANT_DEGRADATIONS, RERANK, cache_event
 from .contracts import ContractModel, Evidence, SearchRequest, SearchResult, SourceReadRequest
 from .documents import DOCUMENT_FORMATS, ParsedDocument, parse_snapshot
 from .library_index import QdrantIndex, focus_index, lexical_query, lexical_terms, reciprocal_ranks
@@ -517,6 +519,7 @@ class Library:
                 try:
                     ranking = CachedRanking.model_validate_json(slot.value)
                 except ValidationError:
+                    cache_event("retrieval", "degraded")
                     ranking = None
                 if ranking is not None:
                     # A hit carries no document body. Recheck active membership
@@ -525,9 +528,11 @@ class Library:
                         valid = _active_candidates(db, knowledge_base_id, generations, [eid for eid, _ in ranking.matches])
                     results = [Evidence.model_validate_json(valid[eid]).model_copy(update={"score": score})
                                for eid, score in ranking.matches if eid in valid]
+                    cache_event("retrieval", "hit")
                     return LibrarySearchResult(query=request.query, results=results,
                                                truncated=ranking.truncated, degraded=False)
 
+            cache_event("retrieval", "miss")
             result = self._search_generations(knowledge_base_id, generations, request)
             if slot.owns_lock and not result.degraded:
                 slot.publish = CachedRanking(matches=[(item.evidence_id, item.score) for item in result.results],
@@ -535,16 +540,32 @@ class Library:
             return result
 
     def _search_generations(self, knowledge_base_id: str, generations: list[str], request: SearchRequest) -> LibrarySearchResult:
+        status = "error"
+        try:
+            with HYBRID_SEARCH.time():
+                result = self._hybrid_search(knowledge_base_id, generations, request)
+            status = "degraded" if result.degraded else "ok"
+            return result
+        finally:
+            observability.event("retrieval.completed", status=status)
+
+    def _hybrid_search(self, knowledge_base_id: str, generations: list[str], request: SearchRequest) -> LibrarySearchResult:
         match = lexical_query(request.query)
         with self._connection() as db:
             lexical = _lexical_candidates(db, match, generations) if match else []
         degraded = False
         try:
             vector = self._embedder.embed_query(request.query).tolist()
-            semantic = self._vectors.search(generations, vector, _CANDIDATE_COUNT)
         except Exception:
             semantic = []
             degraded = True
+        else:
+            try:
+                semantic = self._vectors.search(generations, vector, _CANDIDATE_COUNT)
+            except Exception:
+                QDRANT_DEGRADATIONS.inc()
+                semantic = []
+                degraded = True
         ranked = reciprocal_ranks(lexical, semantic)
         if not ranked:
             return LibrarySearchResult(query=request.query, results=[], truncated=False, degraded=degraded)
@@ -557,7 +578,8 @@ class Library:
         if self._reranker is not None and min(self._rerank_depth, len(results)) > 1:
             head = results[:self._rerank_depth]
             try:
-                order = rerank_order(self._reranker, request.query, [item.retrieval_text for item in head])
+                with RERANK.time():
+                    order = rerank_order(self._reranker, request.query, [item.retrieval_text for item in head])
                 results[:len(head)] = [head[i] for i in order]
             except Exception:
                 degraded = True

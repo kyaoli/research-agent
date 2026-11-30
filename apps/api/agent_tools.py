@@ -15,7 +15,7 @@ from typing import Annotated, TYPE_CHECKING
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, model_validator
 
-from research_core import Library, LibraryError
+from research_core import Library, LibraryError, observability
 from research_core.research import RESEARCH_FETCH_URLS, RESEARCH_TOOLS
 
 from .task_store import TaskError, TaskStore, encode, notebook_observation
@@ -175,6 +175,8 @@ class ToolSession:
     token: str = field(repr=False)
     deadline: float
     owner_id: str | None = None
+    request_id: str | None = None
+    worker_id: str | None = None
     research: bool = False
     calls: int = 0
     busy: bool = False
@@ -199,6 +201,7 @@ class AgentTools:
             date_from=date.fromisoformat(payload["web_date_from"]) if payload["web_date_from"] else None,
             date_to=date.fromisoformat(payload["web_date_to"]) if payload["web_date_to"] else None,
             explicit_urls=question_urls(payload["question"]), token=secrets.token_urlsafe(32), deadline=deadline,
+            request_id=task.get("request_id"), worker_id=task.get("worker_id"),
             owner_id=task.get("owner_id"), research=payload.get("mode") == "research",
             resume_ancestors=self.store.resume_ancestors(task["id"]) if task.get("resume_of") else (),
             web_retry_ancestors=self.store.web_retry_ancestors(task["id"]) if task.get("retry_of") and payload["allow_web"] else (),
@@ -278,7 +281,11 @@ class AgentTools:
 
         session.busy = True
         try:
-            work = asyncio.create_task(self._run(session, arguments))
+            # A runner reaches this method over a new HTTP request. The authenticated
+            # session holds the original submission identity and originating worker.
+            with observability.context(request_id=session.request_id or session.task_id, task_id=session.task_id,
+                                       lane="slow", worker_id=session.worker_id):
+                work = asyncio.create_task(self._run(session, arguments))
             try:
                 while True:
                     remaining = session.deadline - time.monotonic()

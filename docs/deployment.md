@@ -1,5 +1,7 @@
 # 参考项目的体验部署记录
 
+发布仓阶段 3 的采集端口、日志关联与容量实测见[多用户架构](multi-user-architecture.md)和[并发压测报告](load-test-report.md)。
+
 发布仓阶段 2 支持独立 API、多车道 Worker 和 Redis。启动与隔离联调见[阶段 2 验收](stage2-workers-redis.md)。
 
 发布仓现版通过 PostgreSQL 持久化业务状态，工作台需要登录。下方单用户地址、SQLite 工作流及评测结果是历史部署记录。本次在独立实例验收，现有运行服务未切换。[新版配置、迁移与验收](postgres-tenancy.md)

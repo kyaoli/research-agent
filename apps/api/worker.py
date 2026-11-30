@@ -15,7 +15,7 @@ from uuid import uuid4
 import psycopg
 from psycopg_pool import PoolClosed
 
-from research_core import Library, LibraryError
+from research_core import Library, LibraryError, observability
 
 from .agent_tools import AgentTools, MAX_TOOL_CALLS, citation_labels
 from research_core.research import (
@@ -187,6 +187,11 @@ class TaskWorker:
                 raise LeaseLost()
 
     async def execute(self, task: dict) -> None:
+        with observability.context(request_id=task.get("request_id") or task["id"], task_id=task["id"],
+                                   lane=task.get("lane"), worker_id=task.get("worker_id")):
+            await self._execute(task)
+
+    async def _execute(self, task: dict) -> None:
         try:
             if task["kind"] == "ingest":
                 await self.ingest(task)

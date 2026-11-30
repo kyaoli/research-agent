@@ -111,7 +111,7 @@ python3 scripts/stage1.py serve
 .venv/bin/python -m apps.api.stage1 worker --fast-workers 0 --slow-workers 2 --ingest-workers 0
 ```
 
-车道容量、租约恢复、Redis 降级与故障验收见[阶段 2 技术验收](docs/stage2-workers-redis.md)。
+多用户权限、调度与 Prometheus 采集见[在线架构](docs/multi-user-architecture.md)，四组并发对照数据见[压测报告](docs/load-test-report.md)。车道容量、租约恢复、Redis 降级与故障验收见[阶段 2 技术验收](docs/stage2-workers-redis.md)。
 
 启动后在浏览器打开 `http://<RESEARCH_BIND_HOST>:18111/`，注册、登录或点击「一键体验 Demo」后即可**创建资料库 → 上传文档 → 等待可检索 → 选择模式提问 → 点击引用核对原文**。
 

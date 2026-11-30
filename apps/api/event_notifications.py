@@ -12,6 +12,8 @@ from redis.exceptions import RedisError
 
 from research_core.shared_cache import redis_client
 
+from apps.observability import SSE_CONNECTIONS
+
 
 class EventNotifications:
     def __init__(self, url: str | None, namespace: str):
@@ -35,9 +37,11 @@ class EventNotifications:
         event = asyncio.Event()
         listeners = self.waiters[task_id]
         listeners.add(event)
+        SSE_CONNECTIONS.inc()
         try:
             yield event
         finally:
+            SSE_CONNECTIONS.dec()
             listeners.remove(event)
             if not listeners:
                 del self.waiters[task_id]
@@ -45,6 +49,7 @@ class EventNotifications:
     def _wake_all(self):
         for listeners in self.waiters.values():
             for event in listeners:
+                event.reason = "reconnect"
                 event.set()
 
     async def listen(self):
@@ -70,6 +75,7 @@ class EventNotifications:
                                 self._wake_all()
                             elif message["type"] == "message":
                                 for event in self.waiters.get(message["data"], ()):
+                                    event.reason = "notification"
                                     event.set()
                 except (RedisError, OSError):
                     pass
@@ -84,7 +90,8 @@ class EventNotifications:
         try:
             await asyncio.wait_for(event.wait(), min(delay, max(0, heartbeat_in)))
         except TimeoutError:
-            pass
+            return "poll"
+        return event.reason
 
     def close(self):
         if self.publisher is not None:

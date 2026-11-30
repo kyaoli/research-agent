@@ -1,5 +1,6 @@
 """Store task-scoped web candidates and references to immutable page snapshots."""
 
+import asyncio
 import json
 import sqlite3
 from collections.abc import Callable, Sequence
@@ -14,6 +15,8 @@ from uuid import uuid4
 
 from pydantic import ValidationError
 
+from . import observability
+from .pipeline_metrics import WEB_FETCH, cache_event
 from .contracts import ContractModel, Locator, SourceReadRequest
 from .documents import _split_text, _text_chunks
 from .library_index import focus_index
@@ -246,7 +249,21 @@ class WebResearch:
         self, target: PublicURL, scope: WebScope, owner: str, deadline: float | None,
     ) -> CachedPage:
         async def fetch() -> CachedPage:
-            page = await self._provider.fetch(target.canonical, deadline=deadline)
+            started = monotonic()
+            status = "error"
+            try:
+                page = await self._provider.fetch(target.canonical, deadline=deadline)
+                status = "ok"
+            except WebError as error:
+                if error.code == "TIMEOUT":
+                    status = "timeout"
+                raise
+            except asyncio.CancelledError:
+                status = "cancelled"
+                raise
+            finally:
+                WEB_FETCH.labels(status).observe(monotonic() - started)
+                observability.event("web.fetch", status=status)
             return CachedPage(title=page.title, markdown=page.markdown, fetched_at=datetime.now(UTC))
 
         if self.cache is None:
@@ -260,9 +277,13 @@ class WebResearch:
             _check_deadline(deadline)
             if slot.value is not None:
                 try:
-                    return CachedPage.model_validate_json(slot.value)
+                    page = CachedPage.model_validate_json(slot.value)
                 except ValidationError:
-                    pass
+                    cache_event("web", "degraded")
+                else:
+                    cache_event("web", "hit")
+                    return page
+            cache_event("web", "miss")
             page = await fetch()
             if slot.owns_lock:
                 slot.publish = page.model_dump_json()

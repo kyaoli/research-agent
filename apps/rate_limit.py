@@ -11,6 +11,8 @@ from uuid import uuid4
 from redis.exceptions import RedisError
 from starlette.responses import JSONResponse
 
+from apps.observability import RATE
+from research_core.observability import event
 from research_core.shared_cache import redis_client
 
 
@@ -64,6 +66,14 @@ class RateLimiter:
         if self.redis is not None:
             self.redis.close()
 
+    @staticmethod
+    def _decision(group, retry_after, backend):
+        outcome = "rejected" if retry_after else "allowed"
+        RATE.labels(group, outcome, backend).inc()
+        event("rate.decision", group=group, outcome=outcome, backend=backend)
+        if retry_after:
+            raise RateExceeded(int(retry_after))
+
     def check(self, group: str, identity: str) -> None:
         limit = self.limits[group]
         digest = sha256(identity.encode()).hexdigest()
@@ -76,9 +86,7 @@ class RateLimiter:
             except RedisError:
                 self._retry_at = monotonic() + 1
             else:
-                if retry_after:
-                    raise RateExceeded(int(retry_after))
-                return
+                return self._decision(group, retry_after, "redis")
 
         # Bounded per-process fallback. No globally shared decisions are
         # possible during a partition; in-flight task quotas still live in PG.
@@ -90,6 +98,9 @@ class RateLimiter:
                 self._recent.popitem(last=False)
             while history and history[0] <= now - WINDOW_SECONDS:
                 history.popleft()
+            retry_after = 0
             if len(history) >= limit:
-                raise RateExceeded(max(1, ceil(history[0] + WINDOW_SECONDS - now)))
-            history.append(now)
+                retry_after = max(1, ceil(history[0] + WINDOW_SECONDS - now))
+            else:
+                history.append(now)
+        self._decision(group, retry_after, "local")

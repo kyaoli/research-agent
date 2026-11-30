@@ -1,8 +1,10 @@
 """Transactional business storage shared by accounts and the task queue."""
+from collections.abc import Callable
 from contextlib import closing, contextmanager
 from datetime import UTC, datetime, timedelta
 import hashlib
 import hmac
+import logging
 from pathlib import Path
 import re
 import secrets
@@ -90,6 +92,7 @@ class Connection:
         # checks for retries/admission while serializing edits to the same row.
         self.for_update = " FOR NO KEY UPDATE" if postgres and write else ""
         self.changed_tasks: set[str] = set()
+        self.telemetry_after_commit: list[Callable[[], None]] = []
 
     def execute(self, sql, params=()):
         if self.postgres:
@@ -149,7 +152,11 @@ class BusinessStore:
                 # schema modification locks on tables that the workers are using.
                 if db.execute("SELECT to_regclass('business_schema') AS version_table").fetchone()["version_table"]:
                     version = db.execute("SELECT version FROM business_schema WHERE singleton=1").fetchone()
+                    if version and version["version"] == 3:
+                        return
                     if version and version["version"] == 2:
+                        db.execute("ALTER TABLE tasks ADD COLUMN request_id TEXT")
+                        db.execute("UPDATE business_schema SET version=3 WHERE singleton=1")
                         return
                     raise ValueError("Unsupported business schema version.")
             for statement in _SCHEMA.split(";"):
@@ -165,7 +172,7 @@ class BusinessStore:
             if db.postgres:
                 db.execute("""CREATE TABLE business_schema (
                     singleton INTEGER PRIMARY KEY CHECK(singleton=1), version INTEGER NOT NULL)""")
-                db.execute("INSERT INTO business_schema VALUES (1,2)")
+                db.execute("INSERT INTO business_schema VALUES (1,3)")
 
     @classmethod
     def postgres(cls, dsn: str, *, pool_size: int = 8, slow_quota: int = 2):
@@ -179,7 +186,7 @@ class BusinessStore:
         mode = "payload::jsonb ->> 'mode'" if db.postgres else "json_extract(payload, '$.mode')"
         lane = f"CASE WHEN kind='ingest' THEN 'ingest' WHEN {mode} IN ('agent','research') THEN 'slow' ELSE 'fast' END"
         storage = "STORED" if db.postgres else "VIRTUAL"
-        columns = {"lane": f"TEXT GENERATED ALWAYS AS ({lane}) {storage}", "leased_by": "TEXT",
+        columns = {"lane": f"TEXT GENERATED ALWAYS AS ({lane}) {storage}", "leased_by": "TEXT", "request_id": "TEXT",
                    "lease_expires_at": "TIMESTAMPTZ" if db.postgres else "TEXT"}
         if db.postgres:
             # Avoid AccessExclusiveLock on every process startup after the initial upgrade.
@@ -215,6 +222,13 @@ class BusinessStore:
                 transaction = Connection(db, postgres=False, write=write)
                 yield transaction
                 db.commit()
+        for callback in transaction.telemetry_after_commit:
+            try:
+                callback()
+            except Exception:
+                # A measurement failure must not turn a committed write into a
+                # failed request or suppress the durable event's SSE notification.
+                logging.getLogger(__name__).warning("Could not record workbench task telemetry")
         if self.notify_event is not None:
             for task_id in transaction.changed_tasks:
                 self.notify_event(task_id)

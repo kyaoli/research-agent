@@ -338,3 +338,23 @@ def test_document_and_historical_evidence_inherit_library_visibility(library):
     with pytest.raises(LibraryError) as denied:
         library.require_document(public.id, "alice", write=True)
     assert denied.value.code == "FORBIDDEN"
+
+
+def test_qdrant_degradations_only_count_vector_origin_failure(library, monkeypatch):
+    from prometheus_client import REGISTRY
+
+    kb = library.create_knowledge_base("metrics")
+    doc, _ = upload(library, kb, "voltage one\n\nvoltage two")
+    library.ingest(doc.id)
+    baseline = REGISTRY.get_sample_value("research_qdrant_degradations_total")
+    origins = REGISTRY.get_sample_value("research_hybrid_search_seconds_count")
+    library._vectors.fail_search = True
+    assert library.search(kb.id, "voltage").degraded
+
+    def unavailable(query):
+        raise RuntimeError()
+
+    monkeypatch.setattr(library._embedder, "embed_query", unavailable)
+    assert library.search(kb.id, "voltage").degraded
+    assert REGISTRY.get_sample_value("research_qdrant_degradations_total") == baseline + 1
+    assert REGISTRY.get_sample_value("research_hybrid_search_seconds_count") == origins + 2

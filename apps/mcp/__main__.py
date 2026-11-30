@@ -10,6 +10,7 @@ from contextlib import redirect_stdout
 import uvicorn
 
 from research_core import LibraryError
+from research_core.observability import service_logging
 
 from .config import load_service
 from .server import bind_address, create_http_app, run_stdio
@@ -33,6 +34,7 @@ def _http_host() -> str:
     return str(local)
 
 
+@service_logging()
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--transport", choices=("stdio", "streamable-http"), default="stdio")
@@ -49,9 +51,13 @@ def main() -> int:
             except ValueError:
                 raise ValueError("RESEARCH_MCP_PORT must be an integer.") from None
             app = create_http_app(service, host=host, port=port, token=os.environ.get("RESEARCH_MCP_TOKEN", ""))
-            uvicorn.run(app, host=host, port=port, access_log=False, proxy_headers=False)
-    except (ValueError, LibraryError) as error:
-        print(error, file=sys.stderr)
+            uvicorn.run(app, host=host, port=port, access_log=False, proxy_headers=False, use_colors=False)
+    except LibraryError as error:
+        message = error.message if error.code == "MIGRATION_REQUIRED" else "Unable to initialize the research library."
+        print(message, file=sys.stderr)
+        return 1
+    except ValueError:
+        print("Invalid MCP configuration. Check the binding, credentials, scope and model settings.", file=sys.stderr)
         return 1
     except Exception:
         print("Unable to start the research MCP server. Check its configuration and data access.", file=sys.stderr)

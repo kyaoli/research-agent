@@ -184,3 +184,55 @@ def test_expired_loader_cannot_overwrite_new_result(libraries):
             live.publish = "current"
         stale.publish = "expired"
     assert first.cache.client.get(key) == b"current"
+
+
+def test_cache_events_measure_effective_hits_waiters_and_redis_fallback(libraries, monkeypatch):
+    from prometheus_client import REGISTRY
+
+    def samples():
+        return {outcome: REGISTRY.get_sample_value("research_cache_events_total",
+                                                   {"cache": "retrieval", "event": outcome}) or 0
+                for outcome in ("hit", "miss", "degraded", "wait")}
+
+    first, second = libraries
+    kb = first.create_knowledge_base("private")
+    ingest(first, kb, "voltage one\n\nvoltage two")
+    # Hold the loader inside embedding until the other process observes its Redis lock.
+    entered, release, contended = threading.Event(), threading.Event(), threading.Event()
+    embed = first._embedder.embed_query
+    claim = second.cache._claim
+
+    def pause_embedding(query):
+        entered.set()
+        assert release.wait(5)
+        return embed(query)
+
+    def signal_waiter(*args):
+        result = claim(*args)
+        if not result:
+            contended.set()
+        return result
+
+    baseline = samples()
+    with monkeypatch.context() as patch, ThreadPoolExecutor(2) as pool:
+        patch.setattr(first._embedder, "embed_query", pause_embedding)
+        patch.setattr(second.cache, "_claim", signal_waiter)
+        cold = pool.submit(first.search, kb.id, "voltage")
+        assert entered.wait(5)
+        waiter = pool.submit(second.search, kb.id, "voltage")
+        try:
+            assert contended.wait(5)
+        finally:
+            release.set()
+        assert cold.result() == waiter.result()
+
+    first.search(kb.id, "voltage")
+
+    def unavailable(*args):
+        raise RedisTimeout()
+
+    monkeypatch.setattr(second.cache.client, "eval", unavailable)
+    second.search(kb.id, "voltage")
+    assert {key: value - baseline[key] for key, value in samples().items()} == {
+        "miss": 2, "hit": 2, "wait": 1, "degraded": 1,
+    }

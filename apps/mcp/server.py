@@ -23,6 +23,7 @@ from starlette.responses import Response
 from starlette.routing import Route
 from starlette.types import Receive, Scope, Send
 
+from apps.observability import ObservedApplication, metrics_response
 from apps.rate_limit import RateExceeded, RateLimiter, rate_response
 
 from .service import TOOL_DESCRIPTIONS, TOOL_INPUTS, ResearchService, tool_error
@@ -116,6 +117,12 @@ class _HttpEndpoint:
             credentials = headers.getlist("authorization")
             scheme, _, token = credentials[0].partition(" ") if len(credentials) == 1 else ("", "", "")
             if scheme.lower() == "bearer" and compare_digest(token.encode("latin-1"), self.token):
+                if scope["path"] == "/metrics":
+                    if scope["method"] in {"GET", "HEAD"}:
+                        response = await asyncio.to_thread(metrics_response)
+                    else:
+                        response = Response(status_code=405, headers={"Allow": "GET, HEAD"})
+                    return await response(scope, receive, send)
                 if scope["method"] == "POST":
                     try:
                         await asyncio.to_thread(self.rate.check, "mcp", self.owner_id)
@@ -138,6 +145,10 @@ def bind_address(host: str):
     return address
 
 
+class ObservedMCPApp(ObservedApplication, Starlette):
+    pass
+
+
 def create_http_app(service: ResearchService, *, host: str, port: int, token: str) -> Starlette:
     address = bind_address(host)
     if not 1024 <= port <= 65535:
@@ -158,6 +169,6 @@ def create_http_app(service: ResearchService, *, host: str, port: int, token: st
             rate.close()
 
     endpoint = _HttpEndpoint(manager, authority, token, rate, service.owner_id)
-    app = Starlette(routes=[Route("/mcp", endpoint)], lifespan=lifespan)
+    app = ObservedMCPApp(routes=[Route("/mcp", endpoint), Route("/metrics", endpoint)], lifespan=lifespan)
     app.router.redirect_slashes = False
     return app

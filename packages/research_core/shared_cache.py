@@ -14,6 +14,8 @@ from redis.backoff import NoBackoff
 from redis.exceptions import RedisError
 from redis.retry import Retry
 
+from .pipeline_metrics import cache_event
+
 
 def redis_client(url: str) -> Redis:
     return Redis.from_url(
@@ -48,6 +50,7 @@ class CacheSlot:
     value: bytes | None = None
     publish: str | None = None
     owns_lock: bool = False
+    waited: bool = False
 
 
 class SharedCache:
@@ -59,36 +62,45 @@ class SharedCache:
         self.prefix = f"ra:v2:cache:{namespace}"
         self._retry_after = 0.0
 
-    def _claim(self, key: str, token: str, slot: CacheSlot) -> bool:
+    def _claim(self, key: str, token: str, slot: CacheSlot, cache: str) -> bool:
         if time.monotonic() < self._retry_after:
+            cache_event(cache, "degraded")
             return True
         try:
             reply = self.client.eval(_CLAIM, 2, key, key + ":lock", token, self.lock_seconds * 1000)
         except RedisError:
+            cache_event(cache, "degraded")
             self._retry_after = time.monotonic() + 1
             return True
+        if reply[0] == 0 and not slot.waited:
+            slot.waited = True
+            cache_event(cache, "wait")
         if reply[0] == 1:
             slot.value = reply[1]
         slot.owns_lock = reply[0] == 2
         return reply[0] != 0
 
-    def _finish(self, key: str, token: str, slot: CacheSlot, ttl: int) -> None:
+    def _finish(self, key: str, token: str, slot: CacheSlot, ttl: int, cache: str) -> None:
         if slot.owns_lock:
             try:
                 self.client.eval(_FINISH, 2, key, key + ":lock", token, slot.publish or "", ttl)
             except RedisError:
+                cache_event(cache, "degraded")
                 self._retry_after = time.monotonic() + 1
 
     @contextmanager
     def slot(self, key: str, *, ttl: int) -> Iterator[CacheSlot]:
         token, slot = uuid4().hex, CacheSlot()
         deadline = time.monotonic() + self.lock_seconds
-        while not self._claim(key, token, slot) and time.monotonic() < deadline:
+        while not self._claim(key, token, slot, "retrieval"):
+            if time.monotonic() >= deadline:
+                cache_event("retrieval", "degraded")
+                break
             time.sleep(self.poll_seconds)
         try:
             yield slot
         finally:
-            self._finish(key, token, slot, ttl)
+            self._finish(key, token, slot, ttl, "retrieval")
 
     @asynccontextmanager
     async def async_slot(self, key: str, *, ttl: int, deadline: float | None) -> AsyncIterator[CacheSlot]:
@@ -96,10 +108,13 @@ class SharedCache:
         cutoff = time.monotonic() + self.lock_seconds
         if deadline is not None:
             cutoff = min(deadline, cutoff)
-        while not await asyncio.to_thread(self._claim, key, token, slot) and time.monotonic() < cutoff:
+        while not await asyncio.to_thread(self._claim, key, token, slot, "web"):
+            if time.monotonic() >= cutoff:
+                cache_event("web", "degraded")
+                break
             await asyncio.sleep(self.poll_seconds)
         try:
             yield slot
         finally:
             if slot.owns_lock:
-                await asyncio.to_thread(self._finish, key, token, slot, ttl)
+                await asyncio.to_thread(self._finish, key, token, slot, ttl, "web")

@@ -32,7 +32,9 @@ from starlette.staticfiles import StaticFiles
 from research_core import DeepSeekWebProvider, Library, LibraryError, WebError, WebResearch, WebScope
 
 from research_core.library import workbench_data_dir
+from research_core.observability import service_logging
 
+from apps.observability import ObservedApplication, SSE_READS, metrics_response
 from apps.rate_limit import RateExceeded, RateLimiter, rate_response
 
 from .__main__ import tailscale_host
@@ -206,6 +208,10 @@ def bridge_router(tools: AgentTools, store: TaskStore) -> APIRouter:
     return router
 
 
+class WorkbenchApp(ObservedApplication, FastAPI):
+    pass
+
+
 def create_stage1_app(
     library: Library,
     *,
@@ -272,7 +278,7 @@ def create_stage1_app(
             if owns_store:
                 store.close()
 
-    app = FastAPI(
+    app = WorkbenchApp(
         lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False,
     )
     app.add_middleware(RequestBoundary, host=host)
@@ -316,6 +322,10 @@ def create_stage1_app(
     @app.get("/health")
     async def health():
         return {"status": "ok"}
+
+    @app.get("/metrics")
+    def metrics():
+        return metrics_response(store)
 
     if worker_only:
         return app
@@ -540,10 +550,12 @@ def create_stage1_app(
         async def stream() -> AsyncIterator[str]:
             cursor = after or 0
             keepalive = time.monotonic() + 12
-            yield ": connected\n\n"
+            reason = "initial"
             with notifications.watch(task_id) as wake:
+                yield ": connected\n\n"
                 while True:
                     wake.clear()
+                    SSE_READS.labels(reason).inc()
                     events, done = await asyncio.to_thread(store.events_after, task_id, cursor)
                     if events or time.monotonic() >= keepalive:
                         try:
@@ -558,11 +570,12 @@ def create_stage1_app(
                         keepalive = time.monotonic() + 12
                     if done:
                         return
+                    reason = "drain"
                     if not events:
                         if time.monotonic() >= keepalive:
                             yield ": heartbeat\n\n"
                             keepalive = time.monotonic() + 12
-                        await notifications.wait(wake, keepalive - time.monotonic())
+                        reason = await notifications.wait(wake, keepalive - time.monotonic())
 
         return StreamingResponse(
             stream(), media_type="text/event-stream",
@@ -609,7 +622,17 @@ def create_stage1_app(
     return app
 
 
+@service_logging()
 def main(argv=()) -> int:
+    try:
+        return _main(argv)
+    except Exception:
+        # Server initialization can raise errors containing an invalid DSN or URL.
+        print("工作台启动失败，请核对绑定地址、数据库和本地模型配置。", file=sys.stderr)
+        return 1
+
+
+def _main(argv) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("role", nargs="?", choices=("dev", "api", "worker"), default="dev")
     parser.add_argument("--port", type=int, help="HTTP port (workers default to a private ephemeral bridge port)")
@@ -633,7 +656,8 @@ def main(argv=()) -> int:
             return 1
         library = Library.from_env(ROOT)
     except LibraryError as error:
-        print(error.message, file=sys.stderr)
+        message = error.message if error.code == "MIGRATION_REQUIRED" else "资料库启动失败，请核对检索配置。"
+        print(message, file=sys.stderr)
         return 1
     except (OSError, RuntimeError, ValueError):
         print("需要本机 Tailscale IPv4 和 1024 至 65535 之间的应用端口。", file=sys.stderr)
@@ -654,7 +678,7 @@ def main(argv=()) -> int:
             start_workers=args.role != "api", worker_only=worker_only, slots=slots,
         )
         server = uvicorn.Server(uvicorn.Config(
-            app, host=host, port=port, access_log=False, proxy_headers=False,
+            app, host=host, port=port, access_log=False, proxy_headers=False, use_colors=False,
             timeout_graceful_shutdown=10, limit_concurrency=64,
         ))
         server.run(sockets=[listener])
