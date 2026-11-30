@@ -14,6 +14,9 @@ def test_client_cancellation_keeps_cpu_search_permit_until_worker_exits():
     calls = []
 
     class SlowLibrary:
+        def require_knowledge_base(self, kb, owner_id):
+            assert (kb, owner_id) == ("allowed", "reader")
+
         def search(self, kb, query, document_ids, limit, *, authorized_document_ids):
             calls.append(query)
             entered.set()
@@ -21,7 +24,7 @@ def test_client_cancellation_keeps_cpu_search_permit_until_worker_exits():
             return LibrarySearchResult(query=query, results=[], truncated=False, degraded=False)
 
     async def exercise():
-        service = ResearchService(SlowLibrary(), {"allowed": []})
+        service = ResearchService(SlowLibrary(), {"allowed": []}, owner_id="reader")
 
         async def search(query):
             return await service.call("search_documents", {"knowledge_base_id": "allowed", "query": query}, owner="one")

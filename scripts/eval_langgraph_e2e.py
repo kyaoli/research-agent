@@ -3,11 +3,15 @@
 import argparse
 import hashlib
 import json
+import sys
 from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
 
-import httpx
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from scripts.workbench_eval import evaluation_client
 
 from evaluation.external.judge import run_provider
 from evaluation.external.judge_client import Settings, atomic_json
@@ -15,7 +19,6 @@ from evaluation.external.judge_material import case_gold, load_corpus
 from evaluation.external.review import CHECKS
 from research_core.report_review import number_tokens, review_report
 
-ROOT = Path(__file__).resolve().parents[1]
 STAGE_GOLD = ROOT / "tests/fixtures/stage2b/gold.json"
 EXTERNAL = ROOT / "evaluation/external"
 TRACKS = ("qasper", "community")
@@ -140,7 +143,7 @@ def capture_live(directory):
     """Cross-check the published report and review endpoints before shutting down the API."""
     receipts = {}
     _, _, origin, _ = (directory / "identity").read_text().splitlines()
-    with httpx.Client(base_url=origin, timeout=30, trust_env=False) as client:
+    with evaluation_client(origin) as client:
         def get(path):
             response = client.get(path)
             response.raise_for_status()

@@ -1,6 +1,6 @@
 """Hard-kill a disposable Stage 3 worker at persisted boundaries.
 
-This harness uses actual subprocesses and SQLite transactions. Its provider and
+This harness uses actual subprocesses and PostgreSQL transactions. Its provider and
 model runner are controlled fixtures. It uses no LLM or external vector service.
 """
 
@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 import os
+import secrets
 import signal
 import socket
 import subprocess
@@ -17,9 +18,14 @@ from pathlib import Path
 from uuid import uuid4
 
 import httpx
-
+from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from scripts.workbench_eval import isolated_postgres
+
+
 PEER = "tests.fixtures.stage3_fault_peer"
 FIRST = "https://example.com/battery/first"
 PENDING = "https://example.com/battery/pending"
@@ -39,7 +45,7 @@ def active_process(pid):
     stat = Path(f"/proc/{pid}/stat")
     try:
         return stat.read_text().rpartition(") ")[2].split()[0] not in ("Z", "X")
-    except FileNotFoundError:
+    except (FileNotFoundError, ProcessLookupError):
         return False
 
 
@@ -58,7 +64,9 @@ def main():
     results = {"data_directory": str(data), "port": args.port, "checks": {}, "status": "failed"}
     peer = None
 
-    with httpx.Client(base_url=f"http://{host}:{args.port}", timeout=5, trust_env=False) as client, \
+    settings = {**dotenv_values(ROOT / ".env"), **os.environ}
+    with isolated_postgres(settings.get("RESEARCH_TEST_DATABASE_URL")) as database_url, \
+         httpx.Client(base_url=f"http://{host}:{args.port}", timeout=5, trust_env=False) as client, \
          (output / "peer.log").open("w", encoding="utf-8") as log:
 
         def call(method, path, **kwargs):
@@ -76,7 +84,7 @@ def main():
         def start(phase):
             nonlocal peer
             assert peer is None
-            env = {**os.environ, "STAGE3_FAULT_DATA": str(data), "STAGE3_FAULT_PHASE": phase}
+            env = {**os.environ, "RESEARCH_DATABASE_URL": database_url, "STAGE3_FAULT_DATA": str(data), "STAGE3_FAULT_PHASE": phase}
             peer = subprocess.Popen([sys.executable, "-m", PEER, "server", host, str(args.port)],
                                     cwd=ROOT, env=env, stdout=log, stderr=log)
             until(healthy, f"{phase} peer startup")
@@ -112,6 +120,7 @@ def main():
 
         try:
             start("parse")
+            call("POST", "/api/auth/register", json={"username": "fault-test", "password": secrets.token_urlsafe(32)})
             kb = call("POST", "/api/knowledge-bases", json={"name": "Stage 3 isolated fault sweep"})
             upload = call("POST", "/api/documents", data={"knowledge_base_id": kb["id"]},
                           files={"file": ("battery.txt", b"Battery lasted 12 hours.", "text/plain")})

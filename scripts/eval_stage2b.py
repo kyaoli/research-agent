@@ -14,7 +14,7 @@ from uuid import uuid4
 
 import httpx
 
-from eval_stage2a import ROOT, request, save, wait_task
+from eval_stage2a import ROOT, evaluation_client, request, save, wait_task
 
 MODES = ("agent", "research")
 LIMITS = {
@@ -331,7 +331,7 @@ def main():
             run["summary"] = summarize(run)
             save(args.output, run)
 
-        with httpx.Client(base_url=run["base_url"], timeout=30, trust_env=False) as client:
+        with evaluation_client(run["base_url"]) as client:
             run_evaluation(client, args, gold, assets, run, flush)
         print(json.dumps(summarize(run), indent=2))
 

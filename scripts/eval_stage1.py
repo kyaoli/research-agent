@@ -7,6 +7,7 @@ This collects material for human claim review, not a universal truth grader.
 
 import argparse
 import json
+import sys
 import time
 from collections import Counter
 from datetime import datetime, timezone
@@ -14,9 +15,10 @@ from hashlib import sha256
 from math import ceil
 from pathlib import Path
 
-import httpx
-
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from scripts.workbench_eval import evaluation_client
 
 
 def save(path, value):
@@ -96,7 +98,7 @@ def main():
                 "Citations and refusal are checked structurally; claim correctness requires human review"],
         }
     report["dataset_sha256"] = dataset_hash
-    with httpx.Client(base_url=args.base_url, timeout=30, trust_env=False) as client:
+    with evaluation_client(args.base_url) as client:
         for name in dict.fromkeys(row["knowledge_base"] for row in gold["documents"]):
             if name not in report["knowledge_bases"]:
                 kb = request(client, "POST", "/api/knowledge-bases", json={"name": f"评测资料 · {name}"})

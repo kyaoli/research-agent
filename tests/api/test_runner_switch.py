@@ -15,7 +15,7 @@ import uvicorn
 from fastapi import Request
 from fastapi.responses import JSONResponse, Response
 
-from apps.api.stage1 import create_stage1_app
+from workbench_fixtures import fixture_owner, offline_app, private_base
 from apps.api.task_store import TaskError
 from apps.api.worker import TaskWorker
 from research_core import DeepSeekWebProvider, Library, WebResearch
@@ -71,7 +71,7 @@ async def offline_workbench(library, web, runner, model):
         env = {**os.environ, "RESEARCH_MODEL_PROVIDER": "deepseek", "RESEARCH_MODEL": "deepseek-flash",
                "RESEARCH_RUNNER": runner, "DEEPSEEK_BASE_URL": "http://" + host,
                "DEEPSEEK_API_KEY": "offline", "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}
-        app = create_stage1_app(library, host=host, env=env, start_workers=False, serve_web=False, web_research=web)
+        app = offline_app(library, host=host, env=env, start_workers=False, serve_web=False, web_research=web)
         app.post("/chat/completions")(model)
         server = uvicorn.Server(uvicorn.Config(app, access_log=False, log_level="error"))
         serving = asyncio.create_task(server.serve(sockets=[sock]))
@@ -123,8 +123,8 @@ def test_resume_across_real_runner_processes(tmp_path, first_runner, resumed_run
 
         web = WebResearch(tmp_path, DeepSeekWebProvider("offline", transport=httpx.MockTransport(fetch)))
         async with offline_workbench(library, web, first_runner, before) as (store, worker):
-            kb = library.create_knowledge_base("Checkpoints")
-            conversation = store.create_conversation(kb.id)
+            kb = private_base(library, "Checkpoints")
+            conversation = store.create_conversation(kb.id, owner_id=fixture_owner(store))
             task = store.enqueue_question(conversation["id"], f"Check {SOURCE}", [], request_key=None,
                                           options={"mode": "research", "allow_web": True})
             with pytest.raises(TaskError) as exc:
@@ -166,7 +166,7 @@ def test_langgraph_workbench_entrypoints(tmp_path, mode, schema, monkeypatch, va
             raise OSError("Offline embedding")
 
         monkeypatch.setattr(library._embedder, "embed_query", offline)
-        kb = library.create_knowledge_base("Runtime")
+        kb = private_base(library, "Runtime")
         document, _ = library.register_upload(kb.id, "battery.txt", io.BytesIO(EXCERPT.encode()))
         library.ingest(document.id)
         calls = []
@@ -179,7 +179,7 @@ def test_langgraph_workbench_entrypoints(tmp_path, mode, schema, monkeypatch, va
             return model_answer(body, text=FINDING)
 
         async with offline_workbench(library, None, "langgraph", model) as (store, worker):
-            conversation = store.create_conversation(kb.id)
+            conversation = store.create_conversation(kb.id, owner_id=fixture_owner(store))
             task = store.enqueue_question(conversation["id"], "Battery runtime?", [document.id], request_key=None,
                                           options={"mode": mode})
             run = worker.answer if mode == "rag" else worker.research
@@ -197,7 +197,7 @@ def test_langgraph_workbench_entrypoints(tmp_path, mode, schema, monkeypatch, va
 
 def test_runner_configuration(tmp_path):
     library = Library(tmp_path, qdrant_url="http://unused.invalid")
-    worker = create_stage1_app(library, env={}, start_workers=False, serve_web=False).state.task_worker
+    worker = offline_app(library, env={}, start_workers=False, serve_web=False).state.task_worker
     assert worker.runner_command("qa")[1:] == ["-m", "apps.langgraph_runner", "qa"]
     with pytest.raises(ValueError, match="RESEARCH_RUNNER"):
-        create_stage1_app(library, env={"RESEARCH_RUNNER": "typo"}, start_workers=False, serve_web=False)
+        offline_app(library, env={"RESEARCH_RUNNER": "typo"}, start_workers=False, serve_web=False)

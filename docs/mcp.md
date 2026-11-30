@@ -4,22 +4,19 @@
 
 ## 配置访问范围
 
-在仓库根目录执行 `uv sync --locked`。工作台已运行时，可从本机读取资料库与文档 ID。
+在仓库根目录执行 `uv sync --locked`。先使用目标账号登录工作台，在浏览器的同源会话中打开 `/api/auth/me` 获取用户 ID，再从 `/api/knowledge-bases` 和 `/api/documents?knowledge_base_id=<库ID>` 获取可读资源的 ID。
 
-```sh
-workbench="http://$(tailscale ip -4):18111"
-curl --noproxy '*' -fsS "$workbench/api/knowledge-bases"
-curl --noproxy '*' -fsS "$workbench/api/documents?knowledge_base_id=<上一步的库ID>"
-```
-
-在根目录已有的 `.env` 中填写授权，下面的占位 ID 需替换成实际值。
+每个 MCP 实例固定服务一个用户。启动进程的运维人员在根目录 `.env` 指定用户 ID 及可访问的库和文档。HTTP Bearer 绑定这个实例的用户，stdio 使用启动时的用户配置。给另一用户提供服务时使用独立配置、令牌及端口。HTTP 令牌独立于工作台登录会话，停用 MCP 凭证需要轮换实例令牌并重启服务。
 
 ```dotenv
+RESEARCH_MCP_OWNER_ID=<目标账号的用户ID>
 RESEARCH_MCP_SCOPE='{"kb-1":["document-a","document-b"],"kb-2":"*"}'
 RESEARCH_MCP_ALLOW_WEB=false
 ```
 
-启动时逐库校验文档归属，未知 ID、跨库配置和重复的资料库键会阻止启动。库 ID 对应的值为 `"*"` 时，授权该库在启动时已有的文档。值为 `[]` 时，只展示库名。默认配置 `{}` 表示零个资料库。新增文档在下次启动时按配置重新核准。删除的文档即时失去可读性，重建索引后以当前有效的证据 ID 为准。修改授权或轮换令牌后重启 MCP 进程即可。
+启动时逐库检查该用户是否为库所有者，或库是否为公共只读示例；每次工具调用继续校验库的可见性。缺少用户 ID、授权他人私有库、未知库、跨库文档和重复的资料库键都会阻止启动。库 ID 对应的值为 `"*"` 时，授权该库在启动时已有的文档。值为 `[]` 时，只展示库名。默认配置 `{}` 表示零个资料库。新增文档在下次启动时按配置重新核准。删除的文档即时失去可读性，重建索引后以当前有效的证据 ID 为准。修改授权或轮换令牌后重启 MCP 进程即可。
+
+旧工作台目录中若仍有 `application.sqlite`，需先执行一次性迁移，并将 `RESEARCH_DATA_DIR` 指向新的目标，MCP 会在打开检索元数据前检查这一点。
 
 数据路径、Qdrant 地址与凭据、Embedding 和可选 CPU 重排参数沿用 `Library.from_env`。核心初始化 SQLite 时需要数据目录的写权限。环境变量优先于根目录的 `.env`。MCP 设置 `HF_HUB_OFFLINE=1`，模型权重需预先准备在本机。模型或向量服务不可用时沿用核心的关键词降级并返回 `degraded=true`。[配置模板](../.env.example)
 

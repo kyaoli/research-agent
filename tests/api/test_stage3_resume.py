@@ -9,7 +9,7 @@ import httpx
 import pytest
 
 from apps.api.agent_tools import document_citation
-from apps.api.stage1 import create_stage1_app
+from workbench_fixtures import connect, fixture_owner, offline_app, private_base
 from apps.api.task_store import TaskError, TaskStore
 from apps.api.worker import received_evidence
 from research_core import DeepSeekWebProvider, Library, WebResearch
@@ -29,7 +29,7 @@ def library(tmp_path, monkeypatch):
 
 
 def enqueue_research(store, kb_id, question, *, allow_web=False):
-    conversation = store.create_conversation(kb_id)
+    conversation = store.create_conversation(kb_id, owner_id=fixture_owner(store))
     return store.enqueue_question(
         conversation["id"], question, [], request_key=None, options={"mode": "research", "allow_web": allow_web},
     )
@@ -54,10 +54,10 @@ def test_web_resume_after_interrupted_fetch_and_report_commit(library, monkeypat
             return httpx.Response(200, json={"title": "Original", "content": "Battery lasted 12 hours."})
 
         web = WebResearch(library.data_dir, DeepSeekWebProvider("test-key", transport=httpx.MockTransport(provider)))
-        original = create_stage1_app(library, serve_web=False, start_workers=False, web_research=web)
+        original = offline_app(library, serve_web=False, start_workers=False, web_research=web)
         store = original.state.task_store
         tools = original.state.agent_tools
-        kb = library.create_knowledge_base("Interrupted research")
+        kb = private_base(library, "Interrupted research")
         task = enqueue_research(store, kb.id, f"Compare {first_url} and {pending_url}", allow_web=True)
         running = store.claim("answer")
         store.bind_agent_scope(task["id"], [])
@@ -76,7 +76,7 @@ def test_web_resume_after_interrupted_fetch_and_report_commit(library, monkeypat
                 await fetch
             assert fetch_stopped.is_set()
 
-        reopened = create_stage1_app(
+        reopened = offline_app(
             library, host="testserver", serve_web=False, start_workers=False, web_research=web,
         )
         reopened.state.task_worker.recover()
@@ -88,7 +88,7 @@ def test_web_resume_after_interrupted_fetch_and_report_commit(library, monkeypat
 
         late, _ = library.register_upload(kb.id, "late.txt", io.BytesIO(b"Unrelated evidence"))
         library.ingest(late.id)
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=reopened), base_url="http://testserver") as client:
+        async with connect(reopened) as client:
             endpoint = f"/api/tasks/{task['id']}/resume"
             metadata = (await client.get(endpoint)).json()
             assert metadata["eligible"] and metadata["checkpoint"]["stage"] == "notes_saved"
@@ -185,7 +185,7 @@ def test_web_resume_after_interrupted_fetch_and_report_commit(library, monkeypat
             db.execute("UPDATE web_reads SET fetched_at=?", (stale,))
         with pytest.raises(TaskError, match="过期"):
             tools.resume_checkpoint(first_resume["id"])
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=reopened), base_url="http://testserver") as client:
+        async with connect(reopened) as client:
             receipt = await client.post(f"/api/tasks/{first_resume['id']}/resume")
             assert receipt.status_code == 202 and receipt.json()["id"] == second_resume["id"]
 
@@ -193,9 +193,9 @@ def test_web_resume_after_interrupted_fetch_and_report_commit(library, monkeypat
 
 
 def test_resume_rejects_deleted_document_or_incompatible_checkpoint(library):
-    app = create_stage1_app(library, serve_web=False, start_workers=False)
+    app = offline_app(library, serve_web=False, start_workers=False)
     store, tools = app.state.task_store, app.state.agent_tools
-    kb = library.create_knowledge_base("Research")
+    kb = private_base(library, "Research")
     document, _ = library.register_upload(kb.id, "scope.txt", io.BytesIO(b"Document in the original scope"))
     library.ingest(document.id)
     task = enqueue_research(store, kb.id, "Research scope")
@@ -268,10 +268,10 @@ def test_resume_reuses_scoped_dated_snapshot_without_new_search_or_fetch(library
             return httpx.Response(200, json={"title": "Published report", "content": "Battery lasted 12 hours."})
 
         web = WebResearch(library.data_dir, DeepSeekWebProvider("test-key", transport=httpx.MockTransport(provider)))
-        app = create_stage1_app(library, serve_web=False, start_workers=False, web_research=web)
+        app = offline_app(library, serve_web=False, start_workers=False, web_research=web)
         store, tools = app.state.task_store, app.state.agent_tools
-        kb = library.create_knowledge_base("Publication dates")
-        conversation = store.create_conversation(kb.id)
+        kb = private_base(library, "Publication dates")
+        conversation = store.create_conversation(kb.id, owner_id=fixture_owner(store))
         parent = store.enqueue_question(
             conversation["id"], f"Compare {saved_url} and {new_url}", [], request_key=None,
             options={
@@ -318,12 +318,12 @@ def test_plain_retry_reuses_only_actively_authorized_fresh_lineage_snapshot(libr
             return httpx.Response(200, json={"title": "Report", "content": f"Web body {len(requests)}."})
 
         web = WebResearch(library.data_dir, DeepSeekWebProvider("test-key", transport=httpx.MockTransport(provider)))
-        app = create_stage1_app(library, serve_web=False, start_workers=False, web_research=web)
+        app = offline_app(library, serve_web=False, start_workers=False, web_research=web)
         store, tools = app.state.task_store, app.state.agent_tools
-        kb = library.create_knowledge_base("Retry isolation")
+        kb = private_base(library, "Retry isolation")
 
         def initial():
-            conversation = store.create_conversation(kb.id)
+            conversation = store.create_conversation(kb.id, owner_id=fixture_owner(store))
             return store.enqueue_question(
                 conversation["id"], f"Check {saved_url}", [], request_key=None,
                 options={"mode": mode, "allow_web": True},

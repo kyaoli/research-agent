@@ -1,5 +1,6 @@
 export type ErrorInfo = { code: string; message: string }
-export type KnowledgeBase = { id: string; name: string; created_at: string }
+export type User = { id: string; username: string; is_demo: boolean }
+export type KnowledgeBase = { visibility: 'private' | 'public_demo'; id: string; name: string; created_at: string }
 export type DocumentStatus = 'queued' | 'processing' | 'ready' | 'failed' | 'cancelled' | 'interrupted' | 'deleted'
 export type DocumentItem = {
   id: string
@@ -132,6 +133,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     throw new ApiError('CONNECTION', '无法连接到工作台。请检查网络后重试。', 0)
   })
   if (!response.ok) {
+    if (response.status === 401 && !path.startsWith('/api/auth/')) window.dispatchEvent(new Event('session-expired'))
     const data = await response.json().catch(() => null) as { error?: ErrorInfo } | null
     throw new ApiError(data?.error?.code ?? 'REQUEST_FAILED', data?.error?.message ?? '', response.status)
   }
@@ -154,6 +156,11 @@ async function items<T>(path: string, signal?: AbortSignal) {
 }
 
 export const api = {
+  me: (signal?: AbortSignal) => request<{ user: User }>('/api/auth/me', { signal, cache: 'no-store' }),
+  signIn: (action: 'register' | 'login', username: string, password: string) =>
+    request<{ user: User }>(`/api/auth/${action}`, post({ username, password })),
+  demo: () => request<{ user: User }>('/api/auth/demo', post()),
+  logout: () => request<void>('/api/auth/logout', post()),
   knowledgeBases: (signal?: AbortSignal) => items<KnowledgeBase>('/api/knowledge-bases', signal),
   createBase: (name: string) => request<KnowledgeBase>('/api/knowledge-bases', post({ name })),
   async library(id: string, signal?: AbortSignal): Promise<Library> {

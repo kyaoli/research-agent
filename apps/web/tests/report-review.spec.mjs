@@ -60,6 +60,7 @@ async function install(page, running = false) {
   await page.route(host + '/**', async (route) => {
     const path = new URL(route.request().url()).pathname
     if (route.request().method() !== 'GET') return route.abort()
+    if (path === '/api/auth/me') return route.fulfill({ json: { user: { id: 'fixture', username: 'reader', is_demo: false } } })
     if (path === '/') return route.fulfill({ path: join(bundle, 'index.html') })
     if (path === '/workbench.svg' || path.startsWith('/assets/')) return route.fulfill({ path: join(bundle, path) })
     const reply = (json) => route.fulfill({ json })

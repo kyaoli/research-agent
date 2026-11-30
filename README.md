@@ -8,6 +8,7 @@ Python 负责文档解析、混合检索、证据管理与主运行时（默认 
 
 ## 核心特性
 
+- **账号与私有工作区**：注册账号或一键体验 Demo。公共示例库可供提问，每位用户单独持有会话、任务、研究笔记和报告。
 - **三种递进式研究模式**
   - **文档问答（RAG）**：固定检索流程，快速基于资料库生成带原文引用的回答。
   - **Agent 查证**：模型自主决定多轮检索、补读原文段落，并可在授权范围内按需联网搜索与抓取正文（仅抓取成功的正文可成为网页引用）。
@@ -62,7 +63,7 @@ Python 负责文档解析、混合检索、证据管理与主运行时（默认 
 ### 环境要求
 
 - Linux x86_64、Python 3.12（`uv`）、Node.js 22.19+（`npm`）
-- Docker Compose（用于持久化 Qdrant 向量库）
+- Docker Compose（PostgreSQL 业务库与 Qdrant 向量库）
 
 ### 1. 安装依赖与构建前端
 
@@ -81,12 +82,18 @@ npm run build --prefix apps/web
 cp .env.example .env
 ```
 
-> **提示**：`RESEARCH_BIND_HOST` 可设为本机地址或 Tailscale IP，`RESEARCH_QDRANT_API_KEY` 请自行生成随机密钥。切勿将 `.env` 提交至 Git。
+将 `RESEARCH_BIND_HOST` 设为本机 `tailscale ip -4` 的结果，为 Qdrant 和 PostgreSQL 分别生成随机凭据。将 `RESEARCH_POSTGRES_PASSWORD` 设为随机十六进制字符串，并在同一份 `.env` 填写如下连接串，替换尖括号中的值。
+
+```dotenv
+RESEARCH_DATABASE_URL=postgresql://research_agent:<同一数据库密码>@<Tailscale IPv4>:18113/research_agent
+```
+
+已有单用户数据时，先按阶段验收文档迁移，再启动新版。[迁移与验收](docs/postgres-tenancy.md)
 
 ### 3. 启动服务
 
 ```bash
-# 启动持久化 Qdrant 向量库（默认端口 18112）
+# 启动 Qdrant（18112）和 PostgreSQL（默认 18113，可配置）
 mkdir -p data/stage1/qdrant
 docker compose --project-directory . --env-file .env -f deploy/compose.yaml up -d
 
@@ -94,7 +101,7 @@ docker compose --project-directory . --env-file .env -f deploy/compose.yaml up -
 python3 scripts/stage1.py serve
 ```
 
-启动后在浏览器打开 `http://<RESEARCH_BIND_HOST>:18111/`，即可完成：**创建资料库 → 上传文档 → 等待可检索 → 选择模式提问 → 点击引用核对原文**。
+启动后在浏览器打开 `http://<RESEARCH_BIND_HOST>:18111/`，注册、登录或点击「一键体验 Demo」后即可**创建资料库 → 上传文档 → 等待可检索 → 选择模式提问 → 点击引用核对原文**。
 
 ### 4. 离线验证与评测复现
 

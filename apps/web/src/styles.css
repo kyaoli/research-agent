@@ -615,3 +615,19 @@ ul { padding: 0; margin: 0; }
   .task-list { max-height: min(26vh, 200px); }
   .task-inspector { padding: 12px 0 0; border-inline-start: 0; border-top: 1px solid var(--line); }
 }
+
+.session-screen {
+  min-height: 100dvh; display: grid; place-items: center; padding: 20px;
+}
+.session-card {
+  width: min(100%, 370px); padding: 30px; background: var(--paper);
+  border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 14px;
+}
+.session-card h1 { font-size: 22px; margin-top: 8px; }
+.session-card form, .session-card label { display: grid; gap: 7px; }
+.session-card form { gap: 14px; }
+.session-card input { width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+.session-card [role=alert], .account-controls [role=alert] { color: var(--red); }
+.account-controls { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.account-controls .truncate { max-width: 16ch; font-size: 13px; }
+@media (max-width: 600px) { .account-controls .truncate { max-width: 7ch; } }

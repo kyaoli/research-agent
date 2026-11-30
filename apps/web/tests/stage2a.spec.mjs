@@ -37,6 +37,7 @@ test('fixture: networking defaults off, filters validate, and past attempts keep
   await page.route(`${host}/**`, async (route) => {
     const path = new URL(route.request().url()).pathname
     const list = (items) => route.fulfill({ json: { items } })
+    if (path === '/api/auth/me') return route.fulfill({ json: { user: { id: 'fixture', username: 'reader', is_demo: false } } })
     if (path === '/') return route.fulfill({ path: `${bundle}/index.html` })
     if (path === '/workbench.svg') return route.fulfill({ path: `${bundle}/workbench.svg` })
     if (path.startsWith('/assets/')) return route.fulfill({ path: `${bundle}/assets/${basename(path)}` })

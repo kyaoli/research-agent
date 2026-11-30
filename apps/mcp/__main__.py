@@ -9,6 +9,8 @@ from contextlib import redirect_stdout
 
 import uvicorn
 
+from research_core import LibraryError
+
 from .config import load_service
 from .server import bind_address, create_http_app, run_stdio
 
@@ -48,7 +50,7 @@ def main() -> int:
                 raise ValueError("RESEARCH_MCP_PORT must be an integer.") from None
             app = create_http_app(service, host=host, port=port, token=os.environ.get("RESEARCH_MCP_TOKEN", ""))
             uvicorn.run(app, host=host, port=port, access_log=False, proxy_headers=False)
-    except ValueError as error:
+    except (ValueError, LibraryError) as error:
         print(error, file=sys.stderr)
         return 1
     except Exception:

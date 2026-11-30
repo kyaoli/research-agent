@@ -1,12 +1,11 @@
-"""SQLite state for stage-1 conversations, tasks, and committed run events."""
+"""Transactional state for stage-1 conversations, tasks, and committed run events."""
 
 import json
-import sqlite3
+from collections.abc import Mapping
 from time import monotonic
-from contextlib import contextmanager
-from datetime import UTC, datetime
-from pathlib import Path
 from uuid import uuid4
+
+from .business_store import BusinessStore, Connection, TaskError, now
 
 
 TERMINAL = frozenset(("succeeded", "failed", "cancelled", "interrupted"))
@@ -16,17 +15,6 @@ TASK_FIELDS = (
     "document_id", "conversation_id", "retry_of", "resume_of",
 )
 CHECKPOINT_SCHEMA = 1
-
-
-class TaskError(Exception):
-    def __init__(self, code: str, message: str):
-        super().__init__(message)
-        self.code = code
-        self.message = message
-
-
-def now() -> str:
-    return datetime.now(UTC).isoformat()
 
 
 def encode(value) -> str:
@@ -44,7 +32,7 @@ def notebook_observation(version: int, notes: list[dict], labels: dict[str, str]
     }
 
 
-def public_task(row: sqlite3.Row) -> dict:
+def public_task(row: Mapping) -> dict:
     task = {field: row[field] for field in TASK_FIELDS}
     for field in ("error", "result"):
         if task[field] is not None:
@@ -68,131 +56,46 @@ def question_options(payload: dict) -> dict:
     }
 
 
-class TaskStore:
-    def __init__(self, directory: Path):
-        directory.mkdir(parents=True, exist_ok=True)
-        self.path = directory / "application.sqlite"
-        with self.connection() as db:
-            db.execute("PRAGMA journal_mode=WAL")
-            db.executescript("""
-                CREATE TABLE IF NOT EXISTS conversations (
-                    id TEXT PRIMARY KEY,
-                    knowledge_base_id TEXT NOT NULL,
-                    title TEXT NOT NULL,
-                    created_at TEXT NOT NULL
-                );
-                CREATE TABLE IF NOT EXISTS tasks (
-                    id TEXT PRIMARY KEY,
-                    knowledge_base_id TEXT NOT NULL,
-                    kind TEXT NOT NULL,
-                    status TEXT NOT NULL,
-                    stage TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    error TEXT,
-                    result TEXT,
-                    payload TEXT NOT NULL,
-                    conversation_id TEXT REFERENCES conversations(id),
-                    document_id TEXT,
-                    request_key TEXT,
-                    retry_of TEXT REFERENCES tasks(id),
-                    cancel_requested INTEGER NOT NULL DEFAULT 0,
-                    UNIQUE (conversation_id, request_key)
-                );
-                CREATE INDEX IF NOT EXISTS tasks_queue ON tasks (kind, status, created_at);
-                CREATE INDEX IF NOT EXISTS tasks_library ON tasks (knowledge_base_id, created_at);
-                CREATE INDEX IF NOT EXISTS tasks_document ON tasks (document_id);
-                CREATE UNIQUE INDEX IF NOT EXISTS task_retries
-                    ON tasks(retry_of) WHERE retry_of IS NOT NULL;
-                CREATE TABLE IF NOT EXISTS messages (
-                    id TEXT PRIMARY KEY,
-                    conversation_id TEXT NOT NULL REFERENCES conversations(id),
-                    role TEXT NOT NULL,
-                    content TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    task_id TEXT NOT NULL REFERENCES tasks(id),
-                    citations TEXT NOT NULL,
-                    status TEXT NOT NULL,
-                    UNIQUE (task_id, role)
-                );
-                CREATE INDEX IF NOT EXISTS conversation_messages ON messages (conversation_id, created_at);
-                CREATE TABLE IF NOT EXISTS run_events (
-                    task_id TEXT NOT NULL REFERENCES tasks(id),
-                    seq INTEGER NOT NULL,
-                    type TEXT NOT NULL,
-                    data TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    PRIMARY KEY (task_id, seq)
-                );
-                CREATE TABLE IF NOT EXISTS research_work (
-                    task_id TEXT PRIMARY KEY REFERENCES tasks(id) ON DELETE CASCADE,
-                    data TEXT NOT NULL
-                );
-                CREATE TABLE IF NOT EXISTS research_checkpoints (
-                    task_id TEXT PRIMARY KEY REFERENCES tasks(id) ON DELETE CASCADE,
-                    schema_version INTEGER NOT NULL,
-                    created_at TEXT NOT NULL,
-                    data TEXT NOT NULL
-                );
-            """)
+class TaskStore(BusinessStore):
+    def create_conversation(self, kb_id: str, *, owner_id: str = "demo") -> dict:
+        record = (uuid4().hex, kb_id, "新对话", now(), owner_id)
         with self.connection(write=True) as db:
-            if not any(row["name"] == "resume_of" for row in db.execute("PRAGMA table_info(tasks)")):
-                db.execute("ALTER TABLE tasks ADD COLUMN resume_of TEXT REFERENCES tasks(id)")
+            db.execute("INSERT INTO conversations(id,knowledge_base_id,title,created_at,owner_id) VALUES (?, ?, ?, ?, ?)", record)
+            return {"id": record[0], "knowledge_base_id": kb_id, "title": record[2], "created_at": record[3]}
 
-    @contextmanager
-    def connection(self, *, write: bool = False):
-        db = sqlite3.connect(self.path, timeout=5, isolation_level=None)
-        db.row_factory = sqlite3.Row
-        try:
-            db.execute("PRAGMA foreign_keys=ON")
-            if write:
-                db.execute("BEGIN IMMEDIATE")
-            yield db
-            if write:
-                db.commit()
-        except BaseException:
-            if write:
-                db.rollback()
-            raise
-        finally:
-            db.close()
-
-    def create_conversation(self, kb_id: str) -> dict:
-        record = (uuid4().hex, kb_id, "新对话", now())
-        with self.connection(write=True) as db:
-            db.execute("INSERT INTO conversations VALUES (?, ?, ?, ?)", record)
-            return dict(self._conversation(db, record[0]))
-
-    def list_conversations(self, kb_id: str) -> list[dict]:
+    def list_conversations(self, kb_id: str, *, owner_id: str = "demo") -> list[dict]:
         with self.connection() as db:
             rows = db.execute(
-                "SELECT * FROM conversations WHERE knowledge_base_id=? ORDER BY created_at DESC",
-                (kb_id,),
+                "SELECT id, knowledge_base_id, title, created_at FROM conversations WHERE knowledge_base_id=? AND owner_id=? ORDER BY created_at DESC",
+                (kb_id, owner_id),
             )
             return [dict(row) for row in rows]
 
-    def get_conversation(self, conversation_id: str, *, messages: bool = False) -> dict:
+    def get_conversation(self, conversation_id: str, *, messages: bool = False, owner_id: str | None = None) -> dict:
         with self.connection() as db:
-            result = dict(self._conversation(db, conversation_id))
+            result = dict(self._conversation(db, conversation_id, owner_id))
+            result.pop("owner_id")
             if messages:
                 rows = db.execute(
                     """SELECT id, role, content, created_at, task_id, citations, status
-                       FROM messages WHERE conversation_id=? ORDER BY created_at, rowid""",
+                       FROM messages WHERE conversation_id=? ORDER BY created_at,""" + ("ordinal" if db.postgres else "rowid"),
                     (conversation_id,),
                 )
                 result["messages"] = [dict(row, citations=json.loads(row["citations"])) for row in rows]
             return result
 
-    def enqueue_ingest(self, kb_id: str, document_id: str, *, reindex: bool) -> dict:
+    def enqueue_ingest(self, kb_id: str, document_id: str, *, reindex: bool, owner_id: str = "demo") -> dict:
         with self.connection(write=True) as db:
+            db.lock_document(document_id)
             existing = db.execute(
-                """SELECT * FROM tasks WHERE document_id=? AND status IN ('queued', 'running')
+                """SELECT * FROM tasks WHERE document_id=? AND owner_id=? AND status IN ('queued', 'running')
                    ORDER BY created_at DESC LIMIT 1""",
-                (document_id,),
+                (document_id, owner_id),
             ).fetchone()
             if existing:
                 return public_task(existing)
             return self._insert_task(
-                db, kb_id, "ingest", {"document_id": document_id, "reindex": reindex}, document_id=document_id,
+                db, kb_id, "ingest", {"document_id": document_id, "reindex": reindex}, document_id=document_id, owner_id=owner_id,
             )
 
     def last_ingest(self, document_id: str) -> dict | None:
@@ -239,7 +142,7 @@ class TaskStore:
                     return public_task(prior)
             task = self._insert_task(
                 db, conversation["knowledge_base_id"], "answer", request,
-                conversation_id=conversation_id, request_key=request_key,
+                conversation_id=conversation_id, request_key=request_key, owner_id=conversation["owner_id"],
             )
             db.execute(
                 """UPDATE conversations SET title=? WHERE id=? AND title='新对话'
@@ -249,60 +152,70 @@ class TaskStore:
             return task
 
     @staticmethod
-    def _conversation(db: sqlite3.Connection, conversation_id: str) -> sqlite3.Row:
-        row = db.execute("SELECT * FROM conversations WHERE id=?", (conversation_id,)).fetchone()
+    def _conversation(db: Connection, conversation_id: str, owner_id: str | None = None):
+        sql = "SELECT * FROM conversations WHERE id=?"
+        params = (conversation_id,)
+        if owner_id is not None:
+            sql += " AND owner_id=?"
+            params += (owner_id,)
+        row = db.execute(sql + db.for_update, params).fetchone()
         if row is None:
             raise TaskError("NOT_FOUND", "对话不存在。")
         return row
 
     @staticmethod
-    def _row(db: sqlite3.Connection, task_id: str) -> sqlite3.Row:
-        row = db.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
+    def _row(db: Connection, task_id: str, owner_id: str | None = None):
+        sql = "SELECT * FROM tasks WHERE id=?"
+        params = (task_id,)
+        if owner_id is not None:
+            sql += " AND owner_id=?"
+            params += (owner_id,)
+        row = db.execute(sql + db.for_update, params).fetchone()
         if row is None:
             raise TaskError("NOT_FOUND", "任务不存在。")
         return row
 
     def _insert_task(
-        self, db: sqlite3.Connection, kb_id: str, kind: str, payload: dict, *,
+        self, db: Connection, kb_id: str, kind: str, payload: dict, *, owner_id: str,
         conversation_id: str | None = None, document_id: str | None = None,
         request_key: str | None = None, retry_of: str | None = None, resume_of: str | None = None,
     ) -> dict:
         task_id, created = uuid4().hex, now()
         db.execute(
             """INSERT INTO tasks (id, knowledge_base_id, kind, status, stage, created_at, payload,
-                   conversation_id, document_id, request_key, retry_of, resume_of)
-               VALUES (?, ?, ?, 'queued', 'queued', ?, ?, ?, ?, ?, ?, ?)""",
-            (task_id, kb_id, kind, created, encode(payload), conversation_id, document_id, request_key, retry_of, resume_of),
+                   conversation_id, document_id, request_key, retry_of, resume_of, owner_id)
+               VALUES (?, ?, ?, 'queued', 'queued', ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (task_id, kb_id, kind, created, encode(payload), conversation_id, document_id, request_key, retry_of, resume_of, owner_id),
         )
         if conversation_id and retry_of is None:
             db.execute(
-                "INSERT INTO messages VALUES (?, ?, 'user', ?, ?, ?, '[]', 'completed')",
+                "INSERT INTO messages(id,conversation_id,role,content,created_at,task_id,citations,status) VALUES (?, ?, 'user', ?, ?, ?, '[]', 'completed')",
                 (uuid4().hex, conversation_id, payload["question"], created, task_id),
             )
         self._event(db, task_id, "progress", {"stage": "queued"})
         return public_task(self._row(db, task_id))
 
     @staticmethod
-    def _event(db: sqlite3.Connection, task_id: str, event_type: str, data: dict) -> None:
+    def _event(db: Connection, task_id: str, event_type: str, data: dict) -> None:
         db.execute(
             """INSERT INTO run_events
                SELECT ?, COALESCE(MAX(seq), 0)+1, ?, ?, ? FROM run_events WHERE task_id=?""",
             (task_id, event_type, encode(data), now(), task_id),
         )
 
-    def list_tasks(self, kb_id: str | None) -> list[dict]:
+    def list_tasks(self, kb_id: str | None, *, owner_id: str = "demo") -> list[dict]:
         with self.connection() as db:
             if kb_id is None:
-                rows = db.execute("SELECT * FROM tasks ORDER BY created_at DESC")
+                rows = db.execute("SELECT * FROM tasks WHERE owner_id=? ORDER BY created_at DESC", (owner_id,))
             else:
                 rows = db.execute(
-                    "SELECT * FROM tasks WHERE knowledge_base_id=? ORDER BY created_at DESC", (kb_id,),
+                    "SELECT * FROM tasks WHERE knowledge_base_id=? AND owner_id=? ORDER BY created_at DESC", (kb_id, owner_id),
                 )
             return [public_task(row) for row in rows]
 
-    def get_task(self, task_id: str) -> dict:
+    def get_task(self, task_id: str, *, owner_id: str | None = None) -> dict:
         with self.connection() as db:
-            return public_task(self._row(db, task_id))
+            return public_task(self._row(db, task_id, owner_id))
 
     def research_work(self, task_id: str, *, entries=None, evidence=(), deadline=None) -> dict:
         from research_core.research import RESEARCH_MAX_NOTES, partial_report
@@ -381,7 +294,7 @@ class TaskStore:
         with self.connection(write=True) as db:
             task = db.execute(
                 """SELECT * FROM tasks WHERE kind=? AND status='queued' AND cancel_requested=0
-                   ORDER BY created_at LIMIT 1""",
+                   ORDER BY created_at LIMIT 1""" + (" FOR UPDATE SKIP LOCKED" if db.postgres else ""),
                 (kind,),
             ).fetchone()
             if task is None:
@@ -394,7 +307,6 @@ class TaskStore:
 
     def events_after(self, task_id: str, after: int) -> tuple[list[dict], bool]:
         with self.connection() as db:
-            db.execute("BEGIN")
             task = self._row(db, task_id)
             rows = db.execute(
                 """SELECT * FROM run_events WHERE task_id=? AND seq>? ORDER BY seq LIMIT 100""",
@@ -502,7 +414,7 @@ class TaskStore:
             return public_task(self._row(db, task_id))
 
     def _finalize(
-        self, db: sqlite3.Connection, task: sqlite3.Row, status: str, *,
+        self, db: Connection, task: Mapping, status: str, *,
         result: dict | None = None, error: dict | None = None,
     ) -> None:
         stage = "completed" if status == "succeeded" else status
@@ -512,7 +424,7 @@ class TaskStore:
         )
         if status == "succeeded" and task["kind"] == "answer":
             db.execute(
-                "INSERT INTO messages VALUES (?, ?, 'assistant', ?, ?, ?, ?, 'completed')",
+                "INSERT INTO messages(id,conversation_id,role,content,created_at,task_id,citations,status) VALUES (?, ?, 'assistant', ?, ?, ?, ?, 'completed')",
                 (uuid4().hex, task["conversation_id"], result["answer"], now(), task["id"], encode(result["citations"])),
             )
         self._event(db, task["id"], stage, error or {"stage": stage})
@@ -530,9 +442,10 @@ class TaskStore:
             if prior is not None and prior["resume_of"] is not None:
                 raise TaskError("CONFLICT", "此任务已有续跑尝试，请从最新尝试继续操作。")
             if task["document_id"] and prior is None:
+                db.lock_document(task["document_id"])
                 prior = db.execute(
-                    "SELECT * FROM tasks WHERE document_id=? AND status IN ('queued', 'running')",
-                    (task["document_id"],),
+                    "SELECT * FROM tasks WHERE document_id=? AND owner_id=? AND status IN ('queued', 'running')",
+                    (task["document_id"], task["owner_id"]),
                 ).fetchone()
             if prior is not None:
                 return public_task(prior)
@@ -541,12 +454,11 @@ class TaskStore:
             payload.pop("model_permits", None)
             return self._insert_task(
                 db, task["knowledge_base_id"], task["kind"], payload,
-                conversation_id=task["conversation_id"], document_id=task["document_id"], retry_of=task_id,
+                conversation_id=task["conversation_id"], document_id=task["document_id"], retry_of=task_id, owner_id=task["owner_id"],
             )
 
     def attempts(self, task_id: str) -> list[dict]:
         with self.connection() as db:
-            db.execute("BEGIN")
             root = self._row(db, task_id)
             while root["retry_of"]:
                 root = self._row(db, root["retry_of"])
@@ -566,7 +478,6 @@ class TaskStore:
 
     def web_retry_ancestors(self, task_id: str) -> tuple[str, ...]:
         with self.connection() as db:
-            db.execute("BEGIN")
             task = self._row(db, task_id)
             if task["kind"] != "answer" or task["resume_of"]:
                 return ()
@@ -583,7 +494,7 @@ class TaskStore:
                 lineage.append(row["id"])
             return tuple(lineage)
 
-    def _checkpoint(self, db: sqlite3.Connection, task: sqlite3.Row) -> dict:
+    def _checkpoint(self, db: Connection, task: Mapping) -> dict:
         if task["status"] not in RETRYABLE or json.loads(task["payload"]).get("mode") != "research":
             raise TaskError("CONFLICT", "只能续跑失败、取消或中断的研究任务。")
         row = db.execute("SELECT * FROM research_checkpoints WHERE task_id=?", (task["id"],)).fetchone()
@@ -634,7 +545,7 @@ class TaskStore:
             payload.pop("model_permits", None)
             child = self._insert_task(
                 db, task["knowledge_base_id"], "answer", payload,
-                conversation_id=task["conversation_id"], retry_of=task_id, resume_of=task_id,
+                conversation_id=task["conversation_id"], retry_of=task_id, resume_of=task_id, owner_id=task["owner_id"],
             )
             db.execute("INSERT INTO research_work VALUES (?, ?)", (child["id"], encode(checkpoint["work"])))
             created = checkpoint.pop("created_at")

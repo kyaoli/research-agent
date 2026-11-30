@@ -35,6 +35,7 @@ async function installFixture(page, initialStatus) {
       citations: report.citations, refused: false, degraded: false } : null
     const task = { id: 'research', mode: 'research', kind: 'answer', conversation_id: conversation.id,
       knowledge_base_id: 'base', created_at: '', status, stage: status, error: null, result }
+    if (path === '/api/auth/me') return route.fulfill({ json: { user: { id: 'fixture', username: 'reader', is_demo: false } } })
     if (path === '/') return route.fulfill({ path: `${bundle}index.html` })
     if (path === '/workbench.svg') return route.fulfill({ path: `${bundle}workbench.svg` })
     if (path.startsWith('/assets/')) return route.fulfill({ path: `${bundle}assets/${basename(path)}` })

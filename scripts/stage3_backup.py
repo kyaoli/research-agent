@@ -175,6 +175,8 @@ def backup(source: Path, output: Path) -> dict:
     if output.expanduser().resolve().is_relative_to(source):
         raise BackupError("备份目录必须在源数据目录之外。")
     with workbench_lock(source), new_directory(output) as pending:
+        if file_if_present(source, "application.sqlite") is None:
+            raise BackupError("旧版备份需要 application.sqlite。PostgreSQL 工作台请备份业务数据库及配套资料目录。")
         files = {}
         for name, tables in DATABASES.items():
             copy_db(required_file(source, name), pending / name)

@@ -16,10 +16,12 @@ FastAPI 读取 `apps/web/dist/`。如果应用在首次构建之前已启动，�
 3. 任务完成后，页面读取已保存的任务结果和会话历史。[Answer.tsx](src/Answer.tsx) 把可信的引用编号显示为按钮，不插入模型产生的 HTML。[Sources.tsx](src/Sources.tsx) 展示片段和原文位置；PDF 借助浏览器原生预览跳页，其他格式可下载。侧栏按常见 A4 或 Letter 竖版估算缩放；横向或非标准页面可调整缩放，也可点击「新标签页打开」使用浏览器的原文控件。
 4. 刷新后仍可打开历史，因为对话保存在后端。浏览器本地只保存当前资料库和会话的选择。
 
+新版页面先通过 `/api/auth/me` 恢复身份。账号、Demo 与只读示例库的浏览器验收使用 `PHASE1_BROWSER_URL`，详见[阶段验收](../../docs/postgres-tenancy.md)。
+
 用隔离测试实例运行浏览器验收。它使用合成资料，会建测试资料库、上传/重建/删除其中的文档，并发起一次真实问答：
 
 ```sh
-STAGE1_URL='http://<测试实例的Tailnet地址>:<端口>' npm run test:browser --prefix apps/web
+RESEARCH_TEST_STORAGE_STATE='/path/outside/repo/reader.json' STAGE1_URL='http://<测试实例的Tailnet地址>:<端口>' npm run test:browser --prefix apps/web
 ```
 
 默认使用系统 Chrome。需要看到原生 PDF 预览时可在 Linux 上加 `STAGE1_HEADED=1` 并使用桌面显示或 `xvfb-run`。设置 `STAGE1_EVALUATION_BASE` 为已完成评测的合成资料库名称可额外验证 DOCX 引用下载和无来源提示。测试输出在 `artifacts/stage1/`。

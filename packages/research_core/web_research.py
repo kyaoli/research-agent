@@ -300,6 +300,15 @@ class WebResearch:
                 start = 0
         return _page_of_evidence(row, paragraphs, start, request.limit)
 
+    def evidence_task_id(self, evidence_id: str) -> str:
+        """Resolve the owning read before loading a web snapshot for an HTTP client."""
+        read_id, _ = _parse_evidence_id(evidence_id)
+        with self._connection() as db:
+            row = db.execute("SELECT task_id FROM web_reads WHERE id = ?", (read_id,)).fetchone()
+        if row is None:
+            raise _missing_source()
+        return row["task_id"]
+
     def get_evidence(self, evidence_id: str, *, task_id: str | None = None) -> WebEvidence:
         read_id, ordinal = _parse_evidence_id(evidence_id)
         with self._connection() as db:

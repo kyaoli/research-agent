@@ -32,6 +32,7 @@ async function install(page, initial = []) {
     const path = url.pathname
     const fulfill = (json, status = 200) => route.fulfill({ json, status })
     const list = (items) => fulfill({ items })
+    if (path === '/api/auth/me') return route.fulfill({ json: { user: { id: 'fixture', username: 'reader', is_demo: false } } })
     if (path === '/') return route.fulfill({ path: `${bundle}index.html` })
     if (path === '/workbench.svg') return route.fulfill({ path: `${bundle}workbench.svg` })
     if (path.startsWith('/assets/')) return route.fulfill({ path: `${bundle}assets/${basename(path)}` })

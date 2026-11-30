@@ -7,15 +7,17 @@ another answer. Structural checks complement, but do not replace, claim review.
 
 import argparse
 import json
+import sys
 import time
 from collections import Counter
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
 
-import httpx
-
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from scripts.workbench_eval import evaluation_client
 
 
 def save(path, report):
@@ -96,7 +98,7 @@ def main():
                 "Model/provider failures remain in the attempt history",
                 "Citation structure does not automatically prove factual support"],
         }
-    with httpx.Client(base_url=args.base_url, timeout=30, trust_env=False) as client:
+    with evaluation_client(args.base_url) as client:
         for name in gold["knowledge_bases"]:
             if name not in report["knowledge_bases"]:
                 kb = request(client, "POST", "/api/knowledge-bases", json={"name": f"阶段2A评测 · {name}"})

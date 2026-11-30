@@ -7,9 +7,9 @@ Run with the project's virtualenv after Qdrant and local parser models are ready
 import argparse
 import json
 import os
+import secrets
 import signal
 import socket
-import sqlite3
 import subprocess
 import sys
 import time
@@ -17,10 +17,14 @@ from pathlib import Path
 from uuid import uuid4
 
 import httpx
+import psycopg
 from dotenv import dotenv_values
 from qdrant_client import QdrantClient
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from scripts.workbench_eval import isolated_postgres
 
 
 def until(function, timeout=120):
@@ -50,8 +54,11 @@ def main():
            "RESEARCH_DATA_DIR": str(output / "data"), "RESEARCH_QDRANT_COLLECTION": collection}
     result = {"data_directory": str(output / "data"), "checks": {}}
     server = None
-    with httpx.Client(base_url=f"http://{host}:{args.port}", timeout=10, trust_env=False) as client, \
+    with isolated_postgres(config.get("RESEARCH_TEST_DATABASE_URL")) as database_url, \
+            httpx.Client(base_url=f"http://{host}:{args.port}", timeout=10, trust_env=False) as client, \
             (output / "server.log").open("w") as log:
+        env["RESEARCH_DATABASE_URL"] = database_url
+
         def call(method, path, **kwargs):
             response = client.request(method, path, **kwargs)
             response.raise_for_status()
@@ -91,6 +98,7 @@ def main():
 
         try:
             server = start()
+            call("POST", "/api/auth/register", json={"username": "lifecycle-test", "password": secrets.token_urlsafe(32)})
             kb = call("POST", "/api/knowledge-bases", json={"name": "隔离故障验收"})
             first = upload("battery-a.pdf")
             doc_id, task_id = first["document"]["id"], first["task_id"]
@@ -144,7 +152,7 @@ def main():
             assert client.get(f"/api/documents/{doc_id}/file").status_code == 404
             assert not any(item["id"] == doc_id for item in documents())
             result["checks"]["deleted_original_unavailable"] = True
-            with sqlite3.connect(output / "data/application.sqlite") as database:
+            with psycopg.connect(database_url) as database:
                 result["model_requests"] = database.execute(
                     "SELECT COUNT(*) FROM run_events WHERE type = 'model.started'"
                 ).fetchone()[0]

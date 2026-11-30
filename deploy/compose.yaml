@@ -15,3 +15,21 @@ services:
         target: /qdrant/storage
         bind:
           create_host_path: false
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      - "${RESEARCH_BIND_HOST:?Set the Tailscale IPv4}:${RESEARCH_POSTGRES_PORT:-18113}:5432"
+    environment:
+      POSTGRES_USER: research_agent
+      POSTGRES_DB: research_agent
+      POSTGRES_PASSWORD: "${RESEARCH_POSTGRES_PASSWORD:?Set a private PostgreSQL password}"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U research_agent -d research_agent"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+volumes:
+  postgres-data:

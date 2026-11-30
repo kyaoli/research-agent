@@ -8,7 +8,7 @@ import { ResearchProgress } from './ResearchProgress'
 import { AnswerProgress, FinalAnswer } from './Answer'
 import type { OpenCitation } from './Answer'
 import { ApiError, answerResult, api, errorHint, isActive } from './api'
-import type { Citation, Conversation, DocumentItem, KnowledgeBase, Message, Task } from './api'
+import type { Citation, Conversation, DocumentItem, KnowledgeBase, Message, Task, User } from './api'
 import { Dialog } from './Dialog'
 import { readPreference, savePreference, useLiveAnswer, useRemote, useSmallScreen } from './hooks'
 import { LibrarySidebar, conversationTitle } from './LibrarySidebar'
@@ -97,8 +97,10 @@ function StatusIcon({ loading = false }: { loading?: boolean }) {
   return loading ? <LoaderCircle className="spinner" size={17} /> : <CircleAlert size={17} />
 }
 
-export function App() {
-  const [baseId, setBaseId] = useState(() => readPreference('base'))
+export function App({ user, onLogout, sessionBusy, sessionError }: {
+  user: User; onLogout: () => void; sessionBusy: boolean; sessionError: string
+}) {
+  const [baseId, setBaseId] = useState(() => readPreference(`base.${user.id}`))
   const [createdBase, setCreatedBase] = useState<KnowledgeBase>()
   const [conversationPick, setConversationPick] = useState<Pick>()
   const [scope, setScope] = useState<Scope>()
@@ -137,9 +139,10 @@ export function App() {
   const bases = createdBase && !baseIndex.value?.some((base) => base.id === createdBase.id)
     ? [createdBase, ...(baseIndex.value ?? [])] : baseIndex.value
   const base = bases?.find((item) => item.id === baseId) ?? bases?.[0]
+  const readOnly = base?.visibility === 'public_demo'
   const library = useRemote(base?.id ?? null, api.library)
   const allTasks = library.value?.tasks ?? NO_TASKS
-  const savedConversation = base && readPreference(`conversation.${base.id}`)
+  const savedConversation = base && readPreference(`conversation.${user.id}.${base.id}`)
   const fallbackConversation = library.value?.conversations.find((item) => item.id === savedConversation)
     ?? library.value?.conversations.reduce<Conversation | undefined>(
       (latest, item) => !latest || item.created_at > latest.created_at ? item : latest, undefined,
@@ -201,8 +204,8 @@ export function App() {
   const visibleLibraryDrawer = Boolean(smallScreen && libraryDrawer && !source)
 
   useEffect(() => {
-    if (latestBase) savePreference('base', latestBase)
-  }, [latestBase])
+    if (latestBase) savePreference(`base.${user.id}`, latestBase)
+  }, [latestBase, user.id])
 
   useEffect(() => {
     if (!latestBase || !hasActiveLibraryTask) return
@@ -355,7 +358,7 @@ export function App() {
     if (!base) return
     workspaceId.current = { base: base.id, conversation: id }
     setConversationPick({ base: base.id, id })
-    savePreference(`conversation.${base.id}`, id)
+    savePreference(`conversation.${user.id}.${base.id}`, id)
     clearSelectionNotice()
     if (smallScreen) setLibraryDrawer(false)
     if (focus) window.requestAnimationFrame(() => textArea.current?.focus())
@@ -419,7 +422,7 @@ export function App() {
         if (workspaceId.current.base === submittedBase && !workspaceId.current.conversation) {
           workspaceId.current.conversation = submittedConversation
           setConversationPick({ base: submittedBase, id: submittedConversation })
-          savePreference(`conversation.${submittedBase}`, submittedConversation)
+          savePreference(`conversation.${user.id}.${submittedBase}`, submittedConversation)
           refreshLibrary()
         }
       }
@@ -463,7 +466,7 @@ export function App() {
   }
 
   async function uploadFiles(files: File[], retryIssue?: number) {
-    if (!base || uploadLock.current || !files.length) return
+    if (!base || readOnly || uploadLock.current || !files.length) return
     uploadLock.current = true
     const uploadBase = base.id
     setNotice(undefined)
@@ -623,16 +626,21 @@ export function App() {
           <img src="/workbench.svg" alt="" width="36" height="36" />
           <span>文档研读台</span>
         </div>
-        <button type="button" className="help-button" onClick={() => openModal('help')}>
-          <CircleHelp size={18} /><span>使用帮助</span>
-        </button>
+        <div className="account-controls">
+          <span className="truncate">{user.is_demo ? 'Demo 访客' : user.username}</span>
+          <button type="button" className="help-button" disabled={sessionBusy} onClick={onLogout}>退出</button>
+          {sessionError && <span role="alert">{sessionError}</span>}
+          <button type="button" className="help-button" onClick={() => openModal('help')}>
+            <CircleHelp size={18} /><span>使用帮助</span>
+          </button>
+        </div>
       </header>
       <div className={`workbench-body ${source ? 'source-open' : ''}`}>
         {visibleLibraryDrawer || !smallScreen ? (
           <LibrarySidebar
             bases={bases} selectedBase={latestBase} library={libraryValue} loading={baseIndex.loading || library.loading}
             error={libraryError} selectedDocuments={selectedIds} selectedConversation={conversationId}
-            uploading={uploading}
+            readOnly={readOnly} uploading={uploading}
             uploadIssues={uploadIssues.filter((issue) => issue.base === latestBase)}
             isBusy={(id) => busy.has(id)} visible={visibleLibraryDrawer} mobile={smallScreen}
             onClose={closeLibrary} onSelectBase={chooseBase} onCreateBase={() => openModal('new-base')}
@@ -689,7 +697,7 @@ export function App() {
             </div>}
             {showEmpty && (
               <EmptyDesk
-                hasBase={Boolean(base)} readyCount={readyDocuments.length} documentCount={library.value?.documents.length ?? 0}
+                readOnly={readOnly} hasBase={Boolean(base)} readyCount={readyDocuments.length} documentCount={library.value?.documents.length ?? 0}
                 onlineQuestion={onlineQuestion} research={questionSettings.mode === 'research'}
                 onStart={!base ? () => openModal('new-base')
                   : hasQuestionSources ? () => textArea.current?.focus() : openUpload}
@@ -847,7 +855,8 @@ export function App() {
   )
 }
 
-function EmptyDesk({ hasBase, readyCount, documentCount, onlineQuestion, research, onStart }: {
+function EmptyDesk({ readOnly, hasBase, readyCount, documentCount, onlineQuestion, research, onStart }: {
+  readOnly: boolean
   hasBase: boolean
   readyCount: number
   documentCount: number
@@ -858,12 +867,13 @@ function EmptyDesk({ hasBase, readyCount, documentCount, onlineQuestion, researc
   const canResearch = research && (onlineQuestion || readyCount > 0)
   const title = !hasBase ? '从一个资料库开始' : canResearch ? '你想深入调研什么？'
     : onlineQuestion ? '你想查证什么？' : readyCount ? '你想从文档里了解什么？'
-    : documentCount ? '资料准备好后，就可以提问' : '先放入你的资料'
+    : documentCount ? '资料准备好后，就可以提问' : readOnly ? '示例库暂无文档' : '先放入你的资料'
   const description = !hasBase ? '为一个主题建个资料库，再上传要一起阅读的文档。'
     : canResearch ? '写下要厘清的问题或想比较的内容，调研时可以查看子问题、笔记和来源。'
     : onlineQuestion ? '输入一个问题。Agent 可以搜索公开网页，打开原文并附上引用。'
     : readyCount ? '在下方输入问题。回答若引用了原文，点编号就能查看出处。'
     : documentCount ? '在左侧查看入库进度，状态变为「可提问」后即可使用。'
+    : readOnly ? '可以切换资料库，或创建自己的资料库上传文档。'
     : '上传 PDF、Word、TXT 或 Markdown，入库完成后就可以在这里提问。'
   return (
     <div className="empty-desk">
@@ -879,7 +889,7 @@ function EmptyDesk({ hasBase, readyCount, documentCount, onlineQuestion, researc
         </svg>
         <h2>{title}</h2>
         <p>{description}</p>
-        {(!hasBase || !readyCount && !onlineQuestion) && <button type="button" className="button primary" onClick={onStart}>
+        {(!hasBase || !readOnly && !readyCount && !onlineQuestion) && <button type="button" className="button primary" onClick={onStart}>
           {hasBase ? <Upload size={17} /> : <Plus size={17} />}
           {hasBase ? '上传文档' : '新建资料库'}
         </button>}

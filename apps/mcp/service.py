@@ -146,10 +146,12 @@ def _passages(items, *, truncated: bool, degraded: bool = False, next_cursor=Non
 
 class ResearchService:
     def __init__(
-        self, library: Library, scope: Mapping[str, Collection[str]], web: WebResearch | None = None,
+        self, library: Library, scope: Mapping[str, Collection[str]], *, owner_id: str,
+        web: WebResearch | None = None,
         web_scope: WebScope | None = None, explicit_urls: Sequence[str] = (),
     ):
         self.library = library
+        self.owner_id = owner_id
         self._search_lock = Lock()
         self._documents = {kb: frozenset(doc_ids) for kb, doc_ids in scope.items()}
         self.web = web
@@ -162,9 +164,15 @@ class ResearchService:
         for key in [key for key in self._anchors if key[0] == owner]:
             del self._anchors[key]
 
-    def _scope(self, kb: str) -> frozenset[str]:
+    async def _scope(self, kb: str) -> frozenset[str]:
         if kb not in self._documents:
             raise LibraryError("OUT_OF_SCOPE", "Knowledge base outside server scope")
+        try:
+            await asyncio.to_thread(self.library.require_knowledge_base, kb, self.owner_id)
+        except LibraryError as exc:
+            if exc.code == "NOT_FOUND":
+                raise LibraryError("OUT_OF_SCOPE", "Knowledge base outside server scope") from None
+            raise
         return self._documents[kb]
 
     def _remember(self, owner: str, kb: str, result: dict) -> None:
@@ -206,21 +214,22 @@ class ResearchService:
 
     async def _execute(self, args: ContractModel, owner: str) -> dict:
         if isinstance(args, ListDocuments):
-            allowed = self._scope(args.knowledge_base_id)
+            allowed = await self._scope(args.knowledge_base_id)
             records = await asyncio.to_thread(self.library.list_documents, args.knowledge_base_id)
             return _list_page(
                 "documents", [doc for doc in records if doc.id in allowed], args,
                 fields={"id", "knowledge_base_id", "filename", "format", "status", "created_at", "chunk_count"},
             )
         if isinstance(args, ListKnowledgeBases):
-            records = await asyncio.to_thread(self.library.list_knowledge_bases)
+            records = await asyncio.to_thread(self.library.list_knowledge_bases, owner_id=self.owner_id)
             return _list_page(
                 "knowledge_bases", [kb for kb in records if kb.id in self._documents], args,
                 fields={"id", "name", "created_at"},
             )
         if isinstance(args, SearchDocuments):
             kb = args.knowledge_base_id
-            result = await asyncio.to_thread(self._search, args, self._scope(kb))
+            allowed = await self._scope(kb)
+            result = await asyncio.to_thread(self._search, args, allowed)
             if result is None:
                 return tool_error("RATE_LIMITED", retryable=True)
             response = _passages(result.results, truncated=result.truncated, degraded=result.degraded)
@@ -236,7 +245,7 @@ class ResearchService:
             if not web_id:
                 return await self._read_document(args, owner)
             if args.knowledge_base_id is not None:
-                self._scope(args.knowledge_base_id)
+                await self._scope(args.knowledge_base_id)
         if self.web is None:
             return tool_error("WEB_DISABLED")
 
@@ -262,7 +271,7 @@ class ResearchService:
         kb = args.knowledge_base_id
         if kb is None:
             return tool_error("INVALID_ARGUMENT")
-        allowed = self._scope(kb)
+        allowed = await self._scope(kb)
         whole_source = not args.source_id.startswith("ev:")
         anchor = args.source_id
         if whole_source:

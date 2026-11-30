@@ -1,7 +1,6 @@
 import asyncio
 from io import BytesIO
 
-import httpx
 import pymupdf
 import pytest
 from docling_parse.pdf_parser import DoclingPdfParser
@@ -10,7 +9,7 @@ from docx import Document
 from apps.api.model_costs import call_estimate, model_pricing
 from apps.api.pdf_preview import inspect_pdf
 from apps.api.report_exports import render_pdf
-from apps.api.stage1 import create_stage1_app
+from workbench_fixtures import connect, fixture_owner, offline_app, private_base
 from research_core import Library
 from research_core.contracts import BoundingBox, Locator
 
@@ -20,12 +19,12 @@ PRICE = '{"deepseek-flash":{"currency":"CNY","input_per_million":3,"output_per_m
 
 def test_research_versions_download_and_usage(tmp_path):
     library = Library(tmp_path, qdrant_url="http://unused.invalid")
-    kb = library.create_knowledge_base("版本测试")
-    app = create_stage1_app(
+    kb = private_base(library, "版本测试")
+    app = offline_app(
         library, serve_web=False, start_workers=False, env={"RESEARCH_MODEL_PRICING": PRICE},
     )
     store = app.state.task_store
-    conversation = store.create_conversation(kb.id)
+    conversation = store.create_conversation(kb.id, owner_id=fixture_owner(store))
     cid = conversation["id"]
     task = store.enqueue_question(cid, "研究问题", [], request_key="study", options={"mode": "research"})
     other = store.enqueue_question(cid, "无关问题", [], request_key="other", options={"mode": "research"})
@@ -47,7 +46,7 @@ def test_research_versions_download_and_usage(tmp_path):
     store.finish(tid, "succeeded", result={"report": report, "answer": report["markdown"], "citations": report["citations"]})
 
     async def scenario():
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as client:
+        async with connect(app) as client:
             assert (await client.get(f"/api/tasks/{other['id']}/report.pdf")).status_code == 404
             pdf_url = f"/api/tasks/{tid}/report.pdf"
             pdf_response = await client.get(pdf_url)

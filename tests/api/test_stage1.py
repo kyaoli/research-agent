@@ -4,10 +4,10 @@ import json
 import os
 import sys
 
-import httpx
 import pytest
 
-from apps.api.stage1 import ROOT, UPLOAD_BODY_LIMIT, create_stage1_app
+from apps.api.stage1 import ROOT, UPLOAD_BODY_LIMIT
+from workbench_fixtures import connect, fixture_owner, offline_app, private_base
 from research_core import Library
 
 
@@ -25,13 +25,10 @@ async def upload(client, kb_id, content, name="电池试验.md"):
     return response.json()
 
 
-def connect(app, base_url="http://testserver"):
-    return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url=base_url)
-
 
 def test_long_research_question_preserves_its_last_condition(library, validators):
     async def scenario():
-        app = create_stage1_app(library, serve_web=False, start_workers=False)
+        app = offline_app(library, serve_web=False, start_workers=False)
         async with connect(app) as client:
             kb = await submit(client, "/api/knowledge-bases", {"name": "Long question"})
             conv = await submit(client, "/api/conversations", {"knowledge_base_id": kb["id"]})
@@ -68,7 +65,7 @@ def library(tmp_path, monkeypatch):
 
 def test_same_origin_scope_duplicate_and_reopen(library):
     async def scenario():
-        app = create_stage1_app(library, host="100.64.1.2:18111", serve_web=False, start_workers=False)
+        app = offline_app(library, host="100.64.1.2:18111", serve_web=False, start_workers=False)
         async with connect(app, "http://100.64.1.2:18111") as client:
             outsider = await client.post(
                 "/api/knowledge-bases", json={"name": "外站写入"},
@@ -116,7 +113,7 @@ def test_same_origin_scope_duplicate_and_reopen(library):
             assert removed.json() == {"status": "deleted"}
             assert (await client.get(f"/api/documents/{document['document']['id']}/file")).status_code == 404
 
-        reopened = create_stage1_app(library, serve_web=False, start_workers=False)
+        reopened = offline_app(library, serve_web=False, start_workers=False)
         async with connect(reopened) as client:
             history = (await client.get(f"/api/conversations/{conversation['id']}")).json()
             assert [message["content"] for message in history["messages"]] == [question["question"]]
@@ -129,7 +126,7 @@ def test_same_origin_scope_duplicate_and_reopen(library):
 
 def test_size_limit_before_form_and_queued_cancellation(library):
     async def scenario():
-        app = create_stage1_app(library, serve_web=False, start_workers=False)
+        app = offline_app(library, serve_web=False, start_workers=False)
         async with connect(app) as client:
             refused = await client.post("/api/documents", headers={"Content-Length": str(UPLOAD_BODY_LIMIT + 1)})
             assert refused.status_code == 413
@@ -172,11 +169,11 @@ async def wait_task(client, task_id):
 
 def test_final_answer_refs_scope_and_committed_sse(library, monkeypatch, validators):
     async def scenario():
-        kb = library.create_knowledge_base("Battery results")
+        kb = private_base(library, "Battery results")
         doc, _ = library.register_upload(kb.id, "trial.md", io.BytesIO(b"Battery lasted 12 hours."))
         library.ingest(doc.id)
 
-        app = create_stage1_app(library, serve_web=False)
+        app = offline_app(library, serve_web=False)
         worker = app.state.task_worker
         calls = []
         streaming = asyncio.Event()
@@ -268,21 +265,21 @@ def test_final_answer_refs_scope_and_committed_sse(library, monkeypatch, validat
 
 def test_recovery_reconciles_publication_and_never_automatically_sends_questions(library):
     async def scenario():
-        kb = library.create_knowledge_base("Recovery")
+        kb = private_base(library, "Recovery")
         published, _ = library.register_upload(kb.id, "ready.txt", io.BytesIO(b"published evidence"))
         queued_doc, _ = library.register_upload(kb.id, "queued.txt", io.BytesIO(b"waiting for first ingest"))
-        before = create_stage1_app(library, serve_web=False, start_workers=False)
+        before = offline_app(library, serve_web=False, start_workers=False)
         store = before.state.task_store
-        ingest = store.enqueue_ingest(kb.id, published.id, reindex=False)
+        ingest = store.enqueue_ingest(kb.id, published.id, reindex=False, owner_id=fixture_owner(store))
         assert store.claim("ingest")["id"] == ingest["id"]
         library.ingest(published.id, attempt_id=ingest["id"])
-        conversation = store.create_conversation(kb.id)
+        conversation = store.create_conversation(kb.id, owner_id=fixture_owner(store))
         active = store.enqueue_question(conversation["id"], "active", [], request_key=None)
         assert store.claim("answer")["id"] == active["id"]
         queued = store.enqueue_question(conversation["id"], "queued", [], request_key=None)
-        awaiting = store.enqueue_ingest(kb.id, queued_doc.id, reindex=False)
+        awaiting = store.enqueue_ingest(kb.id, queued_doc.id, reindex=False, owner_id=fixture_owner(store))
 
-        after = create_stage1_app(library, serve_web=False)
+        after = offline_app(library, serve_web=False)
         async with after.router.lifespan_context(after), connect(after) as client:
             statuses = {task["id"]: task["status"] for task in (await client.get("/api/tasks")).json()["items"]}
             assert statuses[ingest["id"]] == "succeeded"
@@ -296,8 +293,8 @@ def test_recovery_reconciles_publication_and_never_automatically_sends_questions
 
 def test_cancellation_terminates_running_child(library, tmp_path, monkeypatch):
     async def scenario():
-        kb = library.create_knowledge_base("Cancel")
-        app = create_stage1_app(library, root=ROOT, serve_web=False)
+        kb = private_base(library, "Cancel")
+        app = offline_app(library, root=ROOT, serve_web=False)
         pid_file = tmp_path / "pid"
         worker = app.state.task_worker
         real_child = worker.run_child
@@ -330,12 +327,12 @@ def test_cancellation_terminates_running_child(library, tmp_path, monkeypatch):
 
 def test_old_ingest_retry_accepts_ready_index_without_reindex(library, monkeypatch):
     async def scenario():
-        kb = library.create_knowledge_base("Restored document")
+        kb = private_base(library, "Restored document")
         document, _ = library.register_upload(kb.id, "restored.md", io.BytesIO(b"reusable evidence"))
-        app = create_stage1_app(library, serve_web=False)
+        app = offline_app(library, serve_web=False)
         store = app.state.task_store
         worker = app.state.task_worker
-        original = store.enqueue_ingest(kb.id, document.id, reindex=False)
+        original = store.enqueue_ingest(kb.id, document.id, reindex=False, owner_id=fixture_owner(store))
         store.finish(original["id"], "failed", error={"code": "INGEST_FAILED", "message": "First attempt failed."})
         library.ingest(document.id, attempt_id="independent-recovery")
 

@@ -7,7 +7,7 @@ import httpx
 import pytest
 
 from apps.api.agent_tools import MAX_TOOL_CALLS
-from apps.api.stage1 import create_stage1_app
+from workbench_fixtures import connect, fixture_owner, offline_app, private_base
 from apps.api.task_store import TaskError, TaskStore
 from apps.api.worker import TaskWorker, received_evidence
 from research_core import DeepSeekWebProvider, Library, WebResearch
@@ -28,7 +28,7 @@ def library(tmp_path, monkeypatch):
 
 def claim_agent(app, kb_id, question="Battery endurance?", *, allow_web=False):
     store = app.state.task_store
-    convo = store.create_conversation(kb_id)
+    convo = store.create_conversation(kb_id, owner_id=fixture_owner(store))
     task = store.enqueue_question(
         convo["id"], question, [], request_key=None, options={"mode": "agent", "allow_web": allow_web},
     )
@@ -57,14 +57,14 @@ async def call(client, session, name, payload, *, token=None):
 ])
 def test_document_read_origin_and_focus(library, target, options, first):
     async def scenario():
-        kb = library.create_knowledge_base("Source order")
+        kb = private_base(library, "Source order")
         paragraphs = ["Opening conditions.", "The eligibilitymarker is in the original request.",
                       *(f"Supporting paragraph {n}." for n in range(2, 11)), "Later resolutionmarker."]
         doc, _ = library.register_upload(kb.id, "discussion.txt", io.BytesIO("\n\n".join(paragraphs).encode()))
         library.ingest(doc.id)
         other, _ = library.register_upload(kb.id, "other.txt", io.BytesIO(b"eligibilitymarker outsideronly"))
         library.ingest(other.id)
-        app = create_stage1_app(library, serve_web=False, start_workers=False)
+        app = offline_app(library, serve_web=False, start_workers=False)
         tools = app.state.agent_tools
         task = claim_agent(app, kb.id)
         with tools.open_session(task, [doc.id], time.monotonic() + 20) as session:
@@ -85,10 +85,10 @@ def test_document_read_origin_and_focus(library, target, options, first):
 
 def test_document_source_permission_remains_bound_to_an_active_generation(library):
     async def scenario():
-        kb = library.create_knowledge_base("Reindexed document")
+        kb = private_base(library, "Reindexed document")
         doc, _ = library.register_upload(kb.id, "source.txt", io.BytesIO(b"Original paragraph."))
         library.ingest(doc.id)
-        app = create_stage1_app(library, serve_web=False, start_workers=False)
+        app = offline_app(library, serve_web=False, start_workers=False)
         tools = app.state.agent_tools
         task = claim_agent(app, kb.id)
         with tools.open_session(task, [doc.id], time.monotonic() + 20) as session:
@@ -117,9 +117,9 @@ def test_web_source_starts_at_opening_and_keeps_observed_snapshot(library):
             return httpx.Response(200, json={"title": "Discussion", "content": "\n\n".join(paragraphs)})
 
         web = WebResearch(library.data_dir, DeepSeekWebProvider("test", transport=httpx.MockTransport(provider)))
-        app = create_stage1_app(library, serve_web=False, start_workers=False, web_research=web)
+        app = offline_app(library, serve_web=False, start_workers=False, web_research=web)
         tools = app.state.agent_tools
-        kb = library.create_knowledge_base("Web context")
+        kb = private_base(library, "Web context")
         task = claim_agent(app, kb.id, question=url, allow_web=True)
         other = claim_agent(app, kb.id, question=url, allow_web=True)
         deadline = time.monotonic() + 20
@@ -149,16 +149,16 @@ def test_web_source_starts_at_opening_and_keeps_observed_snapshot(library):
 
 def test_tool_bridge_auth_scope_consent_and_hard_limit(library):
     async def scenario():
-        local = library.create_knowledge_base("Local documents")
+        local = private_base(library, "Local documents")
         first, _ = library.register_upload(local.id, "first.txt", io.BytesIO(b"Battery lasts 12 hours."))
         library.ingest(first.id)
-        app = create_stage1_app(library, serve_web=False, start_workers=False)
+        app = offline_app(library, serve_web=False, start_workers=False)
         tools = app.state.agent_tools
         task = claim_agent(app, local.id)
         second, _ = library.register_upload(local.id, "new.txt", io.BytesIO(b"Battery lasts 20 hours."))
         library.ingest(second.id)
         with tools.open_session(task, [first.id], time.monotonic() + 20) as session:
-            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as client:
+            async with connect(app) as client:
                 response = await client.post(
                     f"/internal/tasks/{task['id']}/tools/search_documents", json={"query": "battery"},
                 )
@@ -193,15 +193,15 @@ def test_tool_bridge_auth_scope_consent_and_hard_limit(library):
 
 def test_research_notes_are_atomic_task_scoped_and_survive_cancellation(library, monkeypatch):
     async def scenario():
-        kb = library.create_knowledge_base("Research")
+        kb = private_base(library, "Research")
         doc, _ = library.register_upload(kb.id, "facts.txt", io.BytesIO(b"Battery lasts 12 hours."))
         library.ingest(doc.id)
-        app = create_stage1_app(library, serve_web=False, start_workers=False)
+        app = offline_app(library, serve_web=False, start_workers=False)
         store = app.state.task_store
         tools = app.state.agent_tools
-        convo = store.create_conversation(kb.id)["id"]
+        convo = store.create_conversation(kb.id, owner_id=fixture_owner(store))["id"]
 
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as client:
+        async with connect(app) as client:
             async def new_task():
                 response = await client.post("/api/questions", json={
                     "conversation_id": convo, "question": "How long does the battery last?",
@@ -276,9 +276,9 @@ def test_worker_preserves_web_snapshot_and_notes_when_report_fails(library, monk
             return httpx.Response(200, json={"title": "Original", "content": "Original snapshot: 12 hours."})
 
         web = WebResearch(library.data_dir, DeepSeekWebProvider("test-key", transport=httpx.MockTransport(provider)))
-        app = create_stage1_app(library, host="testserver", serve_web=False, web_research=web)
+        app = offline_app(library, host="testserver", serve_web=False, web_research=web)
         worker = app.state.task_worker
-        kb = library.create_knowledge_base("Research library")
+        kb = private_base(library, "Research library")
         doc, _ = library.register_upload(kb.id, "pending.txt", io.BytesIO(b"Not indexed yet."))
 
         async def child(task_id, _command, *, stdin, on_event, **_kwargs):
@@ -298,9 +298,7 @@ def test_worker_preserves_web_snapshot_and_notes_when_report_fails(library, monk
             return 1, [{"type": "run.failed", "data": {"code": error_code}}]
 
         monkeypatch.setattr(worker, "run_child", child)
-        async with app.router.lifespan_context(app), httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=app), base_url="http://testserver",
-        ) as client:
+        async with app.router.lifespan_context(app), connect(app) as client:
             conversation = (await client.post("/api/conversations", json={"knowledge_base_id": kb.id})).json()
             queued = await client.post("/api/questions", json={
                 "conversation_id": conversation["id"], "question": f"Review {url}",
@@ -312,8 +310,8 @@ def test_worker_preserves_web_snapshot_and_notes_when_report_fails(library, monk
                     await asyncio.sleep(0.02)
             assert task["status"] == "failed" and task["error"]["code"] == error_code
 
-        reopened = create_stage1_app(library, serve_web=False, start_workers=False, web_research=web)
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=reopened), base_url="http://testserver") as client:
+        reopened = offline_app(library, serve_web=False, start_workers=False, web_research=web)
+        async with connect(reopened) as client:
             work = (await client.get(f"{task_url}/research")).json()
             assert work["report"]["completion"] == "partial" and not work["report"]["citations"]
             assert work["report"]["reason"] == task["error"]["message"]
@@ -331,13 +329,13 @@ def test_worker_preserves_web_snapshot_and_notes_when_report_fails(library, monk
 
 def test_model_permits_are_authenticated_and_stop_at_cancel_deadline_and_budget(library):
     async def scenario():
-        app = create_stage1_app(library, serve_web=False, start_workers=False)
+        app = offline_app(library, serve_web=False, start_workers=False)
         tools = app.state.agent_tools
         store = app.state.task_store
-        kb = library.create_knowledge_base("Model permits")
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as client:
+        kb = private_base(library, "Model permits")
+        async with connect(app) as client:
             def claim(deadline):
-                conversation = store.create_conversation(kb.id)
+                conversation = store.create_conversation(kb.id, owner_id=fixture_owner(store))
                 store.enqueue_question(conversation["id"], "Example", [], request_key=None, options={"mode": "research"})
                 return tools.open_session(store.claim("answer"), [], deadline)
 
@@ -365,11 +363,11 @@ def test_model_permits_are_authenticated_and_stop_at_cancel_deadline_and_budget(
 
 def test_source_free_research_finishes_without_model_or_tools(library, monkeypatch, validators):
     async def scenario():
-        app = create_stage1_app(library, serve_web=False, start_workers=False)
+        app = offline_app(library, serve_web=False, start_workers=False)
         worker = app.state.task_worker
         store = app.state.task_store
-        kb = library.create_knowledge_base("Empty library")
-        conversation = store.create_conversation(kb.id)
+        kb = private_base(library, "Empty library")
+        conversation = store.create_conversation(kb.id, owner_id=fixture_owner(store))
         goal = "Check a claim with no available sources"
 
         async def unexpected(*args, **kwargs):
@@ -445,7 +443,7 @@ def test_research_report_publishes_only_checked_references_and_marks_open_gaps()
 
 def test_research_fetch_budget_counts_canonical_urls_before_provider(library):
     async def scenario():
-        kb = library.create_knowledge_base("Web budget")
+        kb = private_base(library, "Web budget")
         calls = []
 
         async def provider(request):
@@ -453,12 +451,12 @@ def test_research_fetch_budget_counts_canonical_urls_before_provider(library):
             return httpx.Response(503)
 
         web = WebResearch(library.data_dir, DeepSeekWebProvider("test", transport=httpx.MockTransport(provider)))
-        app = create_stage1_app(library, serve_web=False, start_workers=False)
+        app = offline_app(library, serve_web=False, start_workers=False)
         tools = app.state.agent_tools
         tools.web = web
         links = [f"https://example.com/{number}" for number in range(RESEARCH_FETCH_URLS + 1)]
         store = app.state.task_store
-        convo = store.create_conversation(kb.id)
+        convo = store.create_conversation(kb.id, owner_id=fixture_owner(store))
         store.enqueue_question(convo["id"], " ".join(links), [], request_key=None, options={
             "mode": "research", "allow_web": True,
         })
@@ -494,14 +492,14 @@ def test_web_candidates_do_not_grant_citations_and_snapshots_are_task_scoped(lib
             return httpx.Response(200, json={"title": "Public test report", "content": fetched_content})
 
         web = WebResearch(library.data_dir, DeepSeekWebProvider("test-key", transport=httpx.MockTransport(provider)))
-        app = create_stage1_app(library, serve_web=False, start_workers=False, web_research=web)
+        app = offline_app(library, serve_web=False, start_workers=False, web_research=web)
         tools = app.state.agent_tools
-        kb = library.create_knowledge_base("Empty web research library")
+        kb = private_base(library, "Empty web research library")
         first = claim_agent(app, kb.id, allow_web=True)
         another = claim_agent(app, kb.id, allow_web=True)
         deadline = time.monotonic() + 20
         with tools.open_session(first, [], deadline) as a, tools.open_session(another, [], deadline) as b:
-            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as client:
+            async with connect(app) as client:
                 decision = await call(client, a, "search_web", {"query": "battery"})
                 validators["Stage2AToolObservation"].validate(decision)
                 assert decision["evidence"] == [] and len(decision["candidates"]) == 1
@@ -540,9 +538,9 @@ def test_web_candidates_do_not_grant_citations_and_snapshots_are_task_scoped(lib
 
 def test_unverified_model_text_is_replaced_with_a_persisted_refusal(library, monkeypatch, validators):
     async def scenario():
-        app = create_stage1_app(library, host="testserver", serve_web=False)
+        app = offline_app(library, host="testserver", serve_web=False)
         worker = app.state.task_worker
-        kb = library.create_knowledge_base("No indexed documents")
+        kb = private_base(library, "No indexed documents")
 
         async def child(_task_id, _command, *, stdin, on_event, **_kwargs):
             model_input = json.loads(stdin)
@@ -566,9 +564,7 @@ def test_unverified_model_text_is_replaced_with_a_persisted_refusal(library, mon
             }}]
 
         monkeypatch.setattr(worker, "run_child", child)
-        async with app.router.lifespan_context(app), httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=app), base_url="http://testserver",
-        ) as client:
+        async with app.router.lifespan_context(app), connect(app) as client:
             conv = (await client.post("/api/conversations", json={"knowledge_base_id": kb.id})).json()
             response = await client.post("/api/questions", json={
                 "conversation_id": conv["id"], "question": "Find the current candidate limit.",
@@ -609,12 +605,12 @@ def test_cancelling_a_running_task_aborts_the_web_provider(library):
                 stopped.set()
 
         web = WebResearch(library.data_dir, DeepSeekWebProvider("test-key", transport=httpx.MockTransport(provider)))
-        app = create_stage1_app(library, serve_web=False, start_workers=False, web_research=web)
+        app = offline_app(library, serve_web=False, start_workers=False, web_research=web)
         tools = app.state.agent_tools
-        kb = library.create_knowledge_base("Cancelled web task")
+        kb = private_base(library, "Cancelled web task")
         task = claim_agent(app, kb.id, allow_web=True)
         with tools.open_session(task, [], time.monotonic() + 20) as session:
-            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as client:
+            async with connect(app) as client:
                 searching = asyncio.create_task(call(client, session, "search_web", {"query": "battery"}))
                 await asyncio.wait_for(entered.wait(), 3)
                 cancel = await client.post(f"/api/tasks/{task['id']}/cancel")

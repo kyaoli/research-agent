@@ -52,3 +52,15 @@ def test_saved_failure_needs_execute_to_submit(evaluation, monkeypatch, tmp_path
         evaluation.main()
         assert calls == [("GET", "/api/tasks/saved-task")]
         assert json.loads(output.read_text())["cases"]["b01:agent"]["attempts"] == [saved]
+
+
+def test_session_token_is_bound_to_configured_evaluation_url(monkeypatch):
+    from scripts.workbench_eval import evaluation_headers
+
+    origin = "http://evaluation.test:18114"
+    monkeypatch.setenv("RESEARCH_EVAL_SESSION_TOKEN", "fixture-session")
+    monkeypatch.setenv("RESEARCH_EVAL_ORIGIN", origin)
+    assert evaluation_headers(origin) == {"Authorization": "Bearer fixture-session"}
+    for foreign in ("https://evaluation.test:18114", "http://evaluation.test:18113", "http://other.test:18114"):
+        with pytest.raises(ValueError, match="RESEARCH_EVAL_ORIGIN"):
+            evaluation_headers(foreign)

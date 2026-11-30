@@ -3,7 +3,7 @@
 import json
 import re
 import sqlite3
-from collections.abc import Collection, Iterator, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
@@ -20,6 +20,7 @@ from pydantic import ValidationError
 from .contracts import ContractModel, Evidence, SearchRequest, SearchResult, SourceReadRequest
 from .documents import DOCUMENT_FORMATS, ParsedDocument, parse_snapshot
 from .library_index import QdrantIndex, focus_index, lexical_query, lexical_terms, reciprocal_ranks
+from .library_tenancy import DEMO_OWNER_ID, Visibility, upgrade_legacy_ownership
 from .search import (
     MINILM_RERANKER, BgeSmallZhEmbedder, CpuCrossEncoder, PassageReranker, TextEmbedder,
     configured_embedder, configured_path, configured_threshold, rerank_order,
@@ -41,7 +42,20 @@ class LibraryError(RuntimeError):
         self.message = message
 
 
+def workbench_data_dir(root: Path, values: Mapping[str, str | None]) -> Path:
+    """Resolve a service directory without mutating a legacy migration source."""
+    directory = configured_path(root, values, "RESEARCH_DATA_DIR") or root / "data/stage1"
+    if (directory / "application.sqlite").exists():
+        raise LibraryError(
+            "MIGRATION_REQUIRED", "检测到旧业务库 application.sqlite。请先运行 scripts/migrate_application.py，"
+            "再将 RESEARCH_DATA_DIR 指向新的迁移目标目录。",
+        )
+    return directory
+
+
 class KnowledgeBase(ContractModel):
+    owner_id: str
+    visibility: Visibility
     id: str
     name: str
     created_at: str
@@ -95,6 +109,7 @@ class Library:
             db.execute("PRAGMA journal_mode=WAL")
             db.executescript(_SCHEMA)
             db.execute("BEGIN IMMEDIATE")
+            upgrade_legacy_ownership(db)
             if "embedding_model" not in {row["name"] for row in db.execute("PRAGMA table_info(core_library)")}:
                 # Every library created before model selection used the BGE Chinese index.
                 db.execute("ALTER TABLE core_library ADD COLUMN embedding_model TEXT NOT NULL DEFAULT 'BAAI/bge-small-zh-v1.5'")
@@ -109,7 +124,8 @@ class Library:
                     f"此资料目录使用 {profile['embedding_model']}。请恢复该模型配置，"
                     "或在独立的 RESEARCH_DATA_DIR 和 RESEARCH_QDRANT_COLLECTION 中用新模型重新入库。",
                 )
-            self._vectors = QdrantIndex(qdrant_url, qdrant_api_key, collection, profile["namespace"],
+            self.namespace = profile["namespace"]
+            self._vectors = QdrantIndex(qdrant_url, qdrant_api_key, collection, self.namespace,
                                         score_threshold=score_threshold)
 
     @classmethod
@@ -155,23 +171,57 @@ class Library:
         finally:
             db.close()
 
-    def create_knowledge_base(self, name: str) -> KnowledgeBase:
+    def create_knowledge_base(
+        self, name: str, *, owner_id: str = DEMO_OWNER_ID, visibility: Visibility = "private",
+    ) -> KnowledgeBase:
         name = name.strip()
         if not 1 <= len(name) <= 120:
             raise LibraryError("INVALID_ARGUMENT", "资料库名称须为 1 至 120 字符。")
-        record = KnowledgeBase(id=str(uuid4()), name=name, created_at=_now())
         with self._connection() as db:
-            db.execute("INSERT INTO core_knowledge_bases VALUES (?, ?, ?)", (record.id, record.name, record.created_at))
-        return record
+            return _insert_knowledge_base(db, name, owner_id, visibility)
 
-    def list_knowledge_bases(self) -> list[KnowledgeBase]:
+    def ensure_demo_knowledge_base(self) -> KnowledgeBase:
         with self._connection() as db:
-            rows = db.execute("SELECT * FROM core_knowledge_bases ORDER BY created_at, id")
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT * FROM core_knowledge_bases WHERE visibility = 'public_demo' ORDER BY created_at, id LIMIT 1"
+            ).fetchone()
+            if row is not None:
+                return KnowledgeBase(**dict(row))
+            return _insert_knowledge_base(db, "示例资料库", DEMO_OWNER_ID, "public_demo")
+
+    def list_knowledge_bases(self, *, owner_id: str | None = None) -> list[KnowledgeBase]:
+        with self._connection() as db:
+            if owner_id is None:
+                rows = db.execute("SELECT * FROM core_knowledge_bases ORDER BY created_at, id")
+            else:
+                rows = db.execute(
+                    """SELECT * FROM core_knowledge_bases WHERE owner_id = ? OR visibility = 'public_demo'
+                       ORDER BY created_at, id""", (owner_id,),
+                )
             return [KnowledgeBase(**dict(row)) for row in rows]
 
     def get_knowledge_base(self, kb_id: str) -> KnowledgeBase:
         with self._connection() as db:
             return KnowledgeBase(**dict(_knowledge_base(db, kb_id)))
+
+    def require_knowledge_base(self, kb_id: str, owner_id: str, *, write: bool = False) -> KnowledgeBase:
+        kb = self.get_knowledge_base(kb_id)
+        if kb.visibility != "public_demo" and kb.owner_id != owner_id:
+            raise LibraryError("NOT_FOUND", "资料库不存在。")
+        if write and kb.visibility == "public_demo":
+            raise LibraryError("FORBIDDEN", "示例资料库只读。")
+        return kb
+
+    def require_document(self, document_id: str, owner_id: str, *, write: bool = False) -> Document:
+        document = self.get_document(document_id)
+        try:
+            self.require_knowledge_base(document.knowledge_base_id, owner_id, write=write)
+        except LibraryError as exc:
+            if exc.code == "NOT_FOUND":
+                raise LibraryError("NOT_FOUND", "文档不存在或已删除。") from None
+            raise
+        return document
 
     def register_upload(self, knowledge_base_id: str, filename: str, file: BinaryIO) -> tuple[Document, bool]:
         self.get_knowledge_base(knowledge_base_id)
@@ -334,6 +384,14 @@ class Library:
             )
             return _document(_document_row(db, document_id))
 
+    def mark_enqueue_interrupted(self, document_id: str) -> None:
+        with self._connection() as db:
+            db.execute(
+                """UPDATE core_documents SET status = 'interrupted', error = ?
+                   WHERE id = ? AND status = 'queued' AND pending_generation IS NULL AND active_generation IS NULL""",
+                ("入库任务未能提交，可以重试。", document_id),
+            )
+
     def mark_ingest_stopped(
         self, document_id: str, status: StopStatus, *, attempt_id: str | None = None, message: str | None = None,
     ) -> Document:
@@ -489,13 +547,18 @@ class Library:
             more = bool(items) and end < anchor["chunk_count"]
         return DocumentReadResult(evidence=items, truncated=start > 0 or more, next_cursor=end if more else None)
 
-    def get_evidence(self, evidence_id: str, *, active_only: bool = False) -> Evidence:
+    def get_evidence(
+        self, evidence_id: str, *, active_only: bool = False, owner_id: str | None = None,
+    ) -> Evidence:
         with self._connection() as db:
             row = db.execute(
                 """SELECT e.payload FROM core_evidence e JOIN core_generations g ON g.id = e.generation_id
                    JOIN core_documents d ON d.id = g.document_id
+                   JOIN core_knowledge_bases k ON k.id = d.knowledge_base_id
                    WHERE e.id = ? AND g.published_at IS NOT NULL AND d.status != 'deleted'
-                     AND (NOT ? OR d.active_generation = g.id)""", (evidence_id, active_only),
+                     AND (NOT ? OR d.active_generation = g.id)
+                     AND (? IS NULL OR k.owner_id = ? OR k.visibility = 'public_demo')""",
+                (evidence_id, active_only, owner_id, owner_id),
             ).fetchone()
         if row is None:
             raise LibraryError("NOT_FOUND", "证据不存在或原文已删除。")
@@ -597,6 +660,17 @@ class Library:
             fsync(target.fileno())
 
 
+def _insert_knowledge_base(
+    db: sqlite3.Connection, name: str, owner_id: str, visibility: Visibility,
+) -> KnowledgeBase:
+    record = KnowledgeBase(id=str(uuid4()), name=name, created_at=_now(), owner_id=owner_id, visibility=visibility)
+    db.execute(
+        """INSERT INTO core_knowledge_bases(id, name, created_at, owner_id, visibility)
+           VALUES (:id, :name, :created_at, :owner_id, :visibility)""", record.model_dump(),
+    )
+    return record
+
+
 def _knowledge_base(db: sqlite3.Connection, kb_id: str) -> sqlite3.Row:
     row = db.execute("SELECT * FROM core_knowledge_bases WHERE id = ?", (kb_id,)).fetchone()
     if row is None:
@@ -691,7 +765,11 @@ CREATE TABLE IF NOT EXISTS core_library (
     namespace TEXT NOT NULL,
     embedding_model TEXT NOT NULL DEFAULT 'BAAI/bge-small-zh-v1.5'
 );
-CREATE TABLE IF NOT EXISTS core_knowledge_bases (id TEXT PRIMARY KEY, name TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS core_knowledge_bases (
+    id TEXT PRIMARY KEY, name TEXT NOT NULL, created_at TEXT NOT NULL,
+    owner_id TEXT NOT NULL DEFAULT 'demo',
+    visibility TEXT NOT NULL DEFAULT 'private' CHECK (visibility IN ('private', 'public_demo'))
+);
 CREATE TABLE IF NOT EXISTS core_documents (
     id TEXT PRIMARY KEY, knowledge_base_id TEXT NOT NULL REFERENCES core_knowledge_bases,
     filename TEXT NOT NULL, format TEXT NOT NULL, status TEXT NOT NULL, created_at TEXT NOT NULL,

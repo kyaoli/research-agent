@@ -11,6 +11,7 @@ export type UploadProgress = { finished: number; total: number }
 export type DocumentAction = 'delete' | 'reindex' | 'cancel' | 'retry'
 
 type SidebarProps = {
+  readOnly: boolean
   bases?: KnowledgeBase[]
   selectedBase: string
   library?: Library
@@ -48,10 +49,11 @@ function documentTask(document: DocumentItem, tasks: Task[]) {
 }
 
 function DocumentRow({
-  document, task, checked, expanded, busy, onToggle, onMenu, onAction,
+  document, task, checked, expanded, busy, readOnly, onToggle, onMenu, onAction,
 }: {
   document: DocumentItem
   task?: Task
+  readOnly: boolean
   checked: boolean
   expanded: boolean
   busy: boolean
@@ -90,16 +92,16 @@ function DocumentRow({
             </span>
           </span>
         </div>
-        <button
+        {!readOnly && <button
           type="button"
           className="icon-button document-action-toggle"
           aria-label={`${document.filename} 的操作`}
           aria-expanded={expanded}
           aria-controls={actionId}
           onClick={onMenu}
-        ><Ellipsis size={18} /></button>
+        ><Ellipsis size={18} /></button>}
       </div>
-      {(expanded || (pending && task && isActive(task.status)) || retry) && (
+      {!readOnly && (expanded || (pending && task && isActive(task.status)) || retry) && (
         <div className="document-controls" id={actionId}>
           {retry && <p className="document-hint">
             {lastIndexStopped
@@ -137,6 +139,7 @@ function conversationTitle(conversation: Conversation) {
 export { conversationTitle }
 
 export function LibrarySidebar({
+  readOnly,
   bases, selectedBase, library, loading, error, selectedDocuments, selectedConversation,
   uploading, uploadIssues, isBusy, visible, mobile, onClose, onSelectBase, onCreateBase,
   onUpload, onRetryUpload, onDismissUpload, onToggleDocument, onDocumentAction,
@@ -188,12 +191,12 @@ export function LibrarySidebar({
             <h2 id="documents-heading"><FileText size={16} /> 文档</h2>
             {!!documents.length && <span className="section-count">{documents.length}</span>}
           </div>
-          <button
+          {readOnly ? <p className="list-hint">公共示例库 · 只读，可在个人会话中提问</p> : <button
             type="button" className="button upload-button" onClick={onUpload} disabled={!selectedBase || Boolean(uploading)}
           >
             {uploading ? <LoaderCircle className="spinner" size={16} /> : <Upload size={16} />}
             {uploading ? `上传中 ${uploading.finished} / ${uploading.total}` : '上传文档'}
-          </button>
+          </button>}
           {uploadIssues.length > 0 && <ul className="upload-errors" aria-label="上传失败的文件">
             {uploadIssues.map((issue) => (
               <li key={issue.id} className="upload-error" role="status">
@@ -215,7 +218,7 @@ export function LibrarySidebar({
                 {documents.map((document) => {
                   const task = documentTask(document, tasks)
                   return <DocumentRow
-                    key={document.id}
+                    readOnly={readOnly} key={document.id}
                     document={document}
                     task={task}
                     checked={selectedDocuments.includes(document.id)}

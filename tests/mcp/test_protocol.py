@@ -36,9 +36,9 @@ def upload(library, kb, filename, body):
 @pytest.fixture
 def corpus(tmp_path, monkeypatch):
     library = Library(tmp_path / "data", qdrant_url="http://127.0.0.1:1")
-    allowed = library.create_knowledge_base("Public").id
-    foreign = library.create_knowledge_base("Restricted").id
-    wildcard = library.create_knowledge_base("Frozen").id
+    allowed = library.create_knowledge_base("Public", owner_id="reader").id
+    foreign = library.create_knowledge_base("Restricted", owner_id="another-user").id
+    wildcard = library.create_knowledge_base("Frozen", owner_id="demo", visibility="public_demo").id
     evidence = {}
 
     # Keep the real parser, SQLite generations and FTS index. No vector service or weights are needed.
@@ -58,6 +58,7 @@ def server_env(tmp_path, scope, token):
     return {
         "PATH": os.defpath,
         "PYTHONPATH": str(ROOT),
+        "RESEARCH_MCP_OWNER_ID": "reader",
         "RESEARCH_MCP_SCOPE": json.dumps(scope),
         "RESEARCH_MCP_TOKEN": token,
         "RESEARCH_MCP_ALLOW_WEB": "",
@@ -282,7 +283,7 @@ def test_web_candidate_and_snapshot_are_session_scoped(tmp_path):
     library = Library(tmp_path, qdrant_url="http://127.0.0.1:1")
     web = WebResearch(tmp_path, DeepSeekWebProvider("fixture-only", transport=httpx.MockTransport(provider)))
     scope = WebScope(("example.org",), date_from=date(2026, 1, 1))
-    service = ResearchService(library, {}, web=web, web_scope=scope)
+    service = ResearchService(library, {}, owner_id="reader", web=web, web_scope=scope)
     token = secrets.token_urlsafe(32)
 
     async def exercise():
@@ -323,7 +324,7 @@ def test_http_rejects_unsafe_configuration(tmp_path, host, token):
     from apps.mcp.service import ResearchService
 
     library = Library(tmp_path, qdrant_url="http://127.0.0.1:1")
-    service = ResearchService(library, {})
+    service = ResearchService(library, {}, owner_id="reader")
     bearer = secrets.token_urlsafe(32) if token == "valid" else token
     with pytest.raises(ValueError):
         create_http_app(service, host=host, port=18127, token=bearer)

@@ -9,6 +9,7 @@ import pytest
 from qdrant_client import QdrantClient, models
 
 from apps.api.stage1 import create_stage1_app
+from apps.api.task_store import TaskStore
 from research_core import Library
 from research_core.library_index import QdrantIndex
 from research_core.search import BGE_ZH, MULTILINGUAL_MINILM, BgeSmallZhEmbedder, CpuTextEmbedder
@@ -21,7 +22,6 @@ from scripts.stage3_backup import (
 def seeded(tmp_path, monkeypatch):
     root = tmp_path / "state"
     library = Library(root, qdrant_url="http://unused.invalid")
-    app = create_stage1_app(library, serve_web=False, start_workers=False, env={})
     monkeypatch.setattr(library._vectors, "add", lambda *_: None)
     kb = library.create_knowledge_base("恢复演练")
     active, _ = library.register_upload(kb.id, "可用.md", BytesIO("测试电池续航 12 小时。".encode()))
@@ -30,7 +30,7 @@ def seeded(tmp_path, monkeypatch):
     library.ingest(active.id, reindex=True)
     library.ingest(deleted.id)
     library.delete_document(deleted.id)
-    store = app.state.task_store
+    store = create_stage1_app(library, store=TaskStore(root), serve_web=False, start_workers=False, env={}).state.task_store
     conversation = store.create_conversation(kb.id)
     task = store.enqueue_question(
         conversation["id"], "电池续航", [], request_key="question", options={"mode": "research"},

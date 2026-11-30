@@ -5,6 +5,7 @@ import fcntl
 import json
 import os
 import re
+import sqlite3
 import sys
 import time
 from collections.abc import AsyncIterator
@@ -13,6 +14,7 @@ from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal
 
+import psycopg
 import uvicorn
 from dotenv import dotenv_values
 from fastapi import FastAPI, Header, Query, Request
@@ -26,7 +28,10 @@ from starlette.staticfiles import StaticFiles
 
 from research_core import DeepSeekWebProvider, Library, LibraryError, WebError, WebResearch, WebScope
 
+from research_core.library import workbench_data_dir
+
 from .__main__ import tailscale_host
+from .auth import Identifier, OwnedTask, User, auth_router, session_token
 from .agent_tools import AgentTools, document_citation, web_citation
 from .pdf_preview import preview_metadata
 from .report_routes import report_router
@@ -39,6 +44,8 @@ UPLOAD_BODY_LIMIT = 20 * 1024 * 1024 + 64 * 1024
 JSON_BODY_LIMIT = 64 * 1024
 STATUS = {
     "NOT_FOUND": 404,
+    "UNAUTHORIZED": 401,
+    "FORBIDDEN": 403,
     "OUT_OF_SCOPE": 403,
     "CONFLICT": 409,
     "FILE_TOO_LARGE": 413,
@@ -52,7 +59,6 @@ FILE_TYPES = {
     "docx": ("application/vnd.openxmlformats-officedocument.wordprocessingml.document", "attachment"),
 }
 
-Identifier = Annotated[str, StringConstraints(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")]
 QuestionText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
 
 
@@ -105,8 +111,8 @@ class NewQuestion(Input):
         }
 
 
-def failure(status: int, code: str, message: str) -> JSONResponse:
-    return JSONResponse({"error": {"code": code, "message": message}}, status_code=status)
+def failure(status: int, code: str, message: str, *, headers: dict | None = None) -> JSONResponse:
+    return JSONResponse({"error": {"code": code, "message": message}}, status_code=status, headers=headers)
 
 
 class BodyLimit(MultiPartException):
@@ -153,21 +159,33 @@ class RequestBoundary:
                     raise HTTPException(413)
             return message
 
-        await self.app(scope, bounded_receive, send)
+        async def send_private(message):
+            if message["type"] == "http.response.start" and scope["path"].startswith("/api/"):
+                headers = [(key, value) for key, value in message.get("headers", []) if key != b"cache-control"]
+                message = {**message, "headers": [*headers, (b"cache-control", b"no-store, no-transform")]}
+            await send(message)
+
+        await self.app(scope, bounded_receive, send_private)
 
 
 def create_stage1_app(
     library: Library,
     *,
     root: Path = ROOT,
+    store: TaskStore | None = None,
     env: dict[str, str] | None = None,
     host: str | None = None,
     serve_web: bool = True,
     start_workers: bool = True,
     web_research: WebResearch | None = None,
 ) -> FastAPI:
-    store = TaskStore(library.data_dir)
     config = env if env is not None else dict(os.environ)
+    if store is None:
+        if not config.get("RESEARCH_DATABASE_URL"):
+            raise ValueError("需要配置 PostgreSQL 业务库 RESEARCH_DATABASE_URL。")
+        store = TaskStore.postgres(config["RESEARCH_DATABASE_URL"])
+    if store.dsn is not None:
+        store.bind_library(library.namespace)
     mutation_lock = asyncio.Lock()
     web = web_research if web_research is not None else WebResearch(
         library.data_dir, DeepSeekWebProvider(api_key=config.get("DEEPSEEK_API_KEY", "")),
@@ -201,6 +219,7 @@ def create_stage1_app(
     )
     app.add_middleware(RequestBoundary, host=host)
     app.state.task_store = store
+    app.include_router(auth_router(store, library))
     app.state.task_worker = worker
     app.state.agent_tools = tools
 
@@ -208,6 +227,8 @@ def create_stage1_app(
     @app.exception_handler(LibraryError)
     @app.exception_handler(WebError)
     async def domain_error(_: Request, error: TaskError | LibraryError | WebError):
+        if error.code == "NOT_FOUND":
+            return failure(404, "NOT_FOUND", "没有找到该内容。")
         return failure(STATUS.get(error.code, 400), error.code, error.message)
 
     @app.exception_handler(RequestValidationError)
@@ -221,7 +242,7 @@ def create_stage1_app(
         if error.status_code == 413 or error.detail == "UPLOAD_BODY_LIMIT":
             return failure(413, "FILE_TOO_LARGE", "请求超过大小限制。")
         if error.status_code == 405:
-            return failure(405, "METHOD_NOT_ALLOWED", "请求方法不受支持。")
+            return failure(405, "METHOD_NOT_ALLOWED", "请求方法不受支持。", headers=error.headers)
         return failure(error.status_code, "INVALID_ARGUMENT", "请求格式无效。")
 
     @app.exception_handler(Exception)
@@ -233,19 +254,43 @@ def create_stage1_app(
         return {"status": "ok"}
 
     @app.get("/api/knowledge-bases")
-    def list_knowledge_bases():
-        return {"items": [public_record(item) for item in library.list_knowledge_bases()]}
+    def list_knowledge_bases(user: User):
+        return {"items": [public_record(item) for item in library.list_knowledge_bases(owner_id=user["id"])]}
 
     @app.post("/api/knowledge-bases", status_code=201)
-    def create_knowledge_base(body: NewKnowledgeBase):
-        return public_record(library.create_knowledge_base(body.name))
+    def create_knowledge_base(body: NewKnowledgeBase, user: User):
+        return public_record(library.create_knowledge_base(body.name, owner_id=user["id"]))
+
+    @app.get("/api/knowledge-bases/{knowledge_base_id}")
+    def get_knowledge_base(knowledge_base_id: Identifier, user: User):
+        return public_record(library.require_knowledge_base(knowledge_base_id, user["id"]))
+
+    @app.api_route("/api/knowledge-bases/{knowledge_base_id}", methods=["PUT", "PATCH", "DELETE"])
+    def change_knowledge_base(knowledge_base_id: Identifier, user: User):
+        library.require_knowledge_base(knowledge_base_id, user["id"], write=True)
+        raise HTTPException(405, headers={"Allow": "GET"})
 
     @app.get("/api/documents")
-    def list_documents(knowledge_base_id: Identifier):
+    def list_documents(knowledge_base_id: Identifier, user: User):
+        library.require_knowledge_base(knowledge_base_id, user["id"])
         return {"items": [public_record(item) for item in library.list_documents(knowledge_base_id)]}
 
+    def register_and_enqueue(kb_id: str, upload: UploadFile, owner_id: str):
+        library.require_knowledge_base(kb_id, owner_id, write=True)
+        doc, duplicate = library.register_upload(kb_id, upload.filename or "", upload.file)
+        if duplicate and doc.status in {"ready", "processing"}:
+            task = store.last_ingest(doc.id)
+        else:
+            try:
+                task = store.enqueue_ingest(kb_id, doc.id, reindex=False, owner_id=owner_id)
+            except (psycopg.Error, sqlite3.Error) as exc:
+                # A lost commit acknowledgement is possible. Leave any started generation alone.
+                library.mark_enqueue_interrupted(doc.id)
+                raise TaskError("SOURCE_UNAVAILABLE", "入库任务未确认，请重新上传相同文件。") from exc
+        return {"document": public_record(doc), "task_id": task["id"] if task else None, "duplicate": duplicate}
+
     @app.post("/api/documents", status_code=201)
-    async def upload_document(request: Request):
+    async def upload_document(request: Request, user: User):
         if request.headers.get("content-type", "").partition(";")[0].strip().lower() != "multipart/form-data":
             return failure(415, "INVALID_ARGUMENT", "请使用文件上传表单。")
         async with request.form(max_files=1, max_fields=1, max_part_size=4096) as form:
@@ -253,18 +298,12 @@ def create_stage1_app(
             if not isinstance(kb_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", kb_id) or not isinstance(upload, UploadFile):
                 return failure(422, "INVALID_ARGUMENT", "请选择资料库和一个文档。")
             async with mutation_lock:
-                doc, duplicate = await asyncio.to_thread(
-                    library.register_upload, kb_id, upload.filename or "", upload.file,
-                )
-                if doc.status in {"ready", "processing"} and duplicate:
-                    task = await asyncio.to_thread(store.last_ingest, doc.id)
-                else:
-                    task = await asyncio.to_thread(store.enqueue_ingest, kb_id, doc.id, reindex=False)
-                return {"document": public_record(doc), "task_id": task["id"] if task else None, "duplicate": duplicate}
+                return await asyncio.to_thread(register_and_enqueue, kb_id, upload, user["id"])
 
     @app.delete("/api/documents/{document_id}")
-    async def delete_document(document_id: Identifier):
+    async def delete_document(document_id: Identifier, user: User):
         async with mutation_lock:
+            await asyncio.to_thread(library.require_document, document_id, user["id"], write=True)
             await asyncio.to_thread(library.delete_document, document_id)
             task = await asyncio.to_thread(store.last_ingest, document_id)
             if task and task["status"] in {"queued", "running"}:
@@ -272,16 +311,16 @@ def create_stage1_app(
         return {"status": "deleted"}
 
     @app.post("/api/documents/{document_id}/reindex", status_code=202)
-    async def reindex_document(document_id: Identifier):
+    async def reindex_document(document_id: Identifier, user: User):
         async with mutation_lock:
-            doc = await asyncio.to_thread(library.get_document, document_id)
-            task = await asyncio.to_thread(store.enqueue_ingest, doc.knowledge_base_id, doc.id, reindex=True)
+            doc = await asyncio.to_thread(library.require_document, document_id, user["id"], write=True)
+            task = await asyncio.to_thread(store.enqueue_ingest, doc.knowledge_base_id, doc.id, reindex=True, owner_id=user["id"])
         return {"document": public_record(doc), "task_id": task["id"]}
 
     @app.get("/api/documents/{document_id}/file")
     @app.head("/api/documents/{document_id}/file")
-    def original_document(document_id: Identifier):
-        document = library.get_document(document_id)
+    def original_document(document_id: Identifier, user: User):
+        document = library.require_document(document_id, user["id"])
         path = library.document_file(document_id)
         content_type, disposition = FILE_TYPES[document.format]
         return FileResponse(
@@ -290,35 +329,36 @@ def create_stage1_app(
         )
 
     @app.post("/api/conversations", status_code=201)
-    def create_conversation(body: NewConversation):
-        library.get_knowledge_base(body.knowledge_base_id)
-        return store.create_conversation(body.knowledge_base_id)
+    def create_conversation(body: NewConversation, user: User):
+        library.require_knowledge_base(body.knowledge_base_id, user["id"])
+        return store.create_conversation(body.knowledge_base_id, owner_id=user["id"])
 
     @app.get("/api/conversations")
-    def list_conversations(knowledge_base_id: Identifier):
-        library.get_knowledge_base(knowledge_base_id)
-        return {"items": store.list_conversations(knowledge_base_id)}
+    def list_conversations(knowledge_base_id: Identifier, user: User):
+        library.require_knowledge_base(knowledge_base_id, user["id"])
+        return {"items": store.list_conversations(knowledge_base_id, owner_id=user["id"])}
 
     @app.get("/api/conversations/{conversation_id}")
-    def get_conversation(conversation_id: Identifier):
-        return store.get_conversation(conversation_id, messages=True)
+    def get_conversation(conversation_id: Identifier, user: User):
+        return store.get_conversation(conversation_id, messages=True, owner_id=user["id"])
 
-    def require_scope(conversation_id: str, document_ids: list[str]):
-        conversation = store.get_conversation(conversation_id)
-        if not document_ids:
-            return
-        eligible = {doc.id for doc in library.list_documents(conversation["knowledge_base_id"]) if doc.status != "deleted"}
-        if not set(document_ids) <= eligible:
+    def require_scope(conversation_id: str, document_ids: list[str], owner_id: str):
+        conversation = store.get_conversation(conversation_id, owner_id=owner_id)
+        kb_id = conversation["knowledge_base_id"]
+        library.require_knowledge_base(kb_id, owner_id)
+        visible = [library.require_document(document_id, owner_id) for document_id in set(document_ids)]
+        if any(document.knowledge_base_id != kb_id for document in visible):
             raise TaskError("OUT_OF_SCOPE", "所选文档不在当前资料库内。")
 
     @app.post("/api/questions", status_code=202)
     async def ask(
         body: NewQuestion,
+        user: User,
         request_key: Annotated[str | None, Header(alias="Idempotency-Key", min_length=1, max_length=128)] = None,
     ):
         options = body.options()
         async with mutation_lock:
-            await asyncio.to_thread(require_scope, body.conversation_id, body.document_ids)
+            await asyncio.to_thread(require_scope, body.conversation_id, body.document_ids, user["id"])
             task = await asyncio.to_thread(
                 store.enqueue_question, body.conversation_id, body.question, body.document_ids,
                 request_key=request_key, options=options,
@@ -327,30 +367,32 @@ def create_stage1_app(
 
     @app.get("/api/questions/receipt")
     async def question_receipt(
+        user: User,
         conversation_id: Identifier,
         request_key: Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=128)],
     ):
         async with mutation_lock:
+            await asyncio.to_thread(store.get_conversation, conversation_id, owner_id=user["id"])
             task_id = await asyncio.to_thread(store.question_receipt, conversation_id, request_key)
         return JSONResponse({"task_id": task_id, "conversation_id": conversation_id}, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/tasks")
-    def list_tasks(knowledge_base_id: Identifier | None = None):
+    def list_tasks(user: User, knowledge_base_id: Identifier | None = None):
         if knowledge_base_id:
-            library.get_knowledge_base(knowledge_base_id)
-        return {"items": store.list_tasks(knowledge_base_id)}
+            library.require_knowledge_base(knowledge_base_id, user["id"])
+        return {"items": store.list_tasks(knowledge_base_id, owner_id=user["id"])}
 
     @app.get("/api/tasks/{task_id}")
-    def get_task(task_id: Identifier):
-        return store.get_task(task_id)
+    def get_task(task: OwnedTask):
+        return task
 
     @app.get("/api/tasks/{task_id}/trace")
-    def task_trace(task_id: Identifier):
-        return {"items": store.trace(task_id)}
+    def task_trace(task: OwnedTask):
+        return {"items": store.trace(task["id"])}
 
     @app.get("/api/tasks/{task_id}/research")
-    def task_research(task_id: Identifier):
-        return store.research_work(task_id)
+    def task_research(task: OwnedTask):
+        return store.research_work(task["id"])
 
     @app.post("/internal/tasks/{task_id}/model-permit")
     async def model_permit(request: Request, task_id: Identifier):
@@ -377,8 +419,11 @@ def create_stage1_app(
         return await tools.execute(session, name, payload, request.is_disconnected)
 
     @app.post("/api/tasks/{task_id}/cancel")
-    async def cancel_task(task_id: Identifier):
+    async def cancel_task(task: OwnedTask, user: User):
+        task_id = task["id"]
         async with mutation_lock:
+            if task["kind"] == "ingest":
+                await asyncio.to_thread(library.require_knowledge_base, task["knowledge_base_id"], user["id"], write=True)
             task = await asyncio.to_thread(store.request_cancel, task_id)
             if task.get("mode") != "research":
                 tools.revoke(task_id)
@@ -389,18 +434,19 @@ def create_stage1_app(
         return task
 
     @app.post("/api/tasks/{task_id}/retry", status_code=202)
-    async def retry_task(task_id: Identifier):
+    async def retry_task(task: OwnedTask, user: User):
+        task_id = task["id"]
         async with mutation_lock:
-            task = await asyncio.to_thread(store.get_task, task_id)
             if task["kind"] == "ingest":
-                await asyncio.to_thread(library.get_document, task["document_id"])
+                await asyncio.to_thread(library.require_document, task["document_id"], user["id"], write=True)
             else:
                 payload = await asyncio.to_thread(store.task_payload, task_id)
-                await asyncio.to_thread(require_scope, task["conversation_id"], payload["document_ids"])
+                await asyncio.to_thread(require_scope, task["conversation_id"], payload["document_ids"], user["id"])
             return await asyncio.to_thread(store.retry, task_id)
 
     @app.get("/api/tasks/{task_id}/resume")
-    async def get_resume(task_id: Identifier):
+    async def get_resume(task: OwnedTask):
+        task_id = task["id"]
         async with mutation_lock:
             try:
                 checkpoint = await asyncio.to_thread(tools.resume_checkpoint, task_id)
@@ -415,7 +461,8 @@ def create_stage1_app(
         }}
 
     @app.post("/api/tasks/{task_id}/resume", status_code=202)
-    async def resume_task(task_id: Identifier):
+    async def resume_task(task: OwnedTask):
+        task_id = task["id"]
         async with mutation_lock:
             receipt = await asyncio.to_thread(store.resume_receipt, task_id)
             if receipt is not None:
@@ -425,11 +472,13 @@ def create_stage1_app(
 
     @app.get("/api/tasks/{task_id}/events")
     async def task_events(
-        task_id: Identifier,
+        request: Request,
+        task: OwnedTask,
         after: Annotated[int | None, Query(ge=0, le=2**53 - 1)] = None,
         last_event_id: Annotated[str | None, Header()] = None,
     ):
-        await asyncio.to_thread(store.get_task, task_id)
+        task_id = task["id"]
+        token = session_token(request)
         if after is None and last_event_id is not None:
             if re.fullmatch(r"[0-9]{1,16}", last_event_id) is None or int(last_event_id) > 2**53 - 1:
                 return failure(422, "INVALID_ARGUMENT", "事件序号无效。")
@@ -441,6 +490,13 @@ def create_stage1_app(
             yield ": connected\n\n"
             while True:
                 events, done = await asyncio.to_thread(store.events_after, task_id, cursor)
+                if events or time.monotonic() >= keepalive:
+                    try:
+                        await asyncio.to_thread(store.session_user, token)
+                    except TaskError as error:
+                        if error.code != "UNAUTHORIZED":
+                            raise
+                        return
                 for event in events:
                     cursor = event["seq"]
                     yield f"id: {cursor}\ndata: {encode(event)}\n\n"
@@ -459,14 +515,16 @@ def create_stage1_app(
         )
 
     @app.get("/api/evidence/{evidence_id}")
-    def get_evidence(evidence_id: Annotated[str, StringConstraints(min_length=1, max_length=128)]):
+    def get_evidence(evidence_id: Annotated[str, StringConstraints(min_length=1, max_length=128)], user: User):
         if evidence_id.startswith("web:"):
-            item = web.get_evidence(evidence_id)
+            task_id = web.evidence_task_id(evidence_id)
+            store.get_task(task_id, owner_id=user["id"])
+            item = web.get_evidence(evidence_id, task_id=task_id)
             public = web_citation(item, label="", text=item.text)
             public.pop("label")
             public.update(item.model_dump(mode="json", include={"published_at", "content_sha256"}))
             return public
-        item = library.get_evidence(evidence_id)
+        item = library.get_evidence(evidence_id, owner_id=user["id"])
         doc = library.get_document(item.document_id)
         path = library.document_file(doc.id)
         public = document_citation(item, doc, label="", text=item.text)
@@ -505,6 +563,10 @@ def main() -> int:
         port = int(config.get("RESEARCH_APP_PORT") or "18111")
         if host != local_host or not 1024 <= port <= 65535:
             raise ValueError
+        workbench_data_dir(ROOT, config)
+        if not config.get("RESEARCH_DATABASE_URL"):
+            print("需要配置 PostgreSQL 业务库 RESEARCH_DATABASE_URL。", file=sys.stderr)
+            return 1
         library = Library.from_env(ROOT)
     except LibraryError as error:
         print(error.message, file=sys.stderr)

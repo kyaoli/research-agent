@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from eval_stage2b import LIMITS, ROOT, inspect_citation, now, request, save, trace_metrics, wait_task
+from eval_stage2b import LIMITS, ROOT, evaluation_client, inspect_citation, now, request, save, trace_metrics, wait_task
 
 
 SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}\Z")
@@ -247,7 +247,7 @@ def main(argv=None):
                    "cases": [c["id"] for c in cases.values() if c["split"] == args.split]}
             save(run_path, run)
     errors = 0
-    with httpx.Client(base_url=run["base_url"], timeout=30, trust_env=False) as client:
+    with evaluation_client(run["base_url"]) as client:
         for case in selected:
             try:
                 with output_lock(directory / (case["id"] + ".lock")):

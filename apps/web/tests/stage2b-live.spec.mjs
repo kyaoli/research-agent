@@ -24,6 +24,7 @@ test('saved research: real complete and partial reports, original source, downlo
   const traceCount = async (id) => (await get('/api/tasks/' + id + '/trace')).items
     .filter((event) => event.type === 'model.started').length
   await mkdir(out, { recursive: true })
+  const { user } = await get('/api/auth/me')
   const checks = []
   for (const [key, completion, viewport] of [
     ['b04', 'complete', { width: 1440, height: 900 }],
@@ -34,10 +35,10 @@ test('saved research: real complete and partial reports, original source, downlo
     const traceBefore = await traceCount(id)
     const current = await get('/api/tasks/' + id + '/research')
     expect(current.report.completion).toBe(completion)
-    await page.addInitScript(({ base, conversation }) => {
-      localStorage.setItem('research-workbench.base', base)
-      localStorage.setItem('research-workbench.conversation.' + base, conversation)
-    }, { base: saved.knowledge_bases.local, conversation: attempt.conversation_id })
+    await page.addInitScript(({ base, conversation, owner }) => {
+      localStorage.setItem('research-workbench.base.' + owner, base)
+      localStorage.setItem('research-workbench.conversation.' + owner + '.' + base, conversation)
+    }, { owner: user.id, base: saved.knowledge_bases.local, conversation: attempt.conversation_id })
     await page.setViewportSize(viewport)
     await page.goto('/')
     const work = page.getByRole('region', { name: '深度调研成果' })

@@ -1,18 +1,16 @@
 import asyncio
 import sqlite3
 
-import httpx
-
-from apps.api.stage1 import create_stage1_app
+from workbench_fixtures import connect, fixture_owner, offline_app, private_base
 from research_core import Library
 
 
 def test_report_review_reads_only_the_requested_published_attempt(tmp_path):
     library = Library(tmp_path, qdrant_url="http://unused.invalid")
-    kb = library.create_knowledge_base("核对测试")
-    app = create_stage1_app(library, serve_web=False, start_workers=False, env={})
+    kb = private_base(library, "核对测试")
+    app = offline_app(library, serve_web=False, start_workers=False, env={})
     store = app.state.task_store
-    conversation_id = store.create_conversation(kb.id)["id"]
+    conversation_id = store.create_conversation(kb.id, owner_id=fixture_owner(store))["id"]
     first = store.enqueue_question(conversation_id, "上限？", [], request_key="first", options={"mode": "research"})["id"]
 
     def publish(task_id, value):
@@ -29,7 +27,7 @@ def test_report_review_reads_only_the_requested_published_attempt(tmp_path):
     store.finish(fixed, "succeeded", result={"answer": "128", "citations": []})
 
     async def get_reviews():
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as client:
+        async with connect(app) as client:
             for task_id in (pending, fixed, "unknown"):
                 assert (await client.get(f"/api/tasks/{task_id}/report-review")).status_code == 404
             for task_id, number, missing in [(first, "1128", ["1128"]), (second, "128", []), (first, "1128", ["1128"])]:

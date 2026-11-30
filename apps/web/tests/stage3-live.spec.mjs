@@ -16,16 +16,17 @@ test('saved research opens and exports its committed version without writes', as
     expect(response.ok(), path).toBeTruthy()
     return response.json()
   }
+  const { user } = await get('/api/auth/me')
   const task = await get('/api/tasks/' + id)
   const history = await get('/api/tasks/' + id + '/history')
   const published = history.attempts.filter((attempt) => attempt.result?.report?.markdown)
   expect(published.map((attempt) => attempt.id)).toContain(id)
   const traces = () => Promise.all(history.attempts.map((attempt) => get('/api/tasks/' + attempt.id + '/trace')))
   const before = await traces()
-  await page.addInitScript(({ baseId, conversationId }) => {
-    localStorage.setItem('research-workbench.base', baseId)
-    localStorage.setItem('research-workbench.conversation.' + baseId, conversationId)
-  }, { baseId: task.knowledge_base_id, conversationId: task.conversation_id })
+  await page.addInitScript(({ baseId, conversationId, owner }) => {
+    localStorage.setItem('research-workbench.base.' + owner, baseId)
+    localStorage.setItem('research-workbench.conversation.' + owner + '.' + baseId, conversationId)
+  }, { owner: user.id, baseId: task.knowledge_base_id, conversationId: task.conversation_id })
   await page.goto('/')
   const work = page.getByRole('region', { name: '深度调研成果' }).filter({ has: page.locator(`option[value="${id}"]`) })
   const version = work.getByLabel('报告版本')

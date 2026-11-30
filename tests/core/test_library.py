@@ -283,3 +283,58 @@ def test_qdrant_applies_configured_cosine_threshold():
     index.score_threshold = 0.55
     assert index.search(["g"], [1., 0.], 8) == ["strong"]
     index.client.close()
+
+
+def test_legacy_catalog_adopts_demo_once_and_preserves_index_identity(tmp_path):
+    from research_core.library_tenancy import upgrade_legacy_ownership
+
+    metadata = tmp_path / "metadata.sqlite"
+    with sqlite3.connect(metadata) as db:
+        db.execute("CREATE TABLE core_knowledge_bases (id TEXT PRIMARY KEY, name TEXT NOT NULL, created_at TEXT NOT NULL)")
+        db.execute("INSERT INTO core_knowledge_bases VALUES ('legacy', 'Archive', '2020-01-01')")
+    library = Library(tmp_path, qdrant_url="http://127.0.0.1:1", embedder=TestEmbedder())
+    old = library.get_knowledge_base("legacy")
+    assert (old.name, old.created_at, old.owner_id, old.visibility) == ("Archive", "2020-01-01", "demo", "public_demo")
+    assert library.ensure_demo_knowledge_base() == old
+    private = library.create_knowledge_base("Alice personal", owner_id="alice")
+    assert private.visibility == "private"
+    with sqlite3.connect(metadata) as db:
+        db.execute("BEGIN IMMEDIATE")
+        upgrade_legacy_ownership(db, owner_id="bob", visibility="private")
+    assert library.get_knowledge_base(private.id) == private
+    assert library.get_knowledge_base("legacy") == old
+    assert library.list_knowledge_bases(owner_id="bob") == [old]
+    assert {kb.id for kb in library.list_knowledge_bases(owner_id="alice")} == {"legacy", private.id}
+
+
+def test_document_and_historical_evidence_inherit_library_visibility(library):
+    bob = library.create_knowledge_base("Bob", owner_id="bob")
+    sample = library.ensure_demo_knowledge_base()
+    assert library.ensure_demo_knowledge_base() == sample
+    with pytest.raises(LibraryError) as denied:
+        library.require_knowledge_base(sample.id, sample.owner_id, write=True)
+    assert denied.value.code == "FORBIDDEN"
+    private, _ = upload(library, bob, "Restricted passage with locators.")
+    public, _ = upload(library, sample, "Public passage with locators.")
+    library.ingest(private.id)
+    library.ingest(public.id)
+    [first] = library.search(bob.id, "passage").results
+    [example] = library.search(sample.id, "passage").results
+    library.ingest(private.id, reindex=True)
+    assert library.get_evidence(first.evidence_id, owner_id="bob").document_id == private.id
+    assert library.get_evidence(example.evidence_id, owner_id="alice").document_id == public.id
+    with pytest.raises(LibraryError) as hidden:
+        library.get_evidence(first.evidence_id, owner_id="alice")
+    with pytest.raises(LibraryError) as missing:
+        library.get_evidence("missing", owner_id="alice")
+    assert hidden.value.code == missing.value.code == "NOT_FOUND"
+    assert str(hidden.value) == str(missing.value)
+    with pytest.raises(LibraryError) as hidden:
+        library.require_document(private.id, "alice", write=True)
+    with pytest.raises(LibraryError) as missing:
+        library.require_document("missing", "alice", write=True)
+    assert hidden.value.code == missing.value.code == "NOT_FOUND"
+    assert str(hidden.value) == str(missing.value)
+    with pytest.raises(LibraryError) as denied:
+        library.require_document(public.id, "alice", write=True)
+    assert denied.value.code == "FORBIDDEN"
