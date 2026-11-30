@@ -1,0 +1,10 @@
+{
+  "frozen_at_utc": "2026-11-22T02:57:39.703487+00:00",
+  "sha256": {
+    "cases.json": "cba5b4c42287eef63eefb3d70072eba64df3982f77faa2bacc38b4e3e465a013",
+    "gold.json": "81813cf17c2c8bee8f2c8ed86e8f6d609d072acdf571f7dbdfeb7b80b038533a",
+    "questions/so-59073556.md": "370c51dff47f157b0ecfdff31d44f4d442ded7598814a47f6db69a79496ea1cb",
+    "questions/so-62509238.md": "12549aa4159206331e86229db6b6178a0567c917bf2e53029f0258ed64dd0912",
+    "questions/so-68911641.md": "8716e2663af414bf081e291744f242cbbc04055c0b5cf291c7bf7a6ede63774e"
+  }
+}

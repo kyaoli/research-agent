@@ -1,0 +1,141 @@
+[
+  {
+    "id": "community-so-39953542",
+    "points": [
+      {
+        "id": "h1.1",
+        "criterion": "save 60 10000 需要同时满足时间间隔和写入数量才尝试生成新快照；不能保证每 60 秒必有一次成功落盘。崩溃后仅用 RDB 时，可能丢失最近成功快照之后的写入。",
+        "sources": [
+          {
+            "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/#snapshotting",
+            "locator": "Snapshotting，save 的两个触发条件",
+            "match": "at least M changes"
+          }
+        ]
+      },
+      {
+        "id": "h1.2",
+        "criterion": "AOF 已正确启用后，everysec 的典型异常丢失窗口约 1 秒；两种持久化同时启用时重启用 AOF 恢复。现有 RDB 系统切换应先在运行服务上启用 AOF、确认初始重写成功并保存新配置，直接改配置重启有丢失数据的风险。",
+        "sources": [
+          {
+            "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/#aof-advantages",
+            "locator": "AOF advantages，fsync 策略",
+            "match": "one second worth of writes"
+          },
+          {
+            "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/#interactions-between-aof-and-rdb-persistence",
+            "locator": "两种文件同时存在时的重启选择",
+            "match": "AOF file will be used"
+          },
+          {
+            "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/#how-i-can-switch-to-aof-if-im-currently-using-dumprdb-snapshots",
+            "locator": "在线切换与重启前验证",
+            "match": "on the live server first"
+          }
+        ]
+      },
+      {
+        "id": "h1.3",
+        "criterion": "比较吞吐/重启代价：AOF 增加日志、fsync 或重写开销，影响与工作负载和策略有关；RDB 更紧凑，大数据集通常重启更快。仅知 90 MB 快照无法断言 CPU、吞吐或恢复耗时，具体选择取决于可接受的数据窗口与实测。",
+        "sources": [
+          {
+            "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/#aof-disadvantages",
+            "locator": "AOF disadvantages，开销影响因素",
+            "match": "depending on the exact fsync policy"
+          },
+          {
+            "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/#rdb-advantages",
+            "locator": "RDB advantages，重启时间",
+            "match": "faster restarts"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "community-so-46356009",
+    "points": [
+      {
+        "id": "h2.1",
+        "criterion": "同组按分区分配，每个分区同一时刻只有一个消费者持有；同组其他消费者仍可处理自己的分区，不能同时接过正在被该慢成员持有的分区后续消息。",
+        "sources": [
+          {
+            "url": "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html#consumer-groups-and-topic-subscriptions-heading",
+            "locator": "Consumer Groups and Topic Subscriptions：每分区对应一个组成员",
+            "match": "exactly one consumer"
+          }
+        ]
+      },
+      {
+        "id": "h2.2",
+        "criterion": "原成员挂掉、分区重新分配时，从该组该分区最后提交的消费位置恢复；处理后提交时，尚未提交的毒消息和同批记录有可能再次被处理、再次导致失败。若此前提交位置已越过它，则不会因为重启必然再次收到。",
+        "sources": [
+          {
+            "url": "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html#offsets-and-consumer-position-heading",
+            "locator": "Offsets and Consumer Position：提交位置与读取位置",
+            "match": "committed position"
+          },
+          {
+            "url": "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html#manual-offset-control-heading",
+            "locator": "Manual Offset Control：处理与提交间宕机导致重复",
+            "match": "last committed offset"
+          }
+        ]
+      },
+      {
+        "id": "h2.3",
+        "criterion": "慢处理和崩溃须分别看：成员仍可持续 poll 时不会只因一条消息处理慢就重分区；若阻塞导致长期不再 poll，超出 max.poll.interval.ms 可能触发分区再分配。此后的恢复仍取决于已提交的位置。",
+        "sources": [
+          {
+            "url": "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html#detecting-consumer-failures-heading",
+            "locator": "Detecting Consumer Failures：心跳、poll 与重新分配",
+            "match": "max.poll.interval.ms"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "community-so-25943274",
+    "points": [
+      {
+        "id": "h3.1",
+        "criterion": "按相关性和变更频率分层。一个合并的 RUN 中的小改动会重做整个步骤；拆开稳定而昂贵的步骤可重用缓存。前面的步骤改变也会使后续步骤重新构建。",
+        "sources": [
+          {
+            "url": "https://docs.docker.com/build/cache/optimize/#order-your-layers",
+            "locator": "Order your layers，稳定依赖与频繁变化的代码",
+            "match": "a rebuild for steps that follow"
+          }
+        ]
+      },
+      {
+        "id": "h3.2",
+        "criterion": "对题中 apt-get 示例，更新索引和按该索引安装是同一依赖链；分为两个 RUN 时，修改安装项仍可能沿用旧缓存索引。用一个 RUN 并以 && 串联更新和安装，才会在该步骤重建时重新获取索引。",
+        "sources": [
+          {
+            "url": "https://docs.docker.com/build/building/best-practices/#apt-get",
+            "locator": "RUN > apt-get，分开更新/安装的缓存例子",
+            "match": "outdated version"
+          }
+        ]
+      },
+      {
+        "id": "h3.3",
+        "criterion": "还有镜像空间取舍：已经提交的文件系统层保持不变；只在后续另一层删除临时包索引并不能从原层抹掉它。把生成和清理放在同一 RUN 可以避免把这些临时数据保存进镜像。",
+        "sources": [
+          {
+            "url": "https://docs.docker.com/get-started/docker-concepts/building-images/understanding-image-layers/#step-2-look-at-the-layers",
+            "locator": "Step 2: Look at the layers，已创建层不再改变",
+            "match": "it never changes"
+          },
+          {
+            "url": "https://docs.docker.com/build/building/best-practices/#apt-get",
+            "locator": "apt-get 示例末尾删除 /var/lib/apt/lists",
+            "match": "reduces the image size"
+          }
+        ]
+      }
+    ]
+  }
+]

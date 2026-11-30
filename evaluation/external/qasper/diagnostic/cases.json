@@ -1,0 +1,66 @@
+[
+  {
+    "id": "44497509fdf5e87cff05cdcbe254fbd288d857ad",
+    "track": "qasper",
+    "split": "diagnostic",
+    "paper_id": "1612.02482",
+    "question": "By how much do they improve the efficacy of the attention mechanism?",
+    "documents": [
+      "artifacts/external-eval/qasper/papers/1612.02482.md"
+    ],
+    "document_sha256": "09fc5e1b5f3bd50df8b901d9c336b8917e6978a5632e40f55fc9826ae02f0180",
+    "source_url": "https://arxiv.org/abs/1612.02482",
+    "web_urls": [],
+    "web_domains": [],
+    "source_record_sha256": "7bbff74422eeb2525f2e1e491cd65a3808be8c12c9d72f29b6cd70f848c78fab",
+    "question_record_sha256": "37de69932d7d6340baa6b31fd28f2262480e726006abe2972de234a0f4982fae"
+  },
+  {
+    "id": "73906462bd3415f23d6378590a5ba28709b17605",
+    "track": "qasper",
+    "split": "diagnostic",
+    "paper_id": "2004.04721",
+    "question": "What are examples of these artificats?",
+    "documents": [
+      "artifacts/external-eval/qasper/papers/2004.04721.md"
+    ],
+    "document_sha256": "f88644deca2238a79eb385395ffb9b50fcc8ba71931643633dc5310e19d2c5cf",
+    "source_url": "https://arxiv.org/abs/2004.04721",
+    "web_urls": [],
+    "web_domains": [],
+    "source_record_sha256": "986cd5747d59fdfc6de44ddafea0e9bd22a2af24cf84fda288b7378c4dc5e1f4",
+    "question_record_sha256": "4fbbbe38c2bee6f1ec79a4bc6972046165b53fdb8571cc013ddf016f1251170f"
+  },
+  {
+    "id": "7705dd04acedaefee30d8b2c9978537afb2040dc",
+    "track": "qasper",
+    "split": "diagnostic",
+    "paper_id": "1604.00727",
+    "question": "What word level and character level model baselines are used?",
+    "documents": [
+      "artifacts/external-eval/qasper/papers/1604.00727.md"
+    ],
+    "document_sha256": "5e233721383afdc1bc8bbbc487d4474acac64c0551d47864ff07d3feba04ea65",
+    "source_url": "https://arxiv.org/abs/1604.00727",
+    "web_urls": [],
+    "web_domains": [],
+    "source_record_sha256": "f8915d839a49ff75c3b5c2ffd0970f345d91a59bf179ca86ed79e3f3690a42e5",
+    "question_record_sha256": "09a61421afbbdd8ee02dcfdc45fd7d6525af78c1de15bc0dd4db9ce3c2d67a13"
+  },
+  {
+    "id": "f0848e7a339da0828278f6803ed7990366c975f0",
+    "track": "qasper",
+    "split": "diagnostic",
+    "paper_id": "1911.00841",
+    "question": "Were other baselines tested to compare with the neural baseline?",
+    "documents": [
+      "artifacts/external-eval/qasper/papers/1911.00841.md"
+    ],
+    "document_sha256": "28d3dd93ca6d564d27682b1590531b1acc9e1d146fe1172ff6606e7c38ef5887",
+    "source_url": "https://arxiv.org/abs/1911.00841",
+    "web_urls": [],
+    "web_domains": [],
+    "source_record_sha256": "431e45c3faf253dad0728fbeb89e13d2c0163621f4d739d1b7175f542042d727",
+    "question_record_sha256": "e2afb77acc61155419942b9f1f8605929945af21b30a32d3868faede286566cf"
+  }
+]

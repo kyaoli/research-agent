@@ -1,0 +1,17 @@
+name: research-agent-stage1
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.1
+    container_name: research-agent-qdrant
+    restart: unless-stopped
+    ports:
+      - "${RESEARCH_BIND_HOST:?Set the Tailscale IPv4}:18112:6333"
+    environment:
+      QDRANT__SERVICE__API_KEY: "${RESEARCH_QDRANT_API_KEY:?Set a private Qdrant key}"
+      QDRANT__TELEMETRY_DISABLED: "true"
+    volumes:
+      - type: bind
+        source: ./data/stage1/qdrant
+        target: /qdrant/storage
+        bind:
+          create_host_path: false

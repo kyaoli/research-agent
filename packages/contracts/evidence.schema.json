@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.research-agent.invalid/v1/evidence.schema.json",
+  "title": "Evidence",
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "bounding_box": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["l", "t", "r", "b"],
+      "properties": {
+        "l": {"type": "number"},
+        "t": {"type": "number"},
+        "r": {"type": "number"},
+        "b": {"type": "number"}
+      }
+    },
+    "locator": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "page_number": {"type": "integer", "minimum": 1},
+        "bbox": {"$ref": "#/$defs/bounding_box"},
+        "coord_origin": {"type": "string", "minLength": 1, "maxLength": 40},
+        "section": {"type": "string", "minLength": 1, "maxLength": 256},
+        "paragraph": {"type": "integer", "minimum": 1}
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["evidence_id", "source_id", "snapshot_id", "document_id", "title", "text", "retrieval_text", "locators"],
+  "properties": {
+    "evidence_id": {"$ref": "#/$defs/id"},
+    "source_id": {"$ref": "#/$defs/id"},
+    "snapshot_id": {"$ref": "#/$defs/id"},
+    "document_id": {"$ref": "#/$defs/id"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 256},
+    "text": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "retrieval_text": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "locators": {
+      "type": "array",
+      "description": "An empty array marks evidence whose location is unavailable.",
+      "maxItems": 16,
+      "items": {"$ref": "#/$defs/locator"}
+    },
+    "score": {"type": "number", "minimum": -1, "maximum": 1}
+  }
+}

@@ -1,0 +1,19 @@
+# This unit records the current host's deployment. Adjust paths when moving it.
+[Unit]
+Description=Research Agent document Q&A workbench
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/path/to/research-agent
+ExecStart=/path/to/research-agent/.venv/bin/python /path/to/research-agent/scripts/stage1.py serve
+Environment=PATH=/path/to/node/bin:/usr/local/bin:/usr/bin:/bin
+Restart=on-failure
+RestartSec=5
+KillMode=control-group
+TimeoutStopSec=15
+UMask=0077
+
+[Install]
+WantedBy=default.target

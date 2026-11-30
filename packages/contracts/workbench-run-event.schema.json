@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.research-agent.invalid/v1/workbench-run-event.schema.json",
+  "title": "WorkbenchRunEvent",
+  "description": "One raw NDJSON event emitted by a Q&A, Agent or research runner before SQLite assigns its task-local sequence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run_id", "seq", "timestamp", "type", "data"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "run_id": {"type": "string", "minLength": 1},
+    "seq": {"type": "integer", "minimum": 1},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "type": {"enum": ["graph.decision", "model.started", "model.completed", "tool.started", "tool.completed", "text.delta", "run.completed", "run.failed", "run.cancelled"]},
+    "data": {"type": "object"}
+  },
+  "allOf": [
+    {"if": {"properties": {"type": {"const": "graph.decision"}}}, "then": {"properties": {"data": {"$ref": "stage1-run-event.schema.json#/$defs/graph_decision"}}}},
+    {"if": {"properties": {"type": {"const": "model.started"}}}, "then": {"properties": {"data": {"$ref": "run-event.schema.json#/$defs/model_started"}}}},
+    {"if": {"properties": {"type": {"const": "model.completed"}}}, "then": {"properties": {"data": {"anyOf": [
+      {"$ref": "run-event.schema.json#/$defs/model_completed"},
+      {"$ref": "stage2b-run-event.schema.json#/$defs/model_completed"}
+    ]}}}},
+    {"if": {"properties": {"type": {"const": "tool.started"}}}, "then": {"properties": {"data": {"$ref": "stage2a-run-event.schema.json#/$defs/tool_started"}}}},
+    {"if": {"properties": {"type": {"const": "tool.completed"}}}, "then": {"properties": {"data": {"$ref": "stage2a-run-event.schema.json#/$defs/tool_completed"}}}},
+    {"if": {"properties": {"type": {"const": "text.delta"}}}, "then": {"properties": {"data": {"$ref": "run-event.schema.json#/$defs/text_delta"}}}},
+    {"if": {"properties": {"type": {"enum": ["run.failed", "run.cancelled"]}}}, "then": {"properties": {"data": {"$ref": "run-event.schema.json#/$defs/run_failed"}}}},
+    {"if": {"properties": {"type": {"const": "run.completed"}}}, "then": {"properties": {"data": {
+      "required": ["answer", "evidence_ids", "model_attempts"],
+      "additionalProperties": false,
+      "properties": {
+        "answer": {"type": "string", "minLength": 1},
+        "evidence_ids": {"$ref": "run-event.schema.json#/$defs/evidence_ids"},
+        "model_attempts": {"type": "integer", "minimum": 1, "maximum": 16},
+        "completion": {"enum": ["complete", "partial"]}
+      }
+    }}}}
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "1611.08661": {
+    "source_url": "https://arxiv.org/abs/1611.08661",
+    "title": "Knowledge Graph Representation with Jointly Structural and Textual Encoding",
+    "authors": [
+      "Xu, Jiacheng",
+      "Chen, Kan",
+      "Qiu, Xipeng",
+      "Huang, Xuanjing"
+    ],
+    "arxiv_current_version": "v2",
+    "arxiv_posting_license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "checked_on": "2026-11-22"
+  },
+  "1805.04508": {
+    "source_url": "https://arxiv.org/abs/1805.04508",
+    "title": "Examining Gender and Race Bias in Two Hundred Sentiment Analysis Systems",
+    "authors": [
+      "Kiritchenko, Svetlana",
+      "Mohammad, Saif M."
+    ],
+    "arxiv_current_version": "v1",
+    "arxiv_posting_license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "checked_on": "2026-11-22"
+  },
+  "1704.06194": {
+    "source_url": "https://arxiv.org/abs/1704.06194",
+    "title": "Improved Neural Relation Detection for Knowledge Base Question Answering",
+    "authors": [
+      "Yu, Mo",
+      "Yin, Wenpeng",
+      "Hasan, Kazi Saidul",
+      "Santos, Cicero dos",
+      "Xiang, Bing",
+      "Zhou, Bowen"
+    ],
+    "arxiv_current_version": "v2",
+    "arxiv_posting_license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "checked_on": "2026-11-22"
+  },
+  "1806.05504": {
+    "source_url": "https://arxiv.org/abs/1806.05504",
+    "title": "Entity Commonsense Representation for Neural Abstractive Summarization",
+    "authors": [
+      "Amplayo, Reinald Kim",
+      "Lim, Seonjae",
+      "Hwang, Seung-won"
+    ],
+    "arxiv_current_version": "v1",
+    "arxiv_posting_license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "checked_on": "2026-11-22"
+  }
+}

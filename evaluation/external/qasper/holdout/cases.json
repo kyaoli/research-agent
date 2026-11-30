@@ -1,0 +1,66 @@
+[
+  {
+    "id": "2e37e681942e28b5b05639baaff4cd5129adb5fb",
+    "track": "qasper",
+    "split": "holdout",
+    "paper_id": "1611.08661",
+    "question": "How large are the textual descriptions of entities?",
+    "documents": [
+      "artifacts/external-eval/qasper/papers/1611.08661.md"
+    ],
+    "document_sha256": "32f5b607fedf58766debce6ec990755440e70513a1f4da684349f7b9a1f584b6",
+    "source_url": "https://arxiv.org/abs/1611.08661",
+    "web_urls": [],
+    "web_domains": [],
+    "source_record_sha256": "627f5dcb6de883cef5abdd8c1072989ca9d935fc6224d39f27106198aac0b366",
+    "question_record_sha256": "df36e64cada4bbc37813455b14e391e256a7bf39492a20a03febc593585b4a30"
+  },
+  {
+    "id": "cc354c952b5aaed2d4d1e932175e008ff2d801dd",
+    "track": "qasper",
+    "split": "holdout",
+    "paper_id": "1805.04508",
+    "question": "Which race and gender are given higher sentiment intensity predictions?",
+    "documents": [
+      "artifacts/external-eval/qasper/papers/1805.04508.md"
+    ],
+    "document_sha256": "120b49dae44ec94b4b633e526689bdfd560b38eeca5ef18b50974adea4c494da",
+    "source_url": "https://arxiv.org/abs/1805.04508",
+    "web_urls": [],
+    "web_domains": [],
+    "source_record_sha256": "a0d9b28b519083468585584d683ccd808dd6a3c68730591403ba8f31bf01ae21",
+    "question_record_sha256": "b31cb6ceb71c7c8794a8ccf766620b72252c59f86ce3b0192442596fb4212522"
+  },
+  {
+    "id": "d3aa0449708cc861a51551b128d73e11d62207d2",
+    "track": "qasper",
+    "split": "holdout",
+    "paper_id": "1704.06194",
+    "question": "What they use in their propsoed framework?",
+    "documents": [
+      "artifacts/external-eval/qasper/papers/1704.06194.md"
+    ],
+    "document_sha256": "3bb02ffd96d951c629694956aaace836773ad802ef394f75f84d46ebeb807a59",
+    "source_url": "https://arxiv.org/abs/1704.06194",
+    "web_urls": [],
+    "web_domains": [],
+    "source_record_sha256": "a0c7e8c18264633c98980eb2f52190e3ec7199cc6473a3e12ccb803f92e9c681",
+    "question_record_sha256": "29f97315f0fab744f4c981a86926a6a2f2bbd6c1946daec0e5c6d32cfe83f23d"
+  },
+  {
+    "id": "ef7212075e80bf35b7889dc8dd52fcbae0d1400a",
+    "track": "qasper",
+    "split": "holdout",
+    "paper_id": "1806.05504",
+    "question": "Why are current ELS's not sufficiently effective?",
+    "documents": [
+      "artifacts/external-eval/qasper/papers/1806.05504.md"
+    ],
+    "document_sha256": "bc7c036c36f6a6db3610de3110dd6177df00282f4315443ea6d56ff9304549ef",
+    "source_url": "https://arxiv.org/abs/1806.05504",
+    "web_urls": [],
+    "web_domains": [],
+    "source_record_sha256": "df86b31f10f5055a9efef874c0ace1299157ce83694047e1858759f72b677cff",
+    "question_record_sha256": "fce2ad53e05414f6ed3c8b10daac83c2b8188405f464e28dda1453161de8ba73"
+  }
+]

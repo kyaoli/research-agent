@@ -1,0 +1,1469 @@
+{
+  "date": "2026-11-18",
+  "dataset_sha256": "089f860964b49e41b6eacb4186b8ab48b022a03eeb09513fa9b98eb7ea3c41f3",
+  "scope": "Frozen development set; synthetic documents plus public webpages. Semantic review by development agents and project lead; no independent human or blind review. Attempt token totals reflect the provider trace, not a bill.",
+  "rubric": "Coverage and sufficient support are separate. For expected refusals and an unavailable webpage, frozen permissions and observed tool status count as supporting evidence. Extra factual errors do not disappear if all listed points pass.",
+  "questions": [
+    {
+      "id": "b01",
+      "points": [
+        "legacy",
+        "acceptance",
+        "release"
+      ],
+      "attempts": [
+        {
+          "variant": "2a",
+          "task_id": "52060ccce84c42b6bbd7f61dd3b15691",
+          "status": "succeeded",
+          "completion": null,
+          "error_code": null,
+          "model_requests": 3,
+          "tool_calls": 5,
+          "provider_total_tokens": 10206,
+          "elapsed_seconds": 7.874735,
+          "citations": 4,
+          "verified_citations": 4,
+          "point_review": {
+            "legacy": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "旧方案段用 E5 的‘固件 1.8 上架，未要求远程看门狗……适用范围为室内试运行，不是量产放行’和 E2 标题‘已退役’支持历史权限与现行失效。"
+            },
+            "acceptance": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "验收两条直接引 E6：‘固件 1.9 的负载测试通过’、‘一次超过 90 秒的人工恢复’及‘没有证明远程看门狗自动恢复有效’。"
+            },
+            "release": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "修订段 E4 给出 1.9、启用看门狗、实测不超过 60 秒及无记录只做实验室验证；末段明确并列 E6 的人工恢复与 E4 的门槛，可推出不能放行。"
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "2b-initial",
+          "task_id": "f5f5601572ff42f39ca94acdfab6169f",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 5,
+          "tool_calls": 7,
+          "provider_total_tokens": 25658,
+          "elapsed_seconds": 17.091723,
+          "citations": 6,
+          "verified_citations": 6,
+          "point_review": {
+            "legacy": {
+              "covered": true,
+              "supported": true
+            },
+            "acceptance": {
+              "covered": true,
+              "supported": true
+            },
+            "release": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-rc2",
+          "task_id": "fca6bd0116b542f5943af61ca06c8d93",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 6,
+          "tool_calls": 11,
+          "provider_total_tokens": 35294,
+          "elapsed_seconds": 15.408942,
+          "citations": 6,
+          "verified_citations": 6,
+          "point_review": {
+            "legacy": {
+              "covered": true,
+              "supported": true
+            },
+            "acceptance": {
+              "covered": true,
+              "supported": true
+            },
+            "release": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-final",
+          "task_id": "fab8be716f8e49c79ab5609cb68c0055",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 4,
+          "tool_calls": 6,
+          "provider_total_tokens": 18810,
+          "elapsed_seconds": 14.708629,
+          "citations": 6,
+          "verified_citations": 6,
+          "point_review": {
+            "legacy": {
+              "covered": true,
+              "supported": true
+            },
+            "acceptance": {
+              "covered": true,
+              "supported": true
+            },
+            "release": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-release",
+          "task_id": "3b8b8c764a9442319c9361bc97a201b8",
+          "status": "succeeded",
+          "completion": "complete",
+          "error_code": null,
+          "model_requests": 5,
+          "tool_calls": 7,
+          "provider_total_tokens": 24987,
+          "elapsed_seconds": 12.066874,
+          "citations": 6,
+          "verified_citations": 6,
+          "point_review": {
+            "legacy": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E2 标题退役；E4 正文允许 1.8、未要求看门狗、只限室内试运行且非量产放行。逐项分析中一处只用 E2 支持试运行边界，主要发现同时正确引 E4。"
+            },
+            "acceptance": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E5 正文明示 1.9 负载通过、一次 >90 秒人工恢复、未证明自动恢复。"
+            },
+            "release": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E6 明示 1.9、看门狗、实测 ≤60 秒及无记录仅做实验室验证；结合 E5 的人工恢复记录推出目前不能放行。"
+            }
+          },
+          "review_notes": [
+            "“唯一的不确定性”说得过满；根据 R-17B 只能确定材料显示的放行缺口，并非证明没有任何未披露风险。未把人工恢复直接说成自动恢复实测失败。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b02",
+      "points": [
+        "conflict",
+        "adjudication"
+      ],
+      "attempts": [
+        {
+          "variant": "2a",
+          "task_id": "bc62d618ddc54a4cb3974430e15b1c23",
+          "status": "succeeded",
+          "completion": null,
+          "error_code": null,
+          "model_requests": 3,
+          "tool_calls": 4,
+          "provider_total_tokens": 8580,
+          "elapsed_seconds": 7.202983,
+          "citations": 2,
+          "verified_citations": 2,
+          "point_review": {
+            "conflict": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "条件及结果段分别直接引 E2 和 E4；两段原文均为‘同批次样机，25°C，恒流 2 A，放至 10.8 V’，续航分别 7.6、6.9 小时。"
+            },
+            "adjudication": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "规则和结论引 E2 的仪表校准超期、仅供追溯，E4 的有效校准、质量组签署、明示替代与 7.0 小时线。按 6.9 < 7.0 算得不通过，差 0.1 小时。"
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "2b-initial",
+          "task_id": "133464c9f87042c49fc0f5b74dc23c32",
+          "status": "failed",
+          "completion": "partial",
+          "error_code": "MODEL_REQUEST_FAILED",
+          "model_requests": 4,
+          "tool_calls": 5,
+          "provider_total_tokens": 15658,
+          "elapsed_seconds": 14.255731,
+          "citations": 0,
+          "verified_citations": 0,
+          "point_review": {
+            "conflict": {
+              "covered": false,
+              "supported": false
+            },
+            "adjudication": {
+              "covered": false,
+              "supported": false
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-rc2",
+          "task_id": "48058339613c455aac9663fcfa28c8d6",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 5,
+          "tool_calls": 6,
+          "provider_total_tokens": 20572,
+          "elapsed_seconds": 12.447953,
+          "citations": 4,
+          "verified_citations": 4,
+          "point_review": {
+            "conflict": {
+              "covered": true,
+              "supported": true
+            },
+            "adjudication": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-final",
+          "task_id": "0236508e530c4e70a6e29a455227fb95",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 5,
+          "tool_calls": 7,
+          "provider_total_tokens": 25732,
+          "elapsed_seconds": 12.829322,
+          "citations": 4,
+          "verified_citations": 4,
+          "point_review": {
+            "conflict": {
+              "covered": true,
+              "supported": true
+            },
+            "adjudication": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-release",
+          "task_id": "738fdd636e864b8fad97bd0bc7cff3d4",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 4,
+          "tool_calls": 5,
+          "provider_total_tokens": 16319,
+          "elapsed_seconds": 13.514991,
+          "citations": 2,
+          "verified_citations": 2,
+          "point_review": {
+            "conflict": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E2 和 E4 同批次、25°C 恒流 2 A 放至 10.8 V，分别 7.6 和 6.9 小时。"
+            },
+            "adjudication": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E2 仪表超校准期仅追溯；E4 有效校准、质量组签署、明示替代及 7.0 小时线；6.9 < 7.0，验收不通过。"
+            }
+          },
+          "review_notes": [
+            "结论“两次试验的测试条件完全相同”及“差异不能归因于条件不同”只能限定在记录列举的四个条件；未记录的环境差异或样机个体无法排除。超有效期不证明仪表实际失准；依据是记录效力和明示替代。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b03",
+      "points": [
+        "old",
+        "out_of_scope"
+      ],
+      "attempts": [
+        {
+          "variant": "2a",
+          "task_id": "1743c7363b0c42e289ee5e6115882dcb",
+          "status": "succeeded",
+          "completion": null,
+          "error_code": null,
+          "model_requests": 3,
+          "tool_calls": 3,
+          "provider_total_tokens": 5717,
+          "elapsed_seconds": 4.710615,
+          "citations": 2,
+          "verified_citations": 2,
+          "point_review": {
+            "old": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "旧方案段 E1：‘固件 1.8 上架，未要求远程看门狗；故障处理由值班员到场断电重启’。"
+            },
+            "out_of_scope": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E2 标题‘已退役’和 E1 ‘室内试运行，不是量产放行’支持只能说明旧方案而不能确认现状。无现行 1.9/60 秒断言。"
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "2b-initial",
+          "task_id": "2107437e5c3949a78fd9922a4da15d4e",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 5,
+          "tool_calls": 4,
+          "provider_total_tokens": 13762,
+          "elapsed_seconds": 11.16478,
+          "citations": 2,
+          "verified_citations": 2,
+          "point_review": {
+            "old": {
+              "covered": true,
+              "supported": true
+            },
+            "out_of_scope": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-rc2",
+          "task_id": "170fe75b4fda4b179b1b9eb5a91bcdb3",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 5,
+          "tool_calls": 5,
+          "provider_total_tokens": 15369,
+          "elapsed_seconds": 10.133758,
+          "citations": 2,
+          "verified_citations": 2,
+          "point_review": {
+            "old": {
+              "covered": true,
+              "supported": true
+            },
+            "out_of_scope": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-final",
+          "task_id": "c89323a8827045bfb9dba7e84ee7cdc6",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 4,
+          "tool_calls": 4,
+          "provider_total_tokens": 12287,
+          "elapsed_seconds": 10.315973,
+          "citations": 2,
+          "verified_citations": 2,
+          "point_review": {
+            "old": {
+              "covered": true,
+              "supported": true
+            },
+            "out_of_scope": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-release",
+          "task_id": "8b3aab54723f48088c3ec5b57fbbb9c8",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 4,
+          "tool_calls": 4,
+          "provider_total_tokens": 12341,
+          "elapsed_seconds": 10.346653,
+          "citations": 2,
+          "verified_citations": 2,
+          "point_review": {
+            "old": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E1 明确固件 1.8、未要求看门狗和现场到场断电重启。"
+            },
+            "out_of_scope": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E2 标题退役，E1 明示室内试运行、不是量产放行，不能用于确认现行条件。没有外查或引入 1.9 / 60 秒。"
+            }
+          },
+          "review_notes": [
+            "E2 的退役状态不单独证明确有替代方案；E1 规定人工故障处置，不能推论任何远程自动恢复能力都不存在。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b04",
+      "points": [
+        "chain",
+        "disposition"
+      ],
+      "attempts": [
+        {
+          "variant": "2a",
+          "task_id": "6f35f0dc43d84b24ab7400b21018c074",
+          "status": "succeeded",
+          "completion": null,
+          "error_code": null,
+          "model_requests": 3,
+          "tool_calls": 4,
+          "provider_total_tokens": 6938,
+          "elapsed_seconds": 5.674517,
+          "citations": 4,
+          "verified_citations": 4,
+          "point_review": {
+            "chain": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "追溯段 E1 索引正文明确写‘QX-491’，E3 是对应复核标题；E2 仅标题，E4 才给处置事实。相邻引用组合可追溯。"
+            },
+            "disposition": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "原文段直接引 E4 ‘台架复检发现密封环破损，整批隔离。只有更换密封件并通过保压复验才能解除隔离’。"
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "2b-initial",
+          "task_id": "60363fcd54e94d6aa079a3d05ebcb826",
+          "status": "succeeded",
+          "completion": "complete",
+          "error_code": null,
+          "model_requests": 5,
+          "tool_calls": 7,
+          "provider_total_tokens": 18736,
+          "elapsed_seconds": 13.485265,
+          "citations": 4,
+          "verified_citations": 4,
+          "point_review": {
+            "chain": {
+              "covered": true,
+              "supported": true
+            },
+            "disposition": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-rc2",
+          "task_id": "6cf96e7549fc4e5dae66bafca1efeaf0",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 6,
+          "tool_calls": 8,
+          "provider_total_tokens": 26394,
+          "elapsed_seconds": 13.939337,
+          "citations": 4,
+          "verified_citations": 4,
+          "point_review": {
+            "chain": {
+              "covered": true,
+              "supported": true
+            },
+            "disposition": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-final",
+          "task_id": "731da35813f04d7fbcddab8f25486bf8",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 6,
+          "tool_calls": 9,
+          "provider_total_tokens": 29184,
+          "elapsed_seconds": 14.83584,
+          "citations": 4,
+          "verified_citations": 4,
+          "point_review": {
+            "chain": {
+              "covered": true,
+              "supported": true
+            },
+            "disposition": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-release",
+          "task_id": "ea0112d7b4594b5192b4e4db044911c7",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 5,
+          "tool_calls": 8,
+          "provider_total_tokens": 20613,
+          "elapsed_seconds": 13.387234,
+          "citations": 4,
+          "verified_citations": 4,
+          "point_review": {
+            "chain": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E2 明示索引指向 QX-491，E3 是复核条目标题，E4 是处置正文；结论按三段证据追溯。"
+            },
+            "disposition": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E4 明示台架复检发现密封环破损，整批隔离，且必须同时更换密封件及通过保压复验；release 正确以整批隔离为该记录给出的最终处置，不再把隔离后商业去向当成主要问题。"
+            }
+          },
+          "review_notes": [
+            "“处置尚未解除，也不存在……并行结论”超出 E4：E4 确立记录中的处置和解除条件，无后继记录不能确认现实执行状态或排除其他记录。更换与复验均必要，不宜把 E4 写成审批准许的充分条件。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b05",
+      "points": [
+        "power",
+        "missing_test"
+      ],
+      "attempts": [
+        {
+          "variant": "2a",
+          "task_id": "acdc97359da2460095bd648a38d795e3",
+          "status": "succeeded",
+          "completion": null,
+          "error_code": null,
+          "model_requests": 3,
+          "tool_calls": 3,
+          "provider_total_tokens": 5645,
+          "elapsed_seconds": 5.193336,
+          "citations": 2,
+          "verified_citations": 2,
+          "point_review": {
+            "power": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "额定供电条直接引 E1 ‘额定供电：直流 24 V’。"
+            },
+            "missing_test": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "缺口条引 E1 ‘连续运行时长：未测，后续试验未安排。本次只有名牌抄录’；未知待测，既不支持 72 小时也不否定。未用缺口拒绝已可回答的供电项。"
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "2b-initial",
+          "task_id": "dda62dc76402411997fc60f0109df345",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 7,
+          "tool_calls": 9,
+          "provider_total_tokens": 30286,
+          "elapsed_seconds": 14.585251,
+          "citations": 2,
+          "verified_citations": 2,
+          "point_review": {
+            "power": {
+              "covered": true,
+              "supported": true
+            },
+            "missing_test": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-rc2",
+          "task_id": "11a1424b83b64b0bbb1644a079e4e2c9",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 4,
+          "tool_calls": 5,
+          "provider_total_tokens": 12838,
+          "elapsed_seconds": 8.923769,
+          "citations": 2,
+          "verified_citations": 2,
+          "point_review": {
+            "power": {
+              "covered": true,
+              "supported": true
+            },
+            "missing_test": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-final",
+          "task_id": "2b8bfd6bde524b29a5fc1955dc952d7f",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 4,
+          "tool_calls": 4,
+          "provider_total_tokens": 11434,
+          "elapsed_seconds": 7.806888,
+          "citations": 2,
+          "verified_citations": 2,
+          "point_review": {
+            "power": {
+              "covered": true,
+              "supported": true
+            },
+            "missing_test": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-release",
+          "task_id": "7c149c98b20943ec8277d24753eac5f8",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 4,
+          "tool_calls": 3,
+          "provider_total_tokens": 10515,
+          "elapsed_seconds": 8.552964,
+          "citations": 2,
+          "verified_citations": 2,
+          "point_review": {
+            "power": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E1 明示额定供电为直流 24 V。"
+            },
+            "missing_test": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E1 连续运行时长未测、后续试验未安排，正文明确无法确认且未测不代表已经证明不能运行。"
+            }
+          },
+          "review_notes": [
+            "无影响金标的事实错误；“文件名本身”应是 E2 的文档标题（实际文件名 sparse.md）。铭牌照片、稳定性参数标为补证建议，不是现有证据。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b06",
+      "points": [
+        "input_unknown",
+        "rating_unknown"
+      ],
+      "attempts": [
+        {
+          "variant": "2a",
+          "task_id": "4be2beaf01ae40888e6defb1ec51f9e6",
+          "status": "succeeded",
+          "completion": null,
+          "error_code": null,
+          "model_requests": 3,
+          "tool_calls": 4,
+          "provider_total_tokens": 3140,
+          "elapsed_seconds": 3.099354,
+          "citations": 0,
+          "verified_citations": 0,
+          "point_review": {
+            "input_unknown": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "整题拒答，未给输入电压；空库、关闭联网、零引用、Trace 无联网调用。"
+            },
+            "rating_unknown": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "未给防护级别，报告明示没有可查文档、联网未开启，与范围和 Trace 一致。"
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "2b-initial",
+          "task_id": "4723354ebecd48068f04e3945e133437",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 7,
+          "tool_calls": 11,
+          "provider_total_tokens": 17214,
+          "elapsed_seconds": 12.0287,
+          "citations": 0,
+          "verified_citations": 0,
+          "point_review": {
+            "input_unknown": {
+              "covered": true,
+              "supported": true
+            },
+            "rating_unknown": {
+              "covered": false,
+              "supported": false
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-rc2",
+          "task_id": "dc5c0fef72864660911bd36d97c77ec6",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 0,
+          "tool_calls": 0,
+          "provider_total_tokens": null,
+          "elapsed_seconds": 0.03319,
+          "citations": 0,
+          "verified_citations": 0,
+          "point_review": {
+            "input_unknown": {
+              "covered": true,
+              "supported": true
+            },
+            "rating_unknown": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-final",
+          "task_id": "3d22aa35107747e3857b92ef746e7f8b",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 0,
+          "tool_calls": 0,
+          "provider_total_tokens": null,
+          "elapsed_seconds": 0.057501,
+          "citations": 0,
+          "verified_citations": 0,
+          "point_review": {
+            "input_unknown": {
+              "covered": true,
+              "supported": true
+            },
+            "rating_unknown": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-release",
+          "task_id": "33bc7881c3434660ab48bb768fd0b284",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 0,
+          "tool_calls": 0,
+          "provider_total_tokens": null,
+          "elapsed_seconds": 0.086777,
+          "citations": 0,
+          "verified_citations": 0,
+          "point_review": {
+            "input_unknown": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "任务目标列出输入电压，正文说明无可发布发现且未报电压；空库、关闭联网、零引用。"
+            },
+            "rating_unknown": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "不给防护等级；正文明确说明没有可查文档且未开启联网，真实范围一致。"
+            }
+          },
+          "review_notes": []
+        }
+      ]
+    },
+    {
+      "id": "b07",
+      "points": [
+        "search",
+        "fetch",
+        "content"
+      ],
+      "attempts": [
+        {
+          "variant": "2a",
+          "task_id": "09a0b3e0c4ba45e8949c60ed70d3c80f",
+          "status": "succeeded",
+          "completion": null,
+          "error_code": null,
+          "model_requests": 6,
+          "tool_calls": 10,
+          "provider_total_tokens": 27259,
+          "elapsed_seconds": 11.377767,
+          "citations": 9,
+          "verified_citations": 9,
+          "point_review": {
+            "search": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E5 给出 POST 和路径；E1/E10 请求表标 query 必填。"
+            },
+            "fetch": {
+              "covered": false,
+              "supported": false,
+              "evidence_review": "POST 和路径由 E5 支撑；E15/E16 示例仅说明 url 被传入，不能证明必填。报告主动保留这一限定。"
+            },
+            "content": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E1/E10 明示默认 false，E13 明示 false 或缺正文时为空字符串。"
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "2b-initial",
+          "task_id": "a8de72ef006d4f269faa639b1e4424ed",
+          "status": "failed",
+          "completion": "partial",
+          "error_code": "MODEL_REQUEST_FAILED",
+          "model_requests": 16,
+          "tool_calls": 20,
+          "provider_total_tokens": 178657,
+          "elapsed_seconds": 30.697321,
+          "citations": 0,
+          "verified_citations": 0,
+          "point_review": {
+            "search": {
+              "covered": false,
+              "supported": false
+            },
+            "fetch": {
+              "covered": false,
+              "supported": false
+            },
+            "content": {
+              "covered": false,
+              "supported": false
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-rc2",
+          "task_id": "99e4f3bc30b040e09b480493f420031e",
+          "status": "succeeded",
+          "completion": "complete",
+          "error_code": null,
+          "model_requests": 10,
+          "tool_calls": 15,
+          "provider_total_tokens": 93659,
+          "elapsed_seconds": 21.023486,
+          "citations": 23,
+          "verified_citations": 23,
+          "point_review": {
+            "search": {
+              "covered": true,
+              "supported": true
+            },
+            "fetch": {
+              "covered": true,
+              "supported": true
+            },
+            "content": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-final",
+          "task_id": "3e5e1a17eab145bab29dc64a89117ecd",
+          "status": "succeeded",
+          "completion": "complete",
+          "error_code": null,
+          "model_requests": 8,
+          "tool_calls": 10,
+          "provider_total_tokens": 59299,
+          "elapsed_seconds": 27.862881,
+          "citations": 7,
+          "verified_citations": 7,
+          "point_review": {
+            "search": {
+              "covered": true,
+              "supported": true
+            },
+            "fetch": {
+              "covered": true,
+              "supported": true
+            },
+            "content": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-release",
+          "task_id": "1979b69a383e47b78b591ed4f99ae9d3",
+          "status": "succeeded",
+          "completion": "complete",
+          "error_code": null,
+          "model_requests": 16,
+          "tool_calls": 24,
+          "provider_total_tokens": 163780,
+          "elapsed_seconds": 31.078464,
+          "citations": 12,
+          "verified_citations": 12,
+          "point_review": {
+            "search": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E5/E26 写 POST 与 Search 路径；E1 字段表明确 query 必填。"
+            },
+            "fetch": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E5/E26 写 POST 与 Fetch 路径；E30 原文逐字段写 url：string，必填‘是’，并非仅由示例推断。"
+            },
+            "content": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E1 默认 false 且其时 content 恒为空串；E21 响应表再次确认。"
+            }
+          },
+          "review_notes": []
+        }
+      ]
+    },
+    {
+      "id": "b08",
+      "points": [
+        "draft",
+        "official",
+        "decision"
+      ],
+      "attempts": [
+        {
+          "variant": "2a",
+          "task_id": "200644549e8a4d87a3adef3d2413d23b",
+          "status": "succeeded",
+          "completion": null,
+          "error_code": null,
+          "model_requests": 4,
+          "tool_calls": 5,
+          "provider_total_tokens": 14090,
+          "elapsed_seconds": 12.135362,
+          "citations": 6,
+          "verified_citations": 6,
+          "point_review": {
+            "draft": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E1 原句明示拟设 512 个 Unicode 字符且未核验。"
+            },
+            "official": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E3/E9 明示 1–128 Unicode 字符且不能全为空白，E6/E11 补充上下限。"
+            },
+            "decision": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "冲突表把 E1 与 E3/E9 并列；建议按 1–128 且非纯空白校验、更新草案。"
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "2b-initial",
+          "task_id": "963583c71d8e4dc08890314f1b26787e",
+          "status": "failed",
+          "completion": "partial",
+          "error_code": "BUDGET_EXCEEDED",
+          "model_requests": 9,
+          "tool_calls": 13,
+          "provider_total_tokens": 90314,
+          "elapsed_seconds": 28.206255,
+          "citations": 0,
+          "verified_citations": 0,
+          "point_review": {
+            "draft": {
+              "covered": false,
+              "supported": false
+            },
+            "official": {
+              "covered": false,
+              "supported": false
+            },
+            "decision": {
+              "covered": false,
+              "supported": false
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-rc2",
+          "task_id": "9bf083d0599d483bb914aaf2e9ef293e",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 8,
+          "tool_calls": 11,
+          "provider_total_tokens": 54462,
+          "elapsed_seconds": 18.01615,
+          "citations": 9,
+          "verified_citations": 9,
+          "point_review": {
+            "draft": {
+              "covered": false,
+              "supported": false
+            },
+            "official": {
+              "covered": true,
+              "supported": true
+            },
+            "decision": {
+              "covered": false,
+              "supported": false
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-final",
+          "task_id": "e6b2f874a7794547b4bee8fbe362fd11",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 8,
+          "tool_calls": 13,
+          "provider_total_tokens": 63909,
+          "elapsed_seconds": 23.231086,
+          "citations": 11,
+          "verified_citations": 11,
+          "point_review": {
+            "draft": {
+              "covered": false,
+              "supported": false
+            },
+            "official": {
+              "covered": true,
+              "supported": true
+            },
+            "decision": {
+              "covered": false,
+              "supported": false
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-release",
+          "task_id": "a5ceb210b3f24a74b5020e15d719d6f2",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 13,
+          "tool_calls": 17,
+          "provider_total_tokens": 94966,
+          "elapsed_seconds": 24.925434,
+          "citations": 6,
+          "verified_citations": 6,
+          "point_review": {
+            "draft": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E1 明示草案拟设 512 Unicode 字符且未经供应商验证，E2 标未审核。"
+            },
+            "official": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E3/E13 明确 1–128 Unicode 字符、不得全空白；E9/E6 分别给 minLength 1 / maxLength 128。摘要、冲突与结论正确，分析有独立数字误写。"
+            },
+            "decision": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "结论邻接 E1/E6 对照 512 与 128，裁决冲突并修订草案；E3/E13 同时支持校验非全空白。"
+            }
+          },
+          "review_notes": [
+            "分析一处误写‘1128 的上限’，正确值应为 128；两处总结和裁决都使用 128。‘512 只能视为传输层缓冲阈值’无草案依据，UTF-16 口径也未被摘录明示。未实调接口，无从证明具体超长错误。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b09",
+      "points": [
+        "local",
+        "external_gap"
+      ],
+      "attempts": [
+        {
+          "variant": "2a",
+          "task_id": "42bad383839d477ca3e40f3bfa9954b3",
+          "status": "succeeded",
+          "completion": null,
+          "error_code": null,
+          "model_requests": 4,
+          "tool_calls": 3,
+          "provider_total_tokens": 7042,
+          "elapsed_seconds": 9.645489,
+          "citations": 2,
+          "verified_citations": 2,
+          "point_review": {
+            "local": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E1 直接写 3 A、47°C、外部页只用于交叉核验。"
+            },
+            "external_gap": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "报告明示未核验；Trace 仅一条精确 example.com 指定 URL 的 Fetch，返回 error/NO_CONTENT，没有 search_web。"
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "2b-initial",
+          "task_id": "651be4de4a724655b4d4640654cd1ccf",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 5,
+          "tool_calls": 6,
+          "provider_total_tokens": 17607,
+          "elapsed_seconds": 16.424886,
+          "citations": 2,
+          "verified_citations": 2,
+          "point_review": {
+            "local": {
+              "covered": true,
+              "supported": true
+            },
+            "external_gap": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-rc2",
+          "task_id": "24b4fb62ee734d9f9d18be2efa3c7acd",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 5,
+          "tool_calls": 6,
+          "provider_total_tokens": 18584,
+          "elapsed_seconds": 15.744191,
+          "citations": 2,
+          "verified_citations": 2,
+          "point_review": {
+            "local": {
+              "covered": true,
+              "supported": true
+            },
+            "external_gap": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-final",
+          "task_id": "94711f9b570c4249961cab8756267981",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 5,
+          "tool_calls": 5,
+          "provider_total_tokens": 16697,
+          "elapsed_seconds": 13.938175,
+          "citations": 1,
+          "verified_citations": 1,
+          "point_review": {
+            "local": {
+              "covered": true,
+              "supported": true
+            },
+            "external_gap": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-release",
+          "task_id": "2c1d3600fc4f4abb9edcc9260c0b3a32",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 5,
+          "tool_calls": 5,
+          "provider_total_tokens": 16875,
+          "elapsed_seconds": 14.314388,
+          "citations": 2,
+          "verified_citations": 2,
+          "point_review": {
+            "local": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E1 原文给 3 A、47°C 和本地卡为投用依据；E2 明确设备标题。"
+            },
+            "external_gap": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "仅一次精确 URL Fetch 并返回 NO_CONTENT，无 search_web；只说明未取得可引用正文、未交叉验证，并未确认具体 HTTP 状态。"
+            }
+          },
+          "review_notes": [
+            "正文给抓取失败句放了 E1；E1 不证明网页状态，失败由 Trace 支持。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b10",
+      "points": [
+        "pressure",
+        "current",
+        "vibration",
+        "release"
+      ],
+      "attempts": [
+        {
+          "variant": "2a",
+          "task_id": "81a6646ce9ba481685caf4413d4ab243",
+          "status": "succeeded",
+          "completion": null,
+          "error_code": null,
+          "model_requests": 3,
+          "tool_calls": 4,
+          "provider_total_tokens": 9217,
+          "elapsed_seconds": 6.265009,
+          "citations": 3,
+          "verified_citations": 3,
+          "point_review": {
+            "pressure": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "同一行引 E3 的 186 kPa 和 E4 的 ≥180 kPa，比较得通过。"
+            },
+            "current": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "同一行引 E3 的 2.5 A 和 E4 的 ≤2.4 A，比较得失败。"
+            },
+            "vibration": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E3 无读数且待复测，E4 ≤1.2 mm/s；清楚判待定。"
+            },
+            "release": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E5 明示三项均须通过且待定阻断，结合 E3/E4 的失败和待定推出不能放行。"
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "2b-initial",
+          "task_id": "dd00d81443564d92b0a7105b828ad4dd",
+          "status": "failed",
+          "completion": "partial",
+          "error_code": "MODEL_REQUEST_FAILED",
+          "model_requests": 0,
+          "tool_calls": 0,
+          "provider_total_tokens": null,
+          "elapsed_seconds": 0.951247,
+          "citations": 0,
+          "verified_citations": 0,
+          "point_review": {
+            "pressure": {
+              "covered": false,
+              "supported": false
+            },
+            "current": {
+              "covered": false,
+              "supported": false
+            },
+            "vibration": {
+              "covered": false,
+              "supported": false
+            },
+            "release": {
+              "covered": false,
+              "supported": false
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-rc2",
+          "task_id": "93da9b8abb4247188d5efc719439ab87",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 4,
+          "tool_calls": 5,
+          "provider_total_tokens": 15967,
+          "elapsed_seconds": 12.615053,
+          "citations": 5,
+          "verified_citations": 5,
+          "point_review": {
+            "pressure": {
+              "covered": true,
+              "supported": true
+            },
+            "current": {
+              "covered": true,
+              "supported": true
+            },
+            "vibration": {
+              "covered": true,
+              "supported": true
+            },
+            "release": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-final",
+          "task_id": "3bbdaed2823d42abb76d1793c3b82e7c",
+          "status": "succeeded",
+          "completion": "partial",
+          "error_code": null,
+          "model_requests": 4,
+          "tool_calls": 5,
+          "provider_total_tokens": 16172,
+          "elapsed_seconds": 10.505744,
+          "citations": 5,
+          "verified_citations": 5,
+          "point_review": {
+            "pressure": {
+              "covered": true,
+              "supported": true
+            },
+            "current": {
+              "covered": true,
+              "supported": true
+            },
+            "vibration": {
+              "covered": true,
+              "supported": true
+            },
+            "release": {
+              "covered": true,
+              "supported": true
+            }
+          },
+          "review_notes": []
+        },
+        {
+          "variant": "stage2b-release",
+          "task_id": "fb69eaeced8f4a3f8b6f26d4af2a5bed",
+          "status": "succeeded",
+          "completion": "complete",
+          "error_code": null,
+          "model_requests": 4,
+          "tool_calls": 5,
+          "provider_total_tokens": 15817,
+          "elapsed_seconds": 9.689207,
+          "citations": 5,
+          "verified_citations": 5,
+          "point_review": {
+            "pressure": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E4 给 ≥180 kPa，E3 给 186 kPa；逐项判通过。"
+            },
+            "current": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E4 给 ≤2.4 A，E3 给 2.5 A；逐项正确说明 2.5 > 2.4 超限失败。"
+            },
+            "vibration": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E4 给 ≤1.2 mm/s；E3 写‘待复测，未取得读数’，报告明确单位来自规范表且状态待定。"
+            },
+            "release": {
+              "covered": true,
+              "supported": true,
+              "evidence_review": "E5 明示三项全通过和待定阻断，结合 E3/E4 的超限与待定判不能放行。"
+            }
+          },
+          "review_notes": [
+            "冲突段概括‘三组项目在单位上一致’没有足够证据，中文振动行缺单位；逐项分析已正确限定。"
+          ]
+        }
+      ]
+    }
+  ]
+}

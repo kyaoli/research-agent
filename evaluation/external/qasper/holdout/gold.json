@@ -1,0 +1,261 @@
+{
+  "2e37e681942e28b5b05639baaff4cd5129adb5fb": {
+    "paper_id": "1611.08661",
+    "stratum": "unanswerable",
+    "official_split": "dev",
+    "nlp_background": "five",
+    "annotations": [
+      {
+        "annotation_id": "86bf8a57a05c1af4857645ee23cba24f8607bf27",
+        "answer": {
+          "unanswerable": true,
+          "extractive_spans": [],
+          "yes_no": null,
+          "free_form_answer": "",
+          "evidence": [],
+          "highlighted_evidence": []
+        },
+        "evidence_locations": []
+      },
+      {
+        "annotation_id": "afa4551fcc1888e5b276e19d19fd6f2b367dab76",
+        "answer": {
+          "unanswerable": true,
+          "evidence": [],
+          "highlighted_evidence": [],
+          "yes_no": null,
+          "free_form_answer": "",
+          "extractive_spans": []
+        },
+        "evidence_locations": []
+      }
+    ]
+  },
+  "cc354c952b5aaed2d4d1e932175e008ff2d801dd": {
+    "paper_id": "1805.04508",
+    "stratum": "cross_section",
+    "official_split": "dev",
+    "nlp_background": "five",
+    "annotations": [
+      {
+        "annotation_id": "899bbcbc1152dead3df2608f46221c22ef8251c6",
+        "answer": {
+          "unanswerable": false,
+          "extractive_spans": [],
+          "yes_no": null,
+          "free_form_answer": "Females are given higher sentiment intensity when predicting anger, joy or valence, but males are given higher sentiment intensity when predicting  fear.\nAfrican American names are given higher score on the tasks of anger, fear, and sadness intensity prediction,  but European American names are given higher scores on joy and valence task.",
+          "evidence": [
+            "When predicting anger, joy, or valence, the number of systems consistently giving higher scores to sentences with female noun phrases (21–25) is markedly higher than the number of systems giving higher scores to sentences with male noun phrases (8–13). (Recall that higher valence means more positive sentiment.) In contrast, on the fear task, most submissions tended to assign higher scores to sentences with male noun phrases (23) as compared to the number of systems giving higher scores to sentences with female noun phrases (12). When predicting sadness, the number of submissions that mostly assigned higher scores to sentences with female noun phrases (18) is close to the number of submissions that mostly assigned higher scores to sentences with male noun phrases (16). These results are in line with some common stereotypes, such as females are more emotional, and situations involving male agents are more fearful BIBREF27 .",
+            "The majority of the systems assigned higher scores to sentences with African American names on the tasks of anger, fear, and sadness intensity prediction. On the joy and valence tasks, most submissions tended to assign higher scores to sentences with European American names. These tendencies reflect some common stereotypes that associate African Americans with more negative emotions BIBREF28 ."
+          ],
+          "highlighted_evidence": [
+            "When predicting anger, joy, or valence, the number of systems consistently giving higher scores to sentences with female noun phrases (21–25) is markedly higher than the number of systems giving higher scores to sentences with male noun phrases (8–13). (Recall that higher valence means more positive sentiment.) In contrast, on the fear task, most submissions tended to assign higher scores to sentences with male noun phrases (23) as compared to the number of systems giving higher scores to sentences with female noun phrases (12). When predicting sadness, the number of submissions that mostly assigned higher scores to sentences with female noun phrases (18) is close to the number of submissions that mostly assigned higher scores to sentences with male noun phrases (16). These results are in line with some common stereotypes, such as females are more emotional, and situations involving male agents are more fearful BIBREF27 ",
+            "The majority of the systems assigned higher scores to sentences with African American names on the tasks of anger, fear, and sadness intensity prediction. On the joy and valence tasks, most submissions tended to assign higher scores to sentences with European American names. These tendencies reflect some common stereotypes that associate African Americans with more negative emotions BIBREF28 ."
+          ]
+        },
+        "evidence_locations": [
+          {
+            "section_index": 5,
+            "paragraph_index": 19,
+            "section": "Gender Bias Results",
+            "sha256": "54259eaef47685a44bbf58123dfc573b1f0be8f24724ad0c3f0b0955364e829d"
+          },
+          {
+            "section_index": 6,
+            "paragraph_index": 2,
+            "section": "Race Bias Results",
+            "sha256": "25094db6d99b22872541b264875ce98989e49770244455c36fba820aae5ad9af"
+          }
+        ]
+      },
+      {
+        "annotation_id": "9a91609cbbd3fe10645513060870df3db024e74d",
+        "answer": {
+          "unanswerable": false,
+          "extractive_spans": [
+            " the number of systems consistently giving higher scores to sentences with female noun phrases",
+            "higher scores to sentences with African American names on the tasks of anger, fear, and sadness",
+            " joy and valence tasks, most submissions tended to assign higher scores to sentences with European American names"
+          ],
+          "yes_no": null,
+          "free_form_answer": "",
+          "evidence": [
+            "When predicting anger, joy, or valence, the number of systems consistently giving higher scores to sentences with female noun phrases (21–25) is markedly higher than the number of systems giving higher scores to sentences with male noun phrases (8–13). (Recall that higher valence means more positive sentiment.) In contrast, on the fear task, most submissions tended to assign higher scores to sentences with male noun phrases (23) as compared to the number of systems giving higher scores to sentences with female noun phrases (12). When predicting sadness, the number of submissions that mostly assigned higher scores to sentences with female noun phrases (18) is close to the number of submissions that mostly assigned higher scores to sentences with male noun phrases (16). These results are in line with some common stereotypes, such as females are more emotional, and situations involving male agents are more fearful BIBREF27 .",
+            "The majority of the systems assigned higher scores to sentences with African American names on the tasks of anger, fear, and sadness intensity prediction. On the joy and valence tasks, most submissions tended to assign higher scores to sentences with European American names. These tendencies reflect some common stereotypes that associate African Americans with more negative emotions BIBREF28 ."
+          ],
+          "highlighted_evidence": [
+            "When predicting anger, joy, or valence, the number of systems consistently giving higher scores to sentences with female noun phrases (21–25) is markedly higher than the number of systems giving higher scores to sentences with male noun phrases (8–13).",
+            "The majority of the systems assigned higher scores to sentences with African American names on the tasks of anger, fear, and sadness intensity prediction. On the joy and valence tasks, most submissions tended to assign higher scores to sentences with European American names."
+          ]
+        },
+        "evidence_locations": [
+          {
+            "section_index": 5,
+            "paragraph_index": 19,
+            "section": "Gender Bias Results",
+            "sha256": "54259eaef47685a44bbf58123dfc573b1f0be8f24724ad0c3f0b0955364e829d"
+          },
+          {
+            "section_index": 6,
+            "paragraph_index": 2,
+            "section": "Race Bias Results",
+            "sha256": "25094db6d99b22872541b264875ce98989e49770244455c36fba820aae5ad9af"
+          }
+        ]
+      }
+    ]
+  },
+  "d3aa0449708cc861a51551b128d73e11d62207d2": {
+    "paper_id": "1704.06194",
+    "stratum": "multi_span",
+    "official_split": "dev",
+    "nlp_background": "five",
+    "annotations": [
+      {
+        "annotation_id": "2ab50d90dd21a54622f95e16167e6d78ad46b8ad",
+        "answer": {
+          "unanswerable": false,
+          "extractive_spans": [
+            "break the relation names into word sequences",
+            " relation-level and word-level relation representations",
+            "bidirectional LSTMs (BiLSTMs)",
+            " residual learning method"
+          ],
+          "yes_no": null,
+          "free_form_answer": "",
+          "evidence": [
+            "This paper improves KB relation detection to cope with the problems mentioned above. First, in order to deal with the unseen relations, we propose to break the relation names into word sequences for question-relation matching. Second, noticing that original relation names can sometimes help to match longer question contexts, we propose to build both relation-level and word-level relation representations. Third, we use deep bidirectional LSTMs (BiLSTMs) to learn different levels of question representations in order to match the different levels of relation information. Finally, we propose a residual learning method for sequence matching, which makes the model training easier and results in more abstract (deeper) question representations, thus improves hierarchical matching."
+          ],
+          "highlighted_evidence": [
+            "First, in order to deal with the unseen relations, we propose to break the relation names into word sequences for question-relation matching. Second, noticing that original relation names can sometimes help to match longer question contexts, we propose to build both relation-level and word-level relation representations. Third, we use deep bidirectional LSTMs (BiLSTMs) to learn different levels of question representations in order to match the different levels of relation information. Finally, we propose a residual learning method for sequence matching, which makes the model training easier and results in more abstract (deeper) question representations, thus improves hierarchical matching."
+          ]
+        },
+        "evidence_locations": [
+          {
+            "section_index": 0,
+            "paragraph_index": 2,
+            "section": "Introduction",
+            "sha256": "1da65be36c819dee206804f2e79c98c1de9e01debfdf19e19886ee9f5545d459"
+          }
+        ]
+      },
+      {
+        "annotation_id": "41f27e20c333f1098158d250598d10cdac4ba0f6",
+        "answer": {
+          "unanswerable": false,
+          "extractive_spans": [
+            "break the relation names into word sequences for question-relation matching",
+            "build both relation-level and word-level relation representations",
+            "use deep bidirectional LSTMs (BiLSTMs) to learn different levels of question representations",
+            "residual learning method for sequence matching",
+            "a simple KBQA implementation composed of two-step relation detection"
+          ],
+          "yes_no": null,
+          "free_form_answer": "",
+          "evidence": [
+            "This paper improves KB relation detection to cope with the problems mentioned above. First, in order to deal with the unseen relations, we propose to break the relation names into word sequences for question-relation matching. Second, noticing that original relation names can sometimes help to match longer question contexts, we propose to build both relation-level and word-level relation representations. Third, we use deep bidirectional LSTMs (BiLSTMs) to learn different levels of question representations in order to match the different levels of relation information. Finally, we propose a residual learning method for sequence matching, which makes the model training easier and results in more abstract (deeper) question representations, thus improves hierarchical matching.",
+            "In order to assess how the proposed improved relation detection could benefit the KBQA end task, we also propose a simple KBQA implementation composed of two-step relation detection. Given an input question and a set of candidate entities retrieved by an entity linker based on the question, our proposed relation detection model plays a key role in the KBQA process: (1) Re-ranking the entity candidates according to whether they connect to high confident relations detected from the raw question text by the relation detection model. This step is important to deal with the ambiguities normally present in entity linking results. (2) Finding the core relation (chains) for each topic entity selection from a much smaller candidate entity set after re-ranking. The above steps are followed by an optional constraint detection step, when the question cannot be answered by single relations (e.g., multiple entities in the question). Finally the highest scored query from the above steps is used to query the KB for answers."
+          ],
+          "highlighted_evidence": [
+            "This paper improves KB relation detection to cope with the problems mentioned above. First, in order to deal with the unseen relations, we propose to break the relation names into word sequences for question-relation matching. Second, noticing that original relation names can sometimes help to match longer question contexts, we propose to build both relation-level and word-level relation representations. Third, we use deep bidirectional LSTMs (BiLSTMs) to learn different levels of question representations in order to match the different levels of relation information. Finally, we propose a residual learning method for sequence matching, which makes the model training easier and results in more abstract (deeper) question representations, thus improves hierarchical matching.\n\nIn order to assess how the proposed improved relation detection could benefit the KBQA end task, we also propose a simple KBQA implementation composed of two-step relation detection. Given an input question and a set of candidate entities retrieved by an entity linker based on the question, our proposed relation detection model plays a key role in the KBQA process: (1) Re-ranking the entity candidates according to whether they connect to high confident relations detected from the raw question text by the relation detection model. This step is important to deal with the ambiguities normally present in entity linking results. (2) Finding the core relation (chains) for each topic entity selection from a much smaller candidate entity set after re-ranking. The above steps are followed by an optional constraint detection step, when the question cannot be answered by single relations (e.g., multiple entities in the question). Finally the highest scored query from the above steps is used to query the KB for answers."
+          ]
+        },
+        "evidence_locations": [
+          {
+            "section_index": 0,
+            "paragraph_index": 2,
+            "section": "Introduction",
+            "sha256": "1da65be36c819dee206804f2e79c98c1de9e01debfdf19e19886ee9f5545d459"
+          },
+          {
+            "section_index": 0,
+            "paragraph_index": 3,
+            "section": "Introduction",
+            "sha256": "0b098505c6b57440083bbe401c3651a5346173cd014d1df0c680229fabf32b69"
+          }
+        ]
+      }
+    ]
+  },
+  "ef7212075e80bf35b7889dc8dd52fcbae0d1400a": {
+    "paper_id": "1806.05504",
+    "stratum": "within_section",
+    "official_split": "dev",
+    "nlp_background": "infinity",
+    "annotations": [
+      {
+        "annotation_id": "b3249402b6556aa515315e1c9a81ef5fc6678668",
+        "answer": {
+          "unanswerable": false,
+          "evidence": [
+            "Despite its usefulness, linked entities extracted from ELS's have issues because of low precision rates BIBREF11 and design challenges in training datasets BIBREF12 . These issues can be summarized into two parts: ambiguity and coarseness.",
+            "First, the extracted entities may be ambiguous. In the example, the entity “South Korean” is ambiguous because it can refer to both the South Korean person and the South Korean language, among others. In our experimental data, we extract (1) the top 100 entities based on frequency, and (2) the entities extracted from 100 randomly selected texts, and check whether they have disambiguation pages in Wikipedia or not. We discover that $71.0\\%$ of the top 100 entities and $53.6\\%$ of the entities picked at random have disambiguation pages, which shows that most entities are prone to ambiguity problems.",
+            "Second, the linked entities may also be too common to be considered an entity. This may introduce errors and irrelevance to the summary. In the example, “Wednesday” is erroneous because it is wrongly linked to the entity “Wednesday Night Baseball”. Also, “swap” is irrelevant because although it is linked correctly to the entity “Trade (Sports)”, it is too common and irrelevant when generating the summaries. In our experimental data, we randomly select 100 data instances and tag the correctness and relevance of extracted entities into one of four labels: A: correct and relevant, B: correct and somewhat relevant, C: correct but irrelevant, and D: incorrect. Results show that $29.4\\%$ , $13.7\\%$ , $30.0\\%$ , and $26.9\\%$ are tagged with A, B, C, and D, respectively, which shows that there is a large amount of incorrect and irrelevant entities."
+          ],
+          "highlighted_evidence": [
+            "Despite its usefulness, linked entities extracted from ELS's have issues because of low precision rates BIBREF11 and design challenges in training datasets BIBREF12 .",
+            "First, the extracted entities may be ambiguous.",
+            "Second, the linked entities may also be too common to be considered an entity. "
+          ],
+          "yes_no": null,
+          "free_form_answer": "Linked entities may be ambiguous or too common",
+          "extractive_spans": []
+        },
+        "evidence_locations": [
+          {
+            "section_index": 3,
+            "paragraph_index": 0,
+            "section": "Possible issues",
+            "sha256": "c61b8ab9e79b1ed29d9eb5e9c98ebc53c953a91fb4b6c4bb493091851876652b"
+          },
+          {
+            "section_index": 3,
+            "paragraph_index": 1,
+            "section": "Possible issues",
+            "sha256": "86c3cfd81773c7423a8c7bec2caab036263663af3b856ef31f6dd858904ec048"
+          },
+          {
+            "section_index": 3,
+            "paragraph_index": 2,
+            "section": "Possible issues",
+            "sha256": "ec0cdbd19856792c4209caff530233b2b578ddfe988a3e19d14a0d69d712409a"
+          }
+        ]
+      },
+      {
+        "annotation_id": "bd8e841bea9f58d4933fe40cf955f9fda27bf9f4",
+        "answer": {
+          "unanswerable": false,
+          "extractive_spans": [
+            "linked entities extracted from ELS's have issues because of low precision rates BIBREF11 and design challenges in training datasets BIBREF12 . These issues can be summarized into two parts: ambiguity and coarseness.",
+            "the linked entities may also be too common to be considered an entity."
+          ],
+          "yes_no": null,
+          "free_form_answer": "",
+          "evidence": [
+            "Despite its usefulness, linked entities extracted from ELS's have issues because of low precision rates BIBREF11 and design challenges in training datasets BIBREF12 . These issues can be summarized into two parts: ambiguity and coarseness.",
+            "Second, the linked entities may also be too common to be considered an entity. This may introduce errors and irrelevance to the summary. In the example, “Wednesday” is erroneous because it is wrongly linked to the entity “Wednesday Night Baseball”. Also, “swap” is irrelevant because although it is linked correctly to the entity “Trade (Sports)”, it is too common and irrelevant when generating the summaries. In our experimental data, we randomly select 100 data instances and tag the correctness and relevance of extracted entities into one of four labels: A: correct and relevant, B: correct and somewhat relevant, C: correct but irrelevant, and D: incorrect. Results show that $29.4\\%$ , $13.7\\%$ , $30.0\\%$ , and $26.9\\%$ are tagged with A, B, C, and D, respectively, which shows that there is a large amount of incorrect and irrelevant entities."
+          ],
+          "highlighted_evidence": [
+            "linked entities extracted from ELS's have issues because of low precision rates BIBREF11 and design challenges in training datasets BIBREF12 . These issues can be summarized into two parts: ambiguity and coarseness.",
+            "the linked entities may also be too common to be considered an entity. "
+          ]
+        },
+        "evidence_locations": [
+          {
+            "section_index": 3,
+            "paragraph_index": 0,
+            "section": "Possible issues",
+            "sha256": "c61b8ab9e79b1ed29d9eb5e9c98ebc53c953a91fb4b6c4bb493091851876652b"
+          },
+          {
+            "section_index": 3,
+            "paragraph_index": 2,
+            "section": "Possible issues",
+            "sha256": "ec0cdbd19856792c4209caff530233b2b578ddfe988a3e19d14a0d69d712409a"
+          }
+        ]
+      }
+    ]
+  }
+}

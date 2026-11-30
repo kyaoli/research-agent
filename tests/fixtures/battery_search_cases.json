@@ -1,0 +1,44 @@
+[
+  {
+    "name": "text-pdf",
+    "query": "设备 A 能连续运行几个小时？",
+    "document_ids": ["battery-text-pdf"],
+    "limit": 1,
+    "expected": ["设备 A 的电池续航为 12 小时。"]
+  },
+  {
+    "name": "scan-pdf",
+    "query": "设备 B 的电池能用多久？",
+    "document_ids": ["battery-scan-pdf"],
+    "limit": 1,
+    "expected": ["设备 B 的电池续航为 8 小时。"]
+  },
+  {
+    "name": "docx",
+    "query": "电池试验的环境温度是多少？",
+    "document_ids": ["battery-text-pdf", "battery-scan-pdf", "battery-docx"],
+    "limit": 1,
+    "expected": ["本次电池试验的环境温度为 23 摄氏度。"]
+  },
+  {
+    "name": "cross-document",
+    "query": "设备 A 和 B 的电池各能用多长时间？",
+    "document_ids": ["battery-text-pdf", "battery-scan-pdf"],
+    "limit": 2,
+    "expected": ["设备 A 的电池续航为 12 小时。", "设备 B 的电池续航为 8 小时。"]
+  },
+  {
+    "name": "unrelated",
+    "query": "月球背面的陨石坑叫什么？",
+    "document_ids": ["battery-text-pdf", "battery-scan-pdf", "battery-docx"],
+    "limit": 5,
+    "expected": []
+  },
+  {
+    "name": "empty-scope",
+    "query": "设备 A 的电池续航为多少小时？",
+    "document_ids": [],
+    "limit": 5,
+    "expected": []
+  }
+]

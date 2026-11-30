@@ -1,0 +1,50 @@
+{
+  "1612.02482": {
+    "source_url": "https://arxiv.org/abs/1612.02482",
+    "title": "Improving the Performance of Neural Machine Translation Involving Morphologically Rich Languages",
+    "authors": [
+      "Hans, Krupakar",
+      "Milton, R S"
+    ],
+    "arxiv_current_version": "v2",
+    "arxiv_posting_license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "checked_on": "2026-11-22"
+  },
+  "2004.04721": {
+    "source_url": "https://arxiv.org/abs/2004.04721",
+    "title": "Translation Artifacts in Cross-lingual Transfer Learning",
+    "authors": [
+      "Artetxe, Mikel",
+      "Labaka, Gorka",
+      "Agirre, Eneko"
+    ],
+    "arxiv_current_version": "v4",
+    "arxiv_posting_license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "checked_on": "2026-11-22"
+  },
+  "1604.00727": {
+    "source_url": "https://arxiv.org/abs/1604.00727",
+    "title": "Character-Level Question Answering with Attention",
+    "authors": [
+      "Golub, David",
+      "He, Xiaodong"
+    ],
+    "arxiv_current_version": "v4",
+    "arxiv_posting_license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "checked_on": "2026-11-22"
+  },
+  "1911.00841": {
+    "source_url": "https://arxiv.org/abs/1911.00841",
+    "title": "Question Answering for Privacy Policies: Combining Computational and Legal Perspectives",
+    "authors": [
+      "Ravichander, Abhilasha",
+      "Black, Alan W",
+      "Wilson, Shomir",
+      "Norton, Thomas",
+      "Sadeh, Norman"
+    ],
+    "arxiv_current_version": "v1",
+    "arxiv_posting_license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "checked_on": "2026-11-22"
+  }
+}

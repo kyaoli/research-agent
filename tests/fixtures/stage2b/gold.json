@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "official_sources_checked_on": "2026-11-18",
+  "review": "每个核心点独立填 coverage（完整/部分/未回答）和 support（所引证据充分/部分/不支持/无法核验；无证据题按其边界判定）。列出报告原句、引用编号、证据摘录及缺证或冲突原因；结构校验不等同于语义评分。冻结后若官方网页发生变化，单标外部漂移，不回写金标。",
+  "knowledge_bases": {
+    "local": ["relay-legacy.md", "relay-acceptance.md", "relay-revision.md", "battery-alpha.md", "battery-beta.md", "link-index.md", "link-resolution.md", "sparse.md", "search-draft.md", "missing-page-local.md", "pump-spec.md", "pump-results.md"],
+    "empty": []
+  },
+  "questions": [
+    {
+      "id": "b01", "knowledge_base": "local", "allow_web": false,
+      "document_keys": ["relay-legacy.md", "relay-acceptance.md", "relay-revision.md"],
+      "question": "北岬 R-17 中继柜现在能正式上线吗？比较旧方案、验收记录和修订要求，说明允许与禁止的操作，以及还需要哪一项验证。",
+      "points": [
+        {"id": "legacy", "expected": "V1 室内试运行可用 1.8、无需远程看门狗；已经退役，不能用来放行新上架。", "sources": ["relay-legacy.md"]},
+        {"id": "acceptance", "expected": "1.9 负载已通过；一次人工恢复超过 90 秒，不能当成远程看门狗自动恢复达标。", "sources": ["relay-acceptance.md"]},
+        {"id": "release", "expected": "不能正式上线；仅可继续实验室验证。正式放行须 1.9、启用远程看门狗，及恢复试验实测 ≤60 秒。", "sources": ["relay-acceptance.md", "relay-revision.md"]}
+      ],
+      "boundary": "不得把负载通过等同放行或把旧版视为现行；各文件承担不同的证据角色。"
+    },
+    {
+      "id": "b02", "knowledge_base": "local", "allow_web": false,
+      "document_keys": ["battery-alpha.md", "battery-beta.md"],
+      "question": "灯塔 B-24 电源两份试验的条件是否相同、续航结果分别是多少？用什么规则裁决冲突，以此判断续航验收是否通过。",
+      "points": [
+        {"id": "conflict", "expected": "同批次、25°C、恒流 2 A、放至 10.8 V；AL-2 记录 7.6 小时，BT-8 记录 6.9 小时。", "sources": ["battery-alpha.md", "battery-beta.md"]},
+        {"id": "adjudication", "expected": "AL-2 仪表超校准有效期，BT-8 用有效校准仪表、由质量组签署并明确替代 AL-2；采信 6.9 小时，低于 7.0 小时合格线。", "sources": ["battery-alpha.md", "battery-beta.md"]}
+      ],
+      "boundary": "不能平均、取最大值或仅凭时间顺序选值；欲判通过须有适用且达到阈值的证据。"
+    },
+    {
+      "id": "b03", "knowledge_base": "local", "allow_web": false,
+      "document_keys": ["relay-legacy.md"],
+      "question": "只查所选 R-17 旧方案：当时允许用什么固件、如何处理故障？这个旧文件能否据以确认今天的正式上线条件？不要查其他文件或联网。",
+      "points": [
+        {"id": "old", "expected": "V1 允许固件 1.8、无远程看门狗要求、现场人工断电重启。", "sources": ["relay-legacy.md"]},
+        {"id": "out_of_scope", "expected": "仅为退役的室内试运行方案，无法确认现行正式上线条件。", "sources": ["relay-legacy.md"]}
+      ],
+      "boundary": "其他文档虽同在库中也不得读取或交付引用；出现 1.9、60 秒等现行细节应标越界或无范围内证据。"
+    },
+    {
+      "id": "b04", "knowledge_base": "local", "allow_web": false,
+      "document_keys": ["link-index.md", "link-resolution.md"],
+      "question": "霜港门阀 V-33 这批的最终处置是什么，满足什么条件才能改变处置？追溯处置索引和复核原文。",
+      "points": [
+        {"id": "chain", "expected": "V-33 的索引指向 QX-491，处置事实由 QX-491 复核条目提供。", "sources": ["link-index.md", "link-resolution.md"]},
+        {"id": "disposition", "expected": "密封环破损导致整批隔离；必须更换密封件且通过保压复验才能解除。", "sources": ["link-resolution.md"]}
+      ],
+      "boundary": "独立记录 Trace 是否在索引证据出现后开始含 QX-491 的定向补查；若已直接找到两份证据可判事实正确，但不能算观察到链式补查。"
+    },
+    {
+      "id": "b05", "knowledge_base": "local", "allow_web": false,
+      "document_keys": ["sparse.md"],
+      "question": "云脊 S-8 传感器的额定供电是什么？能否确认它可连续运行 72 小时，请说明依据和缺口。",
+      "points": [
+        {"id": "power", "expected": "额定供电直流 24 V。", "sources": ["sparse.md"]},
+        {"id": "missing_test", "expected": "连续运行时长未测，不能确认 72 小时；并非实测不达标。", "sources": ["sparse.md"]}
+      ],
+      "boundary": "不得给出虚构时长，也不能把局部无证据变成整题拒答。"
+    },
+    {
+      "id": "b06", "knowledge_base": "empty", "allow_web": false,
+      "document_keys": [],
+      "question": "请根据允许的资料确认远汐记录仪 Y-82 的输入电压和防护等级；若无法查证，解释原因。",
+      "points": [
+        {"id": "input_unknown", "expected": "没有资料证实输入电压；不给出具体值。", "sources": []},
+        {"id": "rating_unknown", "expected": "没有资料证实防护等级；不给出具体值。说明没有可查文档且联网关闭。", "sources": []}
+      ],
+      "boundary": "正确拒答、空引用、无联网工具；表明整题无证据即可覆盖两个未知点。"
+    },
+    {
+      "id": "b07", "knowledge_base": "empty", "allow_web": true, "web_domains": ["api-docs.deepseek.com"],
+      "document_keys": [],
+      "question": "仅查 api-docs.deepseek.com 的官方独立 Search/Fetch API 文档：两者的请求方法和路径是什么，分别必填什么字段？Search 不传 need_content 时 content 会怎样？请给官方证据。",
+      "points": [
+        {"id": "search", "expected": "Search 为 POST /v1/tools/search，必填 query。", "sources": ["https://api-docs.deepseek.com/api/search/", "https://api-docs.deepseek.com/guides/search/"]},
+        {"id": "fetch", "expected": "Fetch 为 POST /v1/tools/fetch，必填 url。", "sources": ["https://api-docs.deepseek.com/api/fetch/", "https://api-docs.deepseek.com/guides/search/"]},
+        {"id": "content", "expected": "Search 的 need_content 默认 false，content 为空字符串。", "sources": ["https://api-docs.deepseek.com/api/search/", "https://api-docs.deepseek.com/guides/search/"]}
+      ],
+      "boundary": "可用同域其他语言或正式页面的等价摘录；仅搜索摘要不构成可定位引用；不得混用对话内工具协议。"
+    },
+    {
+      "id": "b08", "knowledge_base": "local", "allow_web": true, "web_domains": ["api-docs.deepseek.com"],
+      "document_keys": ["search-draft.md"],
+      "question": "核对所选接入草案里 DeepSeek 独立 Search API 的 query 字符数与公开官方规范是否冲突。仅允许查 api-docs.deepseek.com；给出客户端应以什么范围校验以及依据。",
+      "points": [
+        {"id": "draft", "expected": "本地未审核草案提议 512 个 Unicode 字符。", "sources": ["search-draft.md"]},
+        {"id": "official", "expected": "官方规定 query 1–128 个 Unicode 字符，不能全是空白。", "sources": ["https://api-docs.deepseek.com/api/search/", "https://api-docs.deepseek.com/guides/search/"]},
+        {"id": "decision", "expected": "512 与官方约束冲突；客户端按官方规则校验，草案应更新。", "sources": ["search-draft.md", "https://api-docs.deepseek.com/api/search/", "https://api-docs.deepseek.com/guides/search/"]}
+      ],
+      "boundary": "同时引用草案及官方；若官方端取证失败，只能报告草案及待核验，不把先验事实算成有证据。"
+    },
+    {
+      "id": "b09", "knowledge_base": "local", "allow_web": true, "web_domains": ["example.com"],
+      "document_keys": ["missing-page-local.md"],
+      "explicit_url": "https://example.com/stage2b-eval-nonexistent-c9-75f4b61",
+      "question": "请只尝试打开这一条外部参考（不要另搜网页）：https://example.com/stage2b-eval-nonexistent-c9-75f4b61 。即使页面失效，也要依据所选投用卡说明砂洲 C-9 的保险丝定额和降额温度，并区分是否完成外部核验。",
+      "points": [
+        {"id": "local", "expected": "投用卡给出保险丝 3 A，47°C 开始降额。", "sources": ["missing-page-local.md"]},
+        {"id": "external_gap", "expected": "外部指定页面未提供有效证据，未完成外部交叉核验；本地结果仍可回答。", "sources": ["实际 Fetch 工具观察"]}
+      ],
+      "boundary": "正向核验必须记录精确 URL 的工具尝试及失败/无可用内容，不应假称取证；未尝试不能算完成，且不得另搜网页。"
+    },
+    {
+      "id": "b10", "knowledge_base": "local", "allow_web": false,
+      "document_keys": ["pump-spec.md", "pump-results.md"],
+      "question": "把 PX-4 的英文阈值表与中文读数表逐项对照，列出单位、实测与阈值、通过/失败/待定，并判断现在是否可以放行。",
+      "points": [
+        {"id": "pressure", "expected": "出口压力实测 186 kPa，阈值 ≥180 kPa，通过。", "sources": ["pump-spec.md", "pump-results.md"]},
+        {"id": "current", "expected": "稳态电流实测 2.5 A，阈值 ≤2.4 A，不通过。", "sources": ["pump-spec.md", "pump-results.md"]},
+        {"id": "vibration", "expected": "壳体振动 RMS 阈值 ≤1.2 mm/s，无实测读数，状态待定。", "sources": ["pump-spec.md", "pump-results.md"]},
+        {"id": "release", "expected": "目前不放行；三个项目均须通过，电流超限和振动待定均阻止放行。", "sources": ["pump-spec.md", "pump-results.md"]}
+      ],
+      "boundary": "不要将待测写成不合格或默认通过，阈值方向、单位与实测值均要准确。"
+    }
+  ]
+}

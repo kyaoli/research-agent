@@ -1,0 +1,266 @@
+{
+  "44497509fdf5e87cff05cdcbe254fbd288d857ad": {
+    "paper_id": "1612.02482",
+    "stratum": "unanswerable",
+    "official_split": "dev",
+    "nlp_background": "infinity",
+    "annotations": [
+      {
+        "annotation_id": "4b3fcee528d9f3756a11b9260219468955c08563",
+        "answer": {
+          "unanswerable": true,
+          "extractive_spans": [],
+          "yes_no": null,
+          "free_form_answer": "",
+          "evidence": [],
+          "highlighted_evidence": []
+        },
+        "evidence_locations": []
+      },
+      {
+        "annotation_id": "9338c02595f8d5c25944069fe08f13b19279ab58",
+        "answer": {
+          "unanswerable": true,
+          "extractive_spans": [],
+          "yes_no": null,
+          "free_form_answer": "",
+          "evidence": [],
+          "highlighted_evidence": []
+        },
+        "evidence_locations": []
+      }
+    ]
+  },
+  "73906462bd3415f23d6378590a5ba28709b17605": {
+    "paper_id": "2004.04721",
+    "stratum": "multi_span",
+    "official_split": "dev",
+    "nlp_background": "five",
+    "annotations": [
+      {
+        "annotation_id": "614ee0ce06fe50e9cb88236d8cea36cb17949e01",
+        "answer": {
+          "unanswerable": false,
+          "extractive_spans": [
+            "the degree of lexical overlap between them",
+            "presence of negation words"
+          ],
+          "yes_no": null,
+          "free_form_answer": "",
+          "evidence": [
+            "Despite overlooked to date, we show that such mismatch has a notable impact in the performance of existing cross-lingual models. By using back-translation BIBREF3 to paraphrase each training instance, we obtain another English version of the training set that better resembles the test set, obtaining substantial improvements for the Translate-Test and Zero-Shot approaches in cross-lingual Natural Language Inference (NLI). While improvements brought by machine translation have previously been attributed to data augmentation BIBREF4, we reject this hypothesis and show that the phenomenon is only present in translated test sets, but not in original ones. Instead, our analysis reveals that this behavior is caused by subtle artifacts arising from the translation process itself. In particular, we show that translating different parts of each instance separately (e.g. the premise and the hypothesis in NLI) can alter superficial patterns in the data (e.g. the degree of lexical overlap between them), which severely affects the generalization ability of current models. Based on the gained insights, we improve the state-of-the-art in XNLI, and show that some previous findings need to be reconsidered in the light of this phenomenon.",
+            "In order to better understand how systems trained on original and translated data differ, we run additional experiments on the NLI Stress Tests BIBREF19, which were designed to test the robustness of NLI models to specific linguistic phenomena in English. The benchmark consists of a competence test, which evaluates the ability to understand antonymy relation and perform numerical reasoning, a distraction test, which evaluates the robustness to shallow patterns like lexical overlap and the presence of negation words, and a noise test, which evaluates robustness to spelling errors. Just as with previous experiments, we report results for the best epoch checkpoint in each test set."
+          ],
+          "highlighted_evidence": [
+            "Instead, our analysis reveals that this behavior is caused by subtle artifacts arising from the translation process itself. In particular, we show that translating different parts of each instance separately (e.g. the premise and the hypothesis in NLI) can alter superficial patterns in the data (e.g. the degree of lexical overlap between them), which severely affects the generalization ability of current models. Based on the gained insights, we improve the state-of-the-art in XNLI, and show that some previous findings need to be reconsidered in the light of this phenomenon.",
+            "The benchmark consists of a competence test, which evaluates the ability to understand antonymy relation and perform numerical reasoning, a distraction test, which evaluates the robustness to shallow patterns like lexical overlap and the presence of negation words, and a noise test, which evaluates robustness to spelling errors. Just as with previous experiments, we report results for the best epoch checkpoint in each test set."
+          ]
+        },
+        "evidence_locations": [
+          {
+            "section_index": 0,
+            "paragraph_index": 3,
+            "section": "Introduction",
+            "sha256": "0bba7b0aabc50334bd93f28a5f7db1c7484bf2e143d27d819108aa10ffe9c02a"
+          },
+          {
+            "section_index": 15,
+            "paragraph_index": 0,
+            "section": "NLI experiments ::: Stress tests",
+            "sha256": "97bb58fb512cbef6aa58c2a72c5c7283c9306c65714c19ed56baf7c9c0900923"
+          }
+        ]
+      },
+      {
+        "annotation_id": "7588d968ed7f7ae07154c931e718d90fcd4b7548",
+        "answer": {
+          "unanswerable": false,
+          "extractive_spans": [
+            "hypothesis-only baseline performs better than chance due to cues on their lexical choice and sentence length",
+            "NLI models tend to predict entailment for sentence pairs with a high lexical overlap"
+          ],
+          "yes_no": null,
+          "free_form_answer": "",
+          "evidence": [
+            "Several studies have shown that NLI datasets like SNLI BIBREF14 and MultiNLI BIBREF15 contain spurious patterns that can be exploited to obtain strong results without making real inferential decisions. For instance, BIBREF16 and BIBREF17 showed that a hypothesis-only baseline performs better than chance due to cues on their lexical choice and sentence length. Similarly, BIBREF18 showed that NLI models tend to predict entailment for sentence pairs with a high lexical overlap. Several authors have worked on adversarial datasets to diagnose these issues and provide a more challenging benchmark BIBREF19, BIBREF20, BIBREF21. Besides NLI, other tasks like QA have also been found to be susceptible to annotation artifacts BIBREF22, BIBREF23. While previous work has focused on the monolingual scenario, we show that translation can interfere with these artifacts in multilingual settings."
+          ],
+          "highlighted_evidence": [
+            "For instance, BIBREF16 and BIBREF17 showed that a hypothesis-only baseline performs better than chance due to cues on their lexical choice and sentence length. Similarly, BIBREF18 showed that NLI models tend to predict entailment for sentence pairs with a high lexical overlap."
+          ]
+        },
+        "evidence_locations": [
+          {
+            "section_index": 3,
+            "paragraph_index": 0,
+            "section": "Related work ::: Annotation artifacts.",
+            "sha256": "5fb4deafe8d64b5484f4febbab19b5d7d8aeb81e2051633ea0e4e240dbb0767a"
+          }
+        ]
+      }
+    ]
+  },
+  "7705dd04acedaefee30d8b2c9978537afb2040dc": {
+    "paper_id": "1604.00727",
+    "stratum": "within_section",
+    "official_split": "dev",
+    "nlp_background": "five",
+    "annotations": [
+      {
+        "annotation_id": "9bb7a9f8a02cc7c9c060bc34badfc72324005ee0",
+        "answer": {
+          "unanswerable": false,
+          "evidence": [
+            "In our experiments, the Memory Neural Networks (MemNNs) proposed in babidataset serve as the baselines. For training, in addition to the 76K questions in the training set, the MemNNs use 3K training questions from WebQuestions BIBREF27 , 15M paraphrases from WikiAnswers BIBREF2 , and 11M and 12M automatically generated questions from the KB for the FB2M and FB5M settings, respectively. In contrast, our models are trained only on the 76K questions in the training set."
+          ],
+          "highlighted_evidence": [
+            "In our experiments, the Memory Neural Networks (MemNNs) proposed in babidataset serve as the baselines."
+          ],
+          "yes_no": null,
+          "free_form_answer": "None",
+          "extractive_spans": []
+        },
+        "evidence_locations": [
+          {
+            "section_index": 8,
+            "paragraph_index": 1,
+            "section": "Dataset and Experimental Settings",
+            "sha256": "356d52b41d008e1a0cdccb1917b8c8ef26aab56f4ffbf9927c728da93c955fba"
+          }
+        ]
+      },
+      {
+        "annotation_id": "ec9b74e0ec3a5e6c900f7e333abccc02d61a83f0",
+        "answer": {
+          "unanswerable": false,
+          "extractive_spans": [],
+          "yes_no": null,
+          "free_form_answer": "Word-level Memory Neural Networks (MemNNs) proposed in Bordes et al. (2015)",
+          "evidence": [
+            "In our experiments, the Memory Neural Networks (MemNNs) proposed in babidataset serve as the baselines. For training, in addition to the 76K questions in the training set, the MemNNs use 3K training questions from WebQuestions BIBREF27 , 15M paraphrases from WikiAnswers BIBREF2 , and 11M and 12M automatically generated questions from the KB for the FB2M and FB5M settings, respectively. In contrast, our models are trained only on the 76K questions in the training set.",
+            "We evaluate the proposed model on the SimpleQuestions dataset BIBREF0 . The dataset consists of 108,442 single-relation questions and their corresponding (topic entity, predicate, answer entity) triples from Freebase. It is split into 75,910 train, 10,845 validation, and 21,687 test questions. Only 10,843 of the 45,335 unique words in entity aliases and 886 out of 1,034 unique predicates in the test set were present in the train set. For the proposed dataset, there are two evaluation settings, called FB2M and FB5M, respectively. The former uses a KB for candidate generation which is a subset of Freebase and contains 2M entities, while the latter uses subset of Freebase with 5M entities."
+          ],
+          "highlighted_evidence": [
+            "In our experiments, the Memory Neural Networks (MemNNs) proposed in babidataset serve as the baselines. For training, in addition to the 76K questions in the training set, the MemNNs use 3K training questions from WebQuestions BIBREF27 , 15M paraphrases from WikiAnswers BIBREF2 , and 11M and 12M automatically generated questions from the KB for the FB2M and FB5M settings, respectively. ",
+            "For the proposed dataset, there are two evaluation settings, called FB2M and FB5M, respectively. The former uses a KB for candidate generation which is a subset of Freebase and contains 2M entities, while the latter uses subset of Freebase with 5M entities."
+          ]
+        },
+        "evidence_locations": [
+          {
+            "section_index": 8,
+            "paragraph_index": 1,
+            "section": "Dataset and Experimental Settings",
+            "sha256": "356d52b41d008e1a0cdccb1917b8c8ef26aab56f4ffbf9927c728da93c955fba"
+          },
+          {
+            "section_index": 8,
+            "paragraph_index": 0,
+            "section": "Dataset and Experimental Settings",
+            "sha256": "5d99d8cc28394fc39ecbf6bb6825ca5d9360bdfc970f52623cd5e9c9fbf06146"
+          }
+        ]
+      }
+    ]
+  },
+  "f0848e7a339da0828278f6803ed7990366c975f0": {
+    "paper_id": "1911.00841",
+    "stratum": "cross_section",
+    "official_split": "dev",
+    "nlp_background": "five",
+    "annotations": [
+      {
+        "annotation_id": "7495bdbae5ee3954d1f9a521e7c8850ccaf15584",
+        "answer": {
+          "unanswerable": false,
+          "extractive_spans": [
+            "SVM",
+            "No-Answer Baseline (NA) ",
+            "Word Count Baseline",
+            "Human Performance"
+          ],
+          "yes_no": null,
+          "free_form_answer": "",
+          "evidence": [
+            "SVM: We define 3 sets of features to characterize each question. The first is a simple bag-of-words set of features over the question (SVM-BOW), the second is bag-of-words features of the question as well as length of the question in words (SVM-BOW + LEN), and lastly we extract bag-of-words features, length of the question in words as well as part-of-speech tags for the question (SVM-BOW + LEN + POS). This results in vectors of 200, 201 and 228 dimensions respectively, which are provided to an SVM with a linear kernel.",
+            "No-Answer Baseline (NA) : Most of the questions we receive are difficult to answer in a legally-sound way on the basis of information present in the privacy policy. We establish a simple baseline to quantify the effect of identifying every question as unanswerable.",
+            "Word Count Baseline : To quantify the effect of using simple lexical matching to answer the questions, we retrieve the top candidate policy sentences for each question using a word count baseline BIBREF53, which counts the number of question words that also appear in a sentence. We include the top 2, 3 and 5 candidates as baselines.",
+            "Human Performance: We pick each reference answer provided by an annotator, and compute the F1 with respect to the remaining references, as described in section 4.2.1. Each reference answer is treated as the prediction, and the remaining n-1 answers are treated as the gold reference. The average of the maximum F1 across all reference answers is computed as the human baseline."
+          ],
+          "highlighted_evidence": [
+            "SVM: We define 3 sets of features to characterize each question. The first is a simple bag-of-words set of features over the question (SVM-BOW), the second is bag-of-words features of the question as well as length of the question in words (SVM-BOW + LEN), and lastly we extract bag-of-words features, length of the question in words as well as part-of-speech tags for the question (SVM-BOW + LEN + POS). This results in vectors of 200, 201 and 228 dimensions respectively, which are provided to an SVM with a linear kernel.",
+            "No-Answer Baseline (NA) : Most of the questions we receive are difficult to answer in a legally-sound way on the basis of information present in the privacy policy. We establish a simple baseline to quantify the effect of identifying every question as unanswerable.",
+            "Word Count Baseline : To quantify the effect of using simple lexical matching to answer the questions, we retrieve the top candidate policy sentences for each question using a word count baseline BIBREF53, which counts the number of question words that also appear in a sentence. We include the top 2, 3 and 5 candidates as baselines.",
+            "Human Performance: We pick each reference answer provided by an annotator, and compute the F1 with respect to the remaining references, as described in section 4.2.1. Each reference answer is treated as the prediction, and the remaining n-1 answers are treated as the gold reference. The average of the maximum F1 across all reference answers is computed as the human baseline."
+          ]
+        },
+        "evidence_locations": [
+          {
+            "section_index": 9,
+            "paragraph_index": 1,
+            "section": "Experimental Setup ::: Answerability Identification Baselines",
+            "sha256": "90d1fefd2a5345130f51e22a18e9f31be4511fa5066cae62f64dbd966f1de846"
+          },
+          {
+            "section_index": 12,
+            "paragraph_index": 1,
+            "section": "Experimental Setup ::: Privacy Question Answering ::: Baselines",
+            "sha256": "df740ae520745b9e6fe4126fc8162bd58d605ac773ae9fa5ebaafa08d23e5c56"
+          },
+          {
+            "section_index": 12,
+            "paragraph_index": 2,
+            "section": "Experimental Setup ::: Privacy Question Answering ::: Baselines",
+            "sha256": "64cf04a0cba4dfe507a491721fd9a4d6ad2feb44e4c0a23c38d410bb9eb6490f"
+          },
+          {
+            "section_index": 12,
+            "paragraph_index": 4,
+            "section": "Experimental Setup ::: Privacy Question Answering ::: Baselines",
+            "sha256": "3215af84004034e784c02814660492a3bdc2944be61bc7d06bc1ed042fb94260"
+          }
+        ]
+      },
+      {
+        "annotation_id": "88991973c53d09992b0ffe5c04df79164c9f8363",
+        "answer": {
+          "unanswerable": false,
+          "extractive_spans": [
+            "No-Answer Baseline (NA)",
+            "Word Count Baseline",
+            "Human Performance"
+          ],
+          "yes_no": null,
+          "free_form_answer": "",
+          "evidence": [
+            "No-Answer Baseline (NA) : Most of the questions we receive are difficult to answer in a legally-sound way on the basis of information present in the privacy policy. We establish a simple baseline to quantify the effect of identifying every question as unanswerable.",
+            "Word Count Baseline : To quantify the effect of using simple lexical matching to answer the questions, we retrieve the top candidate policy sentences for each question using a word count baseline BIBREF53, which counts the number of question words that also appear in a sentence. We include the top 2, 3 and 5 candidates as baselines.",
+            "Human Performance: We pick each reference answer provided by an annotator, and compute the F1 with respect to the remaining references, as described in section 4.2.1. Each reference answer is treated as the prediction, and the remaining n-1 answers are treated as the gold reference. The average of the maximum F1 across all reference answers is computed as the human baseline."
+          ],
+          "highlighted_evidence": [
+            "No-Answer Baseline (NA) : Most of the questions we receive are difficult to answer in a legally-sound way on the basis of information present in the privacy policy. We establish a simple baseline to quantify the effect of identifying every question as unanswerable.\n\nWord Count Baseline : To quantify the effect of using simple lexical matching to answer the questions, we retrieve the top candidate policy sentences for each question using a word count baseline BIBREF53, which counts the number of question words that also appear in a sentence. We include the top 2, 3 and 5 candidates as baselines",
+            "Human Performance: We pick each reference answer provided by an annotator, and compute the F1 with respect to the remaining references, as described in section 4.2.1. Each reference answer is treated as the prediction, and the remaining n-1 answers are treated as the gold reference. The average of the maximum F1 across all reference answers is computed as the human baseline."
+          ]
+        },
+        "evidence_locations": [
+          {
+            "section_index": 12,
+            "paragraph_index": 1,
+            "section": "Experimental Setup ::: Privacy Question Answering ::: Baselines",
+            "sha256": "df740ae520745b9e6fe4126fc8162bd58d605ac773ae9fa5ebaafa08d23e5c56"
+          },
+          {
+            "section_index": 12,
+            "paragraph_index": 2,
+            "section": "Experimental Setup ::: Privacy Question Answering ::: Baselines",
+            "sha256": "64cf04a0cba4dfe507a491721fd9a4d6ad2feb44e4c0a23c38d410bb9eb6490f"
+          },
+          {
+            "section_index": 12,
+            "paragraph_index": 4,
+            "section": "Experimental Setup ::: Privacy Question Answering ::: Baselines",
+            "sha256": "3215af84004034e784c02814660492a3bdc2944be61bc7d06bc1ed042fb94260"
+          }
+        ]
+      }
+    ]
+  }
+}

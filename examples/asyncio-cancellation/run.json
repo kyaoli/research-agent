@@ -1,0 +1,180 @@
+{
+  "source_question": "https://stackoverflow.com/q/59073556",
+  "question_attribution": "user4385532, Stack Overflow 首版，CC BY-SA 4.0。question.md 加入版本核对要求，正文按首版。",
+  "source_files": [
+    {
+      "filename": "python368-asyncio-task.txt",
+      "upstream": "https://raw.githubusercontent.com/python/cpython/v3.6.8/Doc/library/asyncio-task.rst",
+      "sha256": "436067c88594b8024a2c8e8c235f0cd64f6c5083e46cfd9d3c6b0931fa434755"
+    },
+    {
+      "filename": "python368-tasks.txt",
+      "upstream": "https://raw.githubusercontent.com/python/cpython/v3.6.8/Lib/asyncio/tasks.py",
+      "sha256": "9cb101f9a1a6e7be287b6d69f342d09b426c6a9c909f800ef5a3e6e167aa1878"
+    }
+  ],
+  "model": "deepseek-flash",
+  "attempts": [
+    {
+      "raw": "../../artifacts/external-eval/browser-run.json",
+      "task_id": "38bc4d9ffdbb4d59b6893d84f5881115",
+      "code": "3a96fd8",
+      "status": "succeeded",
+      "error": null,
+      "completion": "partial",
+      "question_chars": 179,
+      "question_sha256": "efcfeedf2837c3026fffea25991a7f0085f9939f807504461d73b0745df7194b",
+      "files": 1,
+      "allow_web": true,
+      "domains": [
+        "docs.python.org"
+      ],
+      "model_requests": 9,
+      "tool_calls": 12,
+      "elapsed_ms": 21166,
+      "token_count": 72080,
+      "notebook_evidence": 29,
+      "citations": 13,
+      "verified_citations": 13,
+      "report_sha256": "91addbe04f84f20daa3a905481882a13a5eadbf6f9bf79407336f979fccb7b93",
+      "trace_url": "http://<tailscale-ip>:18111/api/tasks/38bc4d9ffdbb4d59b6893d84f5881115/trace"
+    },
+    {
+      "raw": "../../artifacts/external-eval/browser-long-run.json",
+      "task_id": "febfdb5a591441dd98929f10713cdc9e",
+      "code": "906a0a0",
+      "status": "succeeded",
+      "error": null,
+      "completion": "partial",
+      "question_chars": 1972,
+      "question_sha256": "21bca97325ceb58dc9728268ca84600a6737f0cba73119e9d022dadde4644a3f",
+      "files": 1,
+      "allow_web": false,
+      "domains": [],
+      "model_requests": 7,
+      "tool_calls": 11,
+      "elapsed_ms": 13624,
+      "token_count": 57681,
+      "notebook_evidence": 14,
+      "citations": 10,
+      "verified_citations": 10,
+      "report_sha256": "d0cae796dc916ab60846297dd58aba6e3f3280146d72bf9fbcf5e4d23e74a485",
+      "trace_url": "http://<tailscale-ip>:18111/api/tasks/febfdb5a591441dd98929f10713cdc9e/trace"
+    },
+    {
+      "raw": "../../artifacts/external-eval/browser-full-online-run.json",
+      "task_id": "3c4e3bb7e5f94a559c9128aeb8fc2d0e",
+      "code": "906a0a0",
+      "status": "failed",
+      "error": {
+        "code": "MODEL_TRANSPORT_FAILED",
+        "message": "连接模型服务时未收到 HTTP 响应。"
+      },
+      "completion": null,
+      "question_chars": 1972,
+      "question_sha256": "21bca97325ceb58dc9728268ca84600a6737f0cba73119e9d022dadde4644a3f",
+      "files": 1,
+      "allow_web": true,
+      "domains": [
+        "docs.python.org"
+      ],
+      "model_requests": 1,
+      "tool_calls": 0,
+      "elapsed_ms": 11474,
+      "token_count": null,
+      "notebook_evidence": 0,
+      "citations": 0,
+      "verified_citations": 0,
+      "report_sha256": null,
+      "trace_url": "http://<tailscale-ip>:18111/api/tasks/3c4e3bb7e5f94a559c9128aeb8fc2d0e/trace"
+    },
+    {
+      "raw": "../../artifacts/external-eval/browser-retry-run.json",
+      "task_id": "8126b8f148e342ffb5c7d3b208eb613b",
+      "code": "906a0a0",
+      "status": "succeeded",
+      "error": null,
+      "completion": "partial",
+      "question_chars": 1972,
+      "question_sha256": "21bca97325ceb58dc9728268ca84600a6737f0cba73119e9d022dadde4644a3f",
+      "files": 1,
+      "allow_web": true,
+      "domains": [
+        "docs.python.org"
+      ],
+      "model_requests": 14,
+      "tool_calls": 24,
+      "elapsed_ms": 30701,
+      "token_count": 142924,
+      "notebook_evidence": 27,
+      "citations": 0,
+      "verified_citations": 0,
+      "report_sha256": "2807119e814a15fe871209958558838ee524a284c10e056cee5bf574c9297654",
+      "trace_url": "http://<tailscale-ip>:18111/api/tasks/8126b8f148e342ffb5c7d3b208eb613b/trace"
+    },
+    {
+      "raw": "../../artifacts/external-eval/browser-archives-run.json",
+      "task_id": "7c257b39d06548f5b1723f7072b157c0",
+      "code": "906a0a0",
+      "status": "succeeded",
+      "error": null,
+      "completion": "partial",
+      "question_chars": 1910,
+      "question_sha256": "1f121658306315c8a5c4458fb68721eb1c1361047d0114da952d373c4f85fa72",
+      "files": 3,
+      "allow_web": false,
+      "domains": [],
+      "model_requests": 16,
+      "tool_calls": 17,
+      "elapsed_ms": 21408,
+      "token_count": 211538,
+      "notebook_evidence": 64,
+      "citations": 14,
+      "verified_citations": 14,
+      "report_sha256": "e9f0128be7ebc6e6936fa576d13f9cd2afb5c138d83882fb8f48619098946b9f",
+      "trace_url": "http://<tailscale-ip>:18111/api/tasks/7c257b39d06548f5b1723f7072b157c0/trace"
+    }
+  ],
+  "archived_report_citations_sample": [
+    {
+      "label": "E1",
+      "filename": "python368-asyncio-task.txt",
+      "text": "If *return_exceptions* is true, exceptions in the tasks are\n   treated the same as successful results, and gathered in the result list;\n   otherwise, the first raised exception will be immediately propagated to the\n   returned future.",
+      "locators": [
+        {
+          "paragraph": 171
+        }
+      ]
+    },
+    {
+      "label": "E16",
+      "filename": "python368-asyncio-task.txt",
+      "text": "Cancellation: if the outer Future is cancelled, all children (that have not\n   completed yet) are also cancelled.  If any child is cancelled, this is\n   treated as if it raised :exc:`~concurrent.futures.CancelledError` -- the\n   outer Future is *not* cancelled in this case.",
+      "locators": [
+        {
+          "paragraph": 172
+        }
+      ]
+    },
+    {
+      "label": "E46",
+      "filename": "python368-tasks.txt",
+      "text": "@coroutine\n    def _wait_for_one():\n        f = yield from done.get()\n        if f is None:\n            # Dummy value from _on_timeout().\n            raise futures.TimeoutError\n        return f.result()  # May raise f.exception().",
+      "locators": [
+        {
+          "paragraph": 71
+        }
+      ]
+    },
+    {
+      "label": "E61",
+      "filename": "so-59073556.md",
+      "text": "```\nPS C:\\Users\\m> .\\AppData\\Local\\Programs\\Python\\Python368\\python.exe .\\wtf.py\nSlept for 2secs.\nFatal error; cancelling\nSlept for 7secs.\n```",
+      "locators": [
+        {
+          "paragraph": 11
+        }
+      ]
+    }
+  ]
+}

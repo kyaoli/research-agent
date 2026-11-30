@@ -1,0 +1,977 @@
+{
+  "date": "2026-11-21",
+  "knowledge_base": "演示 · SQLite 日志模式选型",
+  "knowledge_base_id": "d51f06c4-7a3f-4058-93df-6c30271f9b3d",
+  "conversation_id": "89f5110722e54ca4a4f5b52c59166de3",
+  "question": "一个调研工作台在同一台 Linux 主机的本地盘写任务事件，同时有人长时间导出报表。结合上传的双连接实验和 SQLite 官方资料，判断当前用 DELETE 回滚日志还是 WAL；如果两台主机拟直接打开 NAS 上同一个数据库文件，方案要怎么改？说明读写并发、检查点的代价和本次实测的边界，给出部署建议。官方资料 https://sqlite.org/wal.html 和 https://sqlite.org/whentouse.html",
+  "selected_document": {
+    "filename": "observations.md",
+    "sha256": "9d0da55fabb8b156fcad98caa60efc7c4484483d82a117b8abe50129229a4fda"
+  },
+  "web_domains": [
+    "sqlite.org"
+  ],
+  "versions": [
+    {
+      "version": 1,
+      "task_id": "688f967b402844fa957a6877dfaf6a38",
+      "retry_of": null,
+      "status": "succeeded",
+      "completion": "partial",
+      "report_file": "report-v1.md",
+      "markdown_sha256": "b581a9663725141ae0c1172cf627d101c9a90b80867fc2de53f4bf2a25eb9c4c",
+      "model": "deepseek-flash",
+      "model_calls": 15,
+      "tool_calls": 24,
+      "public_trace_events": 79,
+      "elapsed_ms": 51935,
+      "provider_total_tokens": 167858,
+      "notes": 6,
+      "notes_with_unresolved_gap": 2,
+      "review": {
+        "paragraphs": 11,
+        "without_label": 1,
+        "with_missing_numbers": 0
+      },
+      "citation_checks": {
+        "total": 21,
+        "http_ok_and_all_checks": 21,
+        "checks": [
+          "endpoint_status_200",
+          "in_scope",
+          "delivered_to_model",
+          "locator_matches",
+          "excerpt_occurs_in_snapshot"
+        ]
+      },
+      "steps": [
+        {
+          "seq": 6,
+          "end_seq": 7,
+          "tool": "update_research_notes",
+          "args": {
+            "subquestions": [
+              "上传实验文档记录了什么双连接并发测试结果（读写阻塞、错误、耗时）？",
+              "SQLite 官方对 WAL 与 DELETE 回滚日志读写并发差异的说明是什么？",
+              "WAL 检查点的代价与触发机制、以及长读事务对 WAL 文件增长的影响？",
+              "官方对网络文件系统/NAS 上使用 WAL 的立场与替代方案？"
+            ]
+          },
+          "status": "ok"
+        },
+        {
+          "seq": 8,
+          "end_seq": 9,
+          "tool": "search_documents",
+          "args": {
+            "query": "SQLite 双连接 WAL DELETE 实验 并发 测试"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 12,
+          "end_seq": 13,
+          "tool": "read_source",
+          "args": {
+            "source_id": "8a372ac6-cc29-45eb-a110-ddf25e0f15d0",
+            "limit": 5
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 16,
+          "end_seq": 17,
+          "tool": "read_source",
+          "args": {
+            "source_id": "8a372ac6-cc29-45eb-a110-ddf25e0f15d0",
+            "cursor": 5,
+            "limit": 5
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 20,
+          "end_seq": 21,
+          "tool": "read_source",
+          "args": {
+            "limit": 5,
+            "cursor": 7,
+            "source_id": "8a372ac6-cc29-45eb-a110-ddf25e0f15d0"
+          },
+          "status": "empty"
+        },
+        {
+          "seq": 22,
+          "end_seq": 23,
+          "tool": "fetch_web_source",
+          "args": {
+            "url": "https://sqlite.org/wal.html",
+            "query": "readers do not block writers, writers do not block readers, checkpoint, WAL file growth, network file system, shared memory"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 26,
+          "end_seq": 27,
+          "tool": "read_source",
+          "args": {
+            "cursor": 8,
+            "limit": 5,
+            "query": "checkpoint WAL file grows long reader, snapshot, blocking checkpoint",
+            "source_id": "web-source:05cae033cedcdc829e2c930a4fd66e4e72cb3286f6ba0fd16dc574636404c6c9"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 28,
+          "end_seq": 29,
+          "tool": "fetch_web_source",
+          "args": {
+            "query": "network filesystem SQLite clients server application server, many concurrent writers",
+            "url": "https://sqlite.org/whentouse.html"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 32,
+          "end_seq": 33,
+          "tool": "read_source",
+          "args": {
+            "cursor": 13,
+            "limit": 5,
+            "query": "checkpoint moves WAL content back into database, stops at reader, WAL grows, last connection closes checkpoint",
+            "source_id": "web-source:05cae033cedcdc829e2c930a4fd66e4e72cb3286f6ba0fd16dc574636404c6c9"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 34,
+          "end_seq": 35,
+          "tool": "read_source",
+          "args": {
+            "cursor": 59,
+            "limit": 5,
+            "query": "network filesystem, NAS, file locking quirks, multiple computers",
+            "source_id": "web-source:def91499ebb6b438d738ad9a548df28045feba9a3649347c460832991f6a9e69"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 38,
+          "end_seq": 39,
+          "tool": "read_source",
+          "args": {
+            "cursor": 18,
+            "limit": 5,
+            "query": "readers do not block writers, checkpoint does not interfere with readers or writers, WAL grows without bound, last connection closes",
+            "source_id": "web-source:05cae033cedcdc829e2c930a4fd66e4e72cb3286f6ba0fd16dc574636404c6c9"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 42,
+          "end_seq": 43,
+          "tool": "read_source",
+          "args": {
+            "cursor": 23,
+            "limit": 4,
+            "query": "WAL file grows without bound, avoiding overly large WAL files, checkpoint as last connection closes, SQLITE_CHECKPOINT_TRUNCATE",
+            "source_id": "web-source:05cae033cedcdc829e2c930a4fd66e4e72cb3286f6ba0fd16dc574636404c6c9"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 44,
+          "end_seq": 45,
+          "tool": "read_source",
+          "args": {
+            "cursor": 24,
+            "limit": 4,
+            "query": "network filesystem, file locks, multiple hosts sharing a database on NAS, avoid",
+            "source_id": "web-source:05cae033cedcdc829e2c930a4fd66e4e72cb3286f6ba0fd16dc574636404c6c9"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 48,
+          "end_seq": 49,
+          "tool": "read_source",
+          "args": {
+            "cursor": 28,
+            "limit": 2,
+            "query": "avoiding overly large WAL file, checkpoint last connection close, largest single read transaction",
+            "source_id": "web-source:05cae033cedcdc829e2c930a4fd66e4e72cb3286f6ba0fd16dc574636404c6c9"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 50,
+          "end_seq": 51,
+          "tool": "read_source",
+          "args": {
+            "cursor": 30,
+            "limit": 3,
+            "query": "network filesystem NAS multiple computers sharing database file locking",
+            "source_id": "web-source:05cae033cedcdc829e2c930a4fd66e4e72cb3286f6ba0fd16dc574636404c6c9"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 54,
+          "end_seq": 55,
+          "tool": "read_source",
+          "args": {
+            "cursor": 33,
+            "limit": 3,
+            "query": "avoiding overly large WAL, checkpoint when last connection closes, largest read transaction",
+            "source_id": "web-source:05cae033cedcdc829e2c930a4fd66e4e72cb3286f6ba0fd16dc574636404c6c9"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 56,
+          "end_seq": 57,
+          "tool": "read_source",
+          "args": {
+            "cursor": 36,
+            "limit": 3,
+            "query": "network filesystem, no locking, corrupt, NFS, SMB",
+            "source_id": "web-source:05cae033cedcdc829e2c930a4fd66e4e72cb3286f6ba0fd16dc574636404c6c9"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 60,
+          "end_seq": 61,
+          "tool": "read_source",
+          "args": {
+            "source_id": "8a372ac6-cc29-45eb-a110-ddf25e0f15d0",
+            "limit": 5
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 62,
+          "end_seq": 63,
+          "tool": "update_research_notes",
+          "args": {
+            "subquestions": [
+              "上传实验文档记录了什么双连接并发测试结果（读写阻塞、错误、耗时）？",
+              "SQLite 官方对 WAL 与 DELETE 回滚日志读写并发差异的说明是什么？",
+              "WAL 检查点的代价与触发机制、以及长读事务对 WAL 文件增长的影响？",
+              "官方对网络文件系统/NAS 上使用 WAL 的立场与替代方案？",
+              "官方对多写者及大事务规模下的引擎选择建议是什么？"
+            ]
+          },
+          "status": "ok"
+        },
+        {
+          "seq": 66,
+          "end_seq": 67,
+          "tool": "update_research_notes",
+          "args": {
+            "subquestions": [
+              "官方对 NAS/NFS 上绕过 WAL 限制的替代做法（如 rollback journal、锁是否可靠）有何说明？"
+            ]
+          },
+          "status": "ok"
+        },
+        {
+          "seq": 68,
+          "end_seq": 69,
+          "tool": "search_web",
+          "args": {
+            "query": "sqlite howtocorrupt network filesystem locking"
+          },
+          "status": "error",
+          "error": "TIMEOUT"
+        },
+        {
+          "seq": 72,
+          "end_seq": 73,
+          "tool": "update_research_notes",
+          "args": {
+            "subquestions": [
+              "上传实验文档记录了什么双连接并发测试结果（读写阻塞、错误、耗时）？",
+              "SQLite 官方对 WAL 与 DELETE 回滚日志读写并发差异的说明是什么？",
+              "WAL 检查点的代价与触发机制、以及长读事务对 WAL 文件增长的影响？",
+              "官方对网络文件系统/NAS 上使用 WAL 的立场与替代方案？",
+              "官方对多写者及大事务规模下的引擎选择建议是什么？",
+              "官方对 NAS/NFS 上绕过 WAL 限制的替代做法（如 rollback journal、锁是否可靠）有何说明？"
+            ]
+          },
+          "status": "ok"
+        },
+        {
+          "seq": 76,
+          "end_seq": 77,
+          "tool": "fetch_web_source",
+          "args": {
+            "url": "https://sqlite.org/howtocorrupt.html",
+            "query": "network filesystem locking unreliable NFS SQLite corruption"
+          },
+          "status": "error",
+          "error": "OUT_OF_SCOPE"
+        },
+        {
+          "seq": 78,
+          "end_seq": 79,
+          "tool": "search_documents",
+          "args": {
+            "query": "检查点 读事务 WAL 日志 提交 导出",
+            "limit": 6
+          },
+          "status": "partial"
+        }
+      ],
+      "sources": [
+        {
+          "label": "E4",
+          "kind": "document",
+          "evidence_id": "ev:25aabe82575f9639249afe20913cfe5b57d8216f8560fb5b0fa77a6e90b2938d",
+          "source": "observations.md",
+          "paragraphs": [
+            2
+          ],
+          "excerpt_sha256": "dff2833979d17464cba607ffd7a1167b5945e24bc7d88778e86a23ca34719fb4"
+        },
+        {
+          "label": "E6",
+          "kind": "document",
+          "evidence_id": "ev:41d8852297176eafe484a80d64ed6e06009cb6b99b564f869f235ccbeec38052",
+          "source": "observations.md",
+          "paragraphs": [
+            4
+          ],
+          "excerpt_sha256": "1c4e40b75cbc5a4fba899ec14475cda624f41fe96e96cd4f2f0427fab3c19628"
+        },
+        {
+          "label": "E7",
+          "kind": "document",
+          "evidence_id": "ev:7c111ae0b25fe95d3c4967c088c1f79bfa74205fdbe9b2bdad9e983ff8f3be13",
+          "source": "observations.md",
+          "paragraphs": [
+            6
+          ],
+          "excerpt_sha256": "34ab543bf4fadeb5bb5b05aa277c7fc35198e1743ec4774ae2ecc33f68a09549"
+        },
+        {
+          "label": "E5",
+          "kind": "document",
+          "evidence_id": "ev:60348a3878a7bdee11ebd55b85b8e217674640dd08a2347fa4aeabef8a0e8ec7",
+          "source": "observations.md",
+          "paragraphs": [
+            7
+          ],
+          "excerpt_sha256": "a29f671e6f7e3a4be2fe5b00c07a3595450b4c98d86fe64da442ec8d314ec390"
+        },
+        {
+          "label": "E8",
+          "kind": "web",
+          "evidence_id": "web:34571f89f0b04e09ad70756882ff736e:5",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            6
+          ],
+          "excerpt_sha256": "69819397cb62d1fffcef20a22f5fb4ac5cfc131bceca9979c6747b30a8f04e21"
+        },
+        {
+          "label": "E20",
+          "kind": "web",
+          "evidence_id": "web:34571f89f0b04e09ad70756882ff736e:14",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            13
+          ],
+          "excerpt_sha256": "370a31cf2b6302fbf619a6b525a5123a391f55ab294382c43cac248868e3635e"
+        },
+        {
+          "label": "E14",
+          "kind": "web",
+          "evidence_id": "web:34571f89f0b04e09ad70756882ff736e:11",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            10
+          ],
+          "excerpt_sha256": "27c87e01ea94ccdddbd71800f8cb323d81c5743049365c710bf7ae11296cfbc4"
+        },
+        {
+          "label": "E18",
+          "kind": "web",
+          "evidence_id": "web:4c96b20710ab413599e298c0e22549f0:58",
+          "source": "https://sqlite.org/whentouse.html",
+          "paragraphs": [
+            59
+          ],
+          "excerpt_sha256": "ddd7721bef136425e48e37e0d0862b4efa40b8cffe5952a22eba62a0628b11ec"
+        },
+        {
+          "label": "E38",
+          "kind": "web",
+          "evidence_id": "web:34571f89f0b04e09ad70756882ff736e:27",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            26
+          ],
+          "excerpt_sha256": "d3df42dd2993f4eee6fb1e3f189dd25b0d8d9e4e2bb40588a90eeba84bc75031"
+        },
+        {
+          "label": "E32",
+          "kind": "web",
+          "evidence_id": "web:34571f89f0b04e09ad70756882ff736e:21",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            20
+          ],
+          "excerpt_sha256": "321a5c5c27310e3c55eb8254695fa80a279eaea37af8fe403c9005e6de143ef6"
+        },
+        {
+          "label": "E33",
+          "kind": "web",
+          "evidence_id": "web:34571f89f0b04e09ad70756882ff736e:22",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            21
+          ],
+          "excerpt_sha256": "13925b43cc6bef94939727fca70d71e9167b4c265b0e7ac5e12d781f758962e9"
+        },
+        {
+          "label": "E37",
+          "kind": "web",
+          "evidence_id": "web:34571f89f0b04e09ad70756882ff736e:26",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            25
+          ],
+          "excerpt_sha256": "ef58089a7151556d3b5c7f00b23a7a94bb37d92eb1a7d27e0d9be78b60ebcd8f"
+        },
+        {
+          "label": "E46",
+          "kind": "web",
+          "evidence_id": "web:34571f89f0b04e09ad70756882ff736e:35",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            34
+          ],
+          "excerpt_sha256": "048b05efb39c5bf5a80a93c7ebc1c5e98ce75dedab52652eb3aed87cc402e191"
+        },
+        {
+          "label": "E39",
+          "kind": "web",
+          "evidence_id": "web:34571f89f0b04e09ad70756882ff736e:28",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            27
+          ],
+          "excerpt_sha256": "04ebfd45599e79d04dd2359afbec8ec73d70e4feeabcdbc6b460b0db24c1e370"
+        },
+        {
+          "label": "E10",
+          "kind": "web",
+          "evidence_id": "web:34571f89f0b04e09ad70756882ff736e:7",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            8
+          ],
+          "excerpt_sha256": "1233a8896494a2bd096cbeb593d855d1cf4c39ae026941fce88106bdf5a32d11"
+        },
+        {
+          "label": "E30",
+          "kind": "web",
+          "evidence_id": "web:34571f89f0b04e09ad70756882ff736e:19",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            18
+          ],
+          "excerpt_sha256": "92ed6b63edcc5484ab48595701b55c3a35654a6e0c5d70b5d037920ade7bd694"
+        },
+        {
+          "label": "E35",
+          "kind": "web",
+          "evidence_id": "web:34571f89f0b04e09ad70756882ff736e:24",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            23
+          ],
+          "excerpt_sha256": "61c15e91f62f57a83d8c41d5d7b586dfcd7fac275d915f47036576a5ab88ff90"
+        },
+        {
+          "label": "E16",
+          "kind": "web",
+          "evidence_id": "web:4c96b20710ab413599e298c0e22549f0:56",
+          "source": "https://sqlite.org/whentouse.html",
+          "paragraphs": [
+            57
+          ],
+          "excerpt_sha256": "5db3ba93c3bf0e608a1f2b6aeff75601eea5a2f190dcc0634b39ca40e078de56"
+        },
+        {
+          "label": "E17",
+          "kind": "web",
+          "evidence_id": "web:4c96b20710ab413599e298c0e22549f0:57",
+          "source": "https://sqlite.org/whentouse.html",
+          "paragraphs": [
+            58
+          ],
+          "excerpt_sha256": "1339965108246c928367dcf06ebf4b4f1a35d5b0d8115766850fc3319b404d53"
+        },
+        {
+          "label": "E27",
+          "kind": "web",
+          "evidence_id": "web:4c96b20710ab413599e298c0e22549f0:62",
+          "source": "https://sqlite.org/whentouse.html",
+          "paragraphs": [
+            63
+          ],
+          "excerpt_sha256": "257c6d4b8d8694f24389bf43e9fe84b414859ba2ff17c056ba793128abfee758"
+        },
+        {
+          "label": "E28",
+          "kind": "web",
+          "evidence_id": "web:4c96b20710ab413599e298c0e22549f0:63",
+          "source": "https://sqlite.org/whentouse.html",
+          "paragraphs": [
+            64
+          ],
+          "excerpt_sha256": "b498be6d2461bab99b4c6bf26834a070359545e95c36024f952bdcb5da15caab"
+        }
+      ]
+    },
+    {
+      "version": 2,
+      "task_id": "b3e45a340d9142d3a23201732fd655ab",
+      "retry_of": "688f967b402844fa957a6877dfaf6a38",
+      "status": "succeeded",
+      "completion": "partial",
+      "report_file": "report-v2.md",
+      "markdown_sha256": "354fff709259b655c8640ad6340a2cf5fd61a799fd8c2f618eded2c5df9d785d",
+      "model": "deepseek-flash",
+      "model_calls": 16,
+      "tool_calls": 22,
+      "public_trace_events": 77,
+      "elapsed_ms": 27222,
+      "provider_total_tokens": 181955,
+      "notes": 4,
+      "notes_with_unresolved_gap": 4,
+      "review": {
+        "paragraphs": 10,
+        "without_label": 1,
+        "with_missing_numbers": 0
+      },
+      "citation_checks": {
+        "total": 16,
+        "http_ok_and_all_checks": 16,
+        "checks": [
+          "endpoint_status_200",
+          "in_scope",
+          "delivered_to_model",
+          "locator_matches",
+          "excerpt_occurs_in_snapshot"
+        ]
+      },
+      "steps": [
+        {
+          "seq": 6,
+          "end_seq": 7,
+          "tool": "search_documents",
+          "args": {
+            "query": "SQLite 双连接 实验 DELETE 回滚日志 WAL 并发 导出"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 8,
+          "end_seq": 9,
+          "tool": "update_research_notes",
+          "args": {
+            "subquestions": [
+              "上传的双连接实验测了什么、得出什么结论？",
+              "读写并发：WAL 与 DELETE 日志在读多写少场景下差别如何？",
+              "WAL 检查点的代价与触发机制是什么？",
+              "网络文件系统（NAS）场景官方立场如何，两台主机共享需怎么改？"
+            ]
+          },
+          "status": "ok"
+        },
+        {
+          "seq": 12,
+          "end_seq": 13,
+          "tool": "read_source",
+          "args": {
+            "source_id": "8a372ac6-cc29-45eb-a110-ddf25e0f15d0",
+            "query": "DELETE 模式 读事务 提交",
+            "limit": 5
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 14,
+          "end_seq": 15,
+          "tool": "read_source",
+          "args": {
+            "source_id": "8a372ac6-cc29-45eb-a110-ddf25e0f15d0",
+            "query": "WAL 模式 读事务 提交 SQLITE_BUSY",
+            "limit": 5
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 18,
+          "end_seq": 19,
+          "tool": "read_source",
+          "args": {
+            "source_id": "8a372ac6-cc29-45eb-a110-ddf25e0f15d0",
+            "cursor": 6,
+            "limit": 5
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 20,
+          "end_seq": 21,
+          "tool": "read_source",
+          "args": {
+            "source_id": "8a372ac6-cc29-45eb-a110-ddf25e0f15d0",
+            "limit": 4
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 24,
+          "end_seq": 25,
+          "tool": "update_research_notes",
+          "args": {
+            "subquestions": [
+              "上传的双连接实验测了什么、得出什么结论？",
+              "WAL 检查点的代价与触发机制是什么？"
+            ]
+          },
+          "status": "ok"
+        },
+        {
+          "seq": 26,
+          "end_seq": 27,
+          "tool": "fetch_web_source",
+          "args": {
+            "query": "WAL readers do not block writers writers do not block readers checkpoint",
+            "url": "https://sqlite.org/wal.html"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 30,
+          "end_seq": 31,
+          "tool": "read_source",
+          "args": {
+            "source_id": "web-source:05cae033cedcdc829e2c930a4fd66e4e72cb3286f6ba0fd16dc574636404c6c9",
+            "query": "checkpoint full automatic checkpoint runs writer waits SQLITE_BUSY last connection closes page cache",
+            "limit": 5
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 32,
+          "end_seq": 33,
+          "tool": "fetch_web_source",
+          "args": {
+            "query": "network filesystem many client-server database engine same host",
+            "url": "https://sqlite.org/whentouse.html"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 36,
+          "end_seq": 37,
+          "tool": "read_source",
+          "args": {
+            "source_id": "web-source:05cae033cedcdc829e2c930a4fd66e4e72cb3286f6ba0fd16dc574636404c6c9",
+            "query": "checkpoint does not block readers, readers do not block checkpoint; writer stalled by checkpoint; default checkpoint at 1000 pages; CHECKPOINT_FULL blocks writer",
+            "limit": 5
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 40,
+          "end_seq": 41,
+          "tool": "read_source",
+          "args": {
+            "cursor": 66,
+            "source_id": "web-source:05cae033cedcdc829e2c930a4fd66e4e72cb3286f6ba0fd16dc574636404c6c9",
+            "query": "checkpoint passive full restart truncate; readers block checkpoint; writer waits; wal file grows",
+            "limit": 5
+          },
+          "status": "error",
+          "error": "INVALID_ARGUMENT"
+        },
+        {
+          "seq": 44,
+          "end_seq": 45,
+          "tool": "read_source",
+          "args": {
+            "cursor": 66,
+            "limit": 5,
+            "source_id": "web-source:05cae033cedcdc829e2c930a4fd66e4e72cb3286f6ba0fd16dc574636404c6c9"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 48,
+          "end_seq": 49,
+          "tool": "read_source",
+          "args": {
+            "cursor": 71,
+            "limit": 4,
+            "source_id": "web-source:05cae033cedcdc829e2c930a4fd66e4e72cb3286f6ba0fd16dc574636404c6c9"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 52,
+          "end_seq": 53,
+          "tool": "read_source",
+          "args": {
+            "limit": 3,
+            "query": "5. Checkpointing automatic checkpoint 1000 pages FULL blocks writer completes before writer resumes",
+            "source_id": "web-source:05cae033cedcdc829e2c930a4fd66e4e72cb3286f6ba0fd16dc574636404c6c9"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 56,
+          "end_seq": 57,
+          "tool": "read_source",
+          "args": {
+            "cursor": 30,
+            "limit": 5,
+            "source_id": "web-source:05cae033cedcdc829e2c930a4fd66e4e72cb3286f6ba0fd16dc574636404c6c9"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 60,
+          "end_seq": 61,
+          "tool": "read_source",
+          "args": {
+            "cursor": 35,
+            "limit": 3,
+            "source_id": "web-source:05cae033cedcdc829e2c930a4fd66e4e72cb3286f6ba0fd16dc574636404c6c9"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 64,
+          "end_seq": 65,
+          "tool": "read_research_notes",
+          "args": {},
+          "status": "ok"
+        },
+        {
+          "seq": 66,
+          "end_seq": 67,
+          "tool": "read_source",
+          "args": {
+            "source_id": "web-source:05cae033cedcdc829e2c930a4fd66e4e72cb3286f6ba0fd16dc574636404c6c9",
+            "query": "checkpoint cost readers writer pause FULL blocks writer",
+            "limit": 3
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 70,
+          "end_seq": 71,
+          "tool": "update_research_notes",
+          "args": {
+            "subquestions": [
+              "上传的双连接实验测了什么、得出什么结论？",
+              "读写并发：WAL 与 DELETE 日志在读多写少场景下差别如何？",
+              "WAL 检查点的代价与触发机制是什么？",
+              "网络文件系统（NAS）场景官方立场如何，两台主机共享需怎么改？"
+            ]
+          },
+          "status": "ok"
+        },
+        {
+          "seq": 74,
+          "end_seq": 75,
+          "tool": "search_documents",
+          "args": {
+            "query": "事务结果 检查点 计数 提交"
+          },
+          "status": "partial"
+        },
+        {
+          "seq": 76,
+          "end_seq": 77,
+          "tool": "read_source",
+          "args": {
+            "source_id": "web-source:05cae033cedcdc829e2c930a4fd66e4e72cb3286f6ba0fd16dc574636404c6c9",
+            "query": "checkpoint FULL blocks writer readers RESTART"
+          },
+          "status": "partial"
+        }
+      ],
+      "sources": [
+        {
+          "label": "E5",
+          "kind": "document",
+          "evidence_id": "ev:25aabe82575f9639249afe20913cfe5b57d8216f8560fb5b0fa77a6e90b2938d",
+          "source": "observations.md",
+          "paragraphs": [
+            2
+          ],
+          "excerpt_sha256": "dff2833979d17464cba607ffd7a1167b5945e24bc7d88778e86a23ca34719fb4"
+        },
+        {
+          "label": "E8",
+          "kind": "web",
+          "evidence_id": "web:e89f9e0134d44d8086785547876efb2b:5",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            6
+          ],
+          "excerpt_sha256": "69819397cb62d1fffcef20a22f5fb4ac5cfc131bceca9979c6747b30a8f04e21"
+        },
+        {
+          "label": "E16",
+          "kind": "web",
+          "evidence_id": "web:0dc0045ca9cd4448b3e2ae308da46eab:43",
+          "source": "https://sqlite.org/whentouse.html",
+          "paragraphs": [
+            44
+          ],
+          "excerpt_sha256": "fd71b34faf6e02b9837663b5e57048e45ff5c541e6ddeb788035f44be2dbead2"
+        },
+        {
+          "label": "E6",
+          "kind": "document",
+          "evidence_id": "ev:41d8852297176eafe484a80d64ed6e06009cb6b99b564f869f235ccbeec38052",
+          "source": "observations.md",
+          "paragraphs": [
+            4
+          ],
+          "excerpt_sha256": "1c4e40b75cbc5a4fba899ec14475cda624f41fe96e96cd4f2f0427fab3c19628"
+        },
+        {
+          "label": "E7",
+          "kind": "document",
+          "evidence_id": "ev:7c111ae0b25fe95d3c4967c088c1f79bfa74205fdbe9b2bdad9e983ff8f3be13",
+          "source": "observations.md",
+          "paragraphs": [
+            6
+          ],
+          "excerpt_sha256": "34ab543bf4fadeb5bb5b05aa277c7fc35198e1743ec4774ae2ecc33f68a09549"
+        },
+        {
+          "label": "E24",
+          "kind": "web",
+          "evidence_id": "web:e89f9e0134d44d8086785547876efb2b:69",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            68
+          ],
+          "excerpt_sha256": "639b96db769e7c0b401600465500a9415f00c8f73fc761791a9e6966e1481c51"
+        },
+        {
+          "label": "E26",
+          "kind": "web",
+          "evidence_id": "web:e89f9e0134d44d8086785547876efb2b:71",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            70
+          ],
+          "excerpt_sha256": "f73e0489dfda9dc8651c59f132fa20c6c752e88272ca1d941977e0aa89b57237"
+        },
+        {
+          "label": "E28",
+          "kind": "web",
+          "evidence_id": "web:e89f9e0134d44d8086785547876efb2b:73",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            72
+          ],
+          "excerpt_sha256": "22d813e97fb9ac949f7d1d748897c0813dbce072d6597fc8e1209e0c4b515c22"
+        },
+        {
+          "label": "E38",
+          "kind": "web",
+          "evidence_id": "web:e89f9e0134d44d8086785547876efb2b:35",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            34
+          ],
+          "excerpt_sha256": "048b05efb39c5bf5a80a93c7ebc1c5e98ce75dedab52652eb3aed87cc402e191"
+        },
+        {
+          "label": "E40",
+          "kind": "web",
+          "evidence_id": "web:e89f9e0134d44d8086785547876efb2b:37",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            36
+          ],
+          "excerpt_sha256": "30ac4cc3ea9863f4f51f008bc3a8ba598a0bc8cb7475b4c9744afc8917045cbb"
+        },
+        {
+          "label": "E1",
+          "kind": "document",
+          "evidence_id": "ev:60348a3878a7bdee11ebd55b85b8e217674640dd08a2347fa4aeabef8a0e8ec7",
+          "source": "observations.md",
+          "paragraphs": [
+            7
+          ],
+          "excerpt_sha256": "a29f671e6f7e3a4be2fe5b00c07a3595450b4c98d86fe64da442ec8d314ec390"
+        },
+        {
+          "label": "E10",
+          "kind": "web",
+          "evidence_id": "web:e89f9e0134d44d8086785547876efb2b:7",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            8
+          ],
+          "excerpt_sha256": "1233a8896494a2bd096cbeb593d855d1cf4c39ae026941fce88106bdf5a32d11"
+        },
+        {
+          "label": "E17",
+          "kind": "web",
+          "evidence_id": "web:0dc0045ca9cd4448b3e2ae308da46eab:44",
+          "source": "https://sqlite.org/whentouse.html",
+          "paragraphs": [
+            45
+          ],
+          "excerpt_sha256": "25c271385692363c4d131f3a52f7993708616294d53409dd52e7dce2871aee0c"
+        },
+        {
+          "label": "E35",
+          "kind": "web",
+          "evidence_id": "web:e89f9e0134d44d8086785547876efb2b:32",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            31
+          ],
+          "excerpt_sha256": "53bc2864295b1857c4e9096defc4a43aeab83f08c0e1382a2be1880b6c187ebf"
+        },
+        {
+          "label": "E27",
+          "kind": "web",
+          "evidence_id": "web:e89f9e0134d44d8086785547876efb2b:72",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            71
+          ],
+          "excerpt_sha256": "1eb66e380ded662e68d3d42a4716104727ce13f95d10279efb9ce85b35fb7141"
+        },
+        {
+          "label": "E33",
+          "kind": "web",
+          "evidence_id": "web:e89f9e0134d44d8086785547876efb2b:30",
+          "source": "https://sqlite.org/wal.html",
+          "paragraphs": [
+            29
+          ],
+          "excerpt_sha256": "c81ca9cfa9162307b08450be8c879fc06b253c0bc42c9c9ddea76d6e2739d53e"
+        }
+      ]
+    }
+  ]
+}

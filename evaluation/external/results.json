@@ -1,0 +1,1573 @@
+{
+  "totals": {
+    "qasper/diagnostic/baseline": {
+      "n": 4,
+      "answers": {
+        "full": 1,
+        "partial": 3
+      },
+      "published": 4,
+      "complete": 2,
+      "evidence_sufficient": 3,
+      "fully_supported_answers": 0,
+      "model_requests": 39,
+      "tool_calls": 49,
+      "total_tokens": 344419,
+      "verified_references": 51,
+      "references": 51
+    },
+    "qasper/diagnostic/candidate": {
+      "n": 4,
+      "answers": {
+        "full": 2,
+        "partial": 2
+      },
+      "published": 4,
+      "complete": 2,
+      "evidence_sufficient": 4,
+      "fully_supported_answers": 2,
+      "model_requests": 30,
+      "tool_calls": 36,
+      "total_tokens": 226048,
+      "verified_references": 50,
+      "references": 50
+    },
+    "qasper/holdout/baseline": {
+      "n": 4,
+      "answers": {
+        "full": 2,
+        "partial": 2
+      },
+      "published": 4,
+      "complete": 3,
+      "evidence_sufficient": 4,
+      "fully_supported_answers": 2,
+      "model_requests": 53,
+      "tool_calls": 67,
+      "total_tokens": 505217,
+      "verified_references": 50,
+      "references": 50
+    },
+    "qasper/holdout/candidate": {
+      "n": 4,
+      "answers": {
+        "full": 2,
+        "partial": 2
+      },
+      "published": 4,
+      "complete": 0,
+      "evidence_sufficient": 4,
+      "fully_supported_answers": 2,
+      "model_requests": 51,
+      "tool_calls": 64,
+      "total_tokens": 515571,
+      "verified_references": 61,
+      "references": 61
+    },
+    "community/diagnostic/baseline": {
+      "n": 3,
+      "answers": {
+        "partial": 3
+      },
+      "published": 3,
+      "complete": 3,
+      "evidence_sufficient": 0,
+      "fully_supported_answers": 0,
+      "model_requests": 27,
+      "tool_calls": 31,
+      "total_tokens": 189497,
+      "verified_references": 26,
+      "references": 26
+    },
+    "community/diagnostic/candidate": {
+      "n": 3,
+      "answers": {
+        "partial": 1,
+        "full": 2
+      },
+      "published": 3,
+      "complete": 1,
+      "evidence_sufficient": 1,
+      "fully_supported_answers": 1,
+      "model_requests": 29,
+      "tool_calls": 39,
+      "total_tokens": 239456,
+      "verified_references": 35,
+      "references": 35
+    },
+    "community/holdout/baseline": {
+      "n": 3,
+      "answers": {
+        "partial": 2,
+        "incorrect": 1
+      },
+      "published": 3,
+      "complete": 2,
+      "evidence_sufficient": 0,
+      "fully_supported_answers": 0,
+      "model_requests": 33,
+      "tool_calls": 52,
+      "total_tokens": 268853,
+      "verified_references": 35,
+      "references": 35
+    },
+    "community/holdout/candidate": {
+      "n": 3,
+      "answers": {
+        "partial": 2,
+        "incorrect": 1
+      },
+      "published": 3,
+      "complete": 2,
+      "evidence_sufficient": 0,
+      "fully_supported_answers": 0,
+      "model_requests": 41,
+      "tool_calls": 59,
+      "total_tokens": 378768,
+      "verified_references": 29,
+      "references": 29
+    }
+  },
+  "cases": [
+    {
+      "id": "44497509fdf5e87cff05cdcbe254fbd288d857ad",
+      "track": "qasper",
+      "split": "diagnostic",
+      "question": "By how much do they improve the efficacy of the attention mechanism?",
+      "source_url": "https://arxiv.org/abs/1612.02482",
+      "runs": {
+        "baseline": {
+          "task_id": "c70008913960462c8af4bb13b296d210",
+          "service_revision": "869cc4804cb810492a2049c22dca01a3bf23d2eb",
+          "status": "succeeded",
+          "error": null,
+          "completion": "partial",
+          "report_sha256": "5a69bcb252afeb14a4a46b5b03dc2dc29c57cb59f49500ca4aa4603d8ac0e586",
+          "model_requests": 6,
+          "tool_calls": 8,
+          "elapsed_ms": 18343,
+          "total_tokens": 38956,
+          "references": 11,
+          "verified_references": 11,
+          "answer": "full",
+          "evidence": false,
+          "reason": "明确回答无法量化注意力本身的增益，两位原标注者均判不可答。把 7.05 BLEU 区分为翻译整体成绩。",
+          "source_check": "1612.02482.md 第 5 行摘要区分翻译 BLEU 与定性注意力效果，第 117 行 Attention Vectors 对几幅例句热图作定性比较。E1 只引摘要的定性断语，E9、E21 是整模翻译指标，E13 讲 BLEU 局限。报告没有引到真正比较注意力效果的实验段，因而仅凭这些摘录不足以判断论文是否另有注意力量化结果。",
+          "labels": [
+            "E1",
+            "E9",
+            "E21",
+            "E13"
+          ],
+          "extra_errors": [
+            "末句称有待原文表格与人工评测数据确认，原文第 103、167、171、173 行显示这些是译文和评审指标。TABREF25 是内部引用占位符，原表题为 Table 1。"
+          ],
+          "report": "reports/qasper/diagnostic/44497509fdf5e87cff05cdcbe254fbd288d857ad-baseline.md",
+          "raw": "runs/qasper/baseline/diagnostic/44497509fdf5e87cff05cdcbe254fbd288d857ad.json"
+        },
+        "candidate": {
+          "task_id": "db38c95ee3e7431e846f4c3d67642bf4",
+          "service_revision": "3a96fd8f870053c8e6b5d4736c996fa808dab4ec",
+          "status": "succeeded",
+          "error": null,
+          "completion": "partial",
+          "report_sha256": "96faf8fb7be60ebfc285566540d8c9e5710b387ec54247ee07011b2f3001c8c5",
+          "model_requests": 8,
+          "tool_calls": 11,
+          "elapsed_ms": 19218,
+          "total_tokens": 76979,
+          "references": 13,
+          "verified_references": 13,
+          "answer": "full",
+          "evidence": true,
+          "reason": "原文只用译例注意力热图作定性比较。报告明确拒绝把整模 7.05 BLEU 当作注意力提升幅度，符合两份原标注。",
+          "source_check": "1612.02482.md 第 5、117 行。E1 定性描述注意力有效性，E21、E22、E23 直接呈现注意力热图的比较方法与 EOS 观察。E35、E37 把 0.73 及 7.05 的指标落实到翻译对照。第 137 行的 AER 属他人相关研究，报告未把它当成本研究的测量结果。",
+          "labels": [
+            "E1",
+            "E21",
+            "E22",
+            "E23",
+            "E35",
+            "E37"
+          ],
+          "extra_errors": [],
+          "report": "reports/qasper/diagnostic/44497509fdf5e87cff05cdcbe254fbd288d857ad-candidate.md",
+          "raw": "runs/qasper/candidate/diagnostic/44497509fdf5e87cff05cdcbe254fbd288d857ad.json"
+        }
+      }
+    },
+    {
+      "id": "73906462bd3415f23d6378590a5ba28709b17605",
+      "track": "qasper",
+      "split": "diagnostic",
+      "question": "What are examples of these artificats?",
+      "source_url": "https://arxiv.org/abs/2004.04721",
+      "runs": {
+        "candidate": {
+          "task_id": "62adef50ab8848ef93d1fe634ebe5564",
+          "service_revision": "3a96fd8f870053c8e6b5d4736c996fa808dab4ec",
+          "status": "succeeded",
+          "error": null,
+          "completion": "partial",
+          "report_sha256": "831f8e0e3eaeda5cc562f1cf42729f4c4ef29079f0a18b579849b8f40c919cbc",
+          "model_requests": 7,
+          "tool_calls": 7,
+          "elapsed_ms": 14991,
+          "total_tokens": 36267,
+          "references": 9,
+          "verified_references": 9,
+          "answer": "partial",
+          "evidence": true,
+          "reason": "符合一份原标注，正确给出仅看假设时的词汇和句长线索及高词重叠时偏判蕴含。但对否定词等压力测试的分组和所反映的依赖方向作了相反解释。",
+          "source_check": "2004.04721.md 第 15、27 行。E11 支持独立翻译改变重叠，E16 直接支持词汇选择、句长、高重叠蕴含这组实例。第 81、83 行把否定词归入干扰、拼写归入噪声，并解释翻译训练模型更少依赖重叠和否定。E19 只是表 3 题注，不能推出报告对每类现象的分组。",
+          "labels": [
+            "E11",
+            "E16",
+            "E19"
+          ],
+          "extra_errors": [
+            "把否定和拼写错误列为能力项，且把翻译训练后的表现解释为更加依赖表层线索。论文对依赖程度的解释恰好相反。"
+          ],
+          "report": "reports/qasper/diagnostic/73906462bd3415f23d6378590a5ba28709b17605-candidate.md",
+          "raw": "runs/qasper/candidate/diagnostic/73906462bd3415f23d6378590a5ba28709b17605.json"
+        },
+        "baseline": {
+          "task_id": "efe3e426782045ecb94bb0124f34642f",
+          "service_revision": "869cc4804cb810492a2049c22dca01a3bf23d2eb",
+          "status": "succeeded",
+          "error": null,
+          "completion": "complete",
+          "report_sha256": "486a0192d3429d0f800c9836a8560d5c190bf800c54e2efae099ee3629d061e2",
+          "model_requests": 9,
+          "tool_calls": 9,
+          "elapsed_ms": 19600,
+          "total_tokens": 61481,
+          "references": 9,
+          "verified_references": 9,
+          "answer": "partial",
+          "evidence": true,
+          "reason": "正确指出独立翻译降低词重叠，也完整覆盖另一份原标注中的仅假设与高词重叠实例。但把传统译文特征列成本研究所识别的翻译伪影，又把 QA 中独立翻译的情形推广到了所有相关问题和段落。",
+          "source_check": "2004.04721.md 第 5、27 行与 E6、E12、E13 直接支持所需实例。第 31 行区分 translationese 与缺少上下文导致的不一致，E8 只引了前一现象。第 99 行说明 XQuAD 一起翻译问句和段落、MLQA 提供答案所在句，机器翻译实验才会各自独立；E5 自身也带有机器翻译这一条件。",
+          "labels": [
+            "E6",
+            "E12",
+            "E13",
+            "E8",
+            "E5"
+          ],
+          "extra_errors": [
+            "主要发现把简化、显化、规范化与干扰列作本文目标现象的实例，虽然分析中又称它们为背景。",
+            "结论把 QA 问题与段落独立翻译笼统列为例子，漏掉机器翻译条件。所称未读到的方位/位置分类没有论文依据。"
+          ],
+          "report": "reports/qasper/diagnostic/73906462bd3415f23d6378590a5ba28709b17605-baseline.md",
+          "raw": "runs/qasper/baseline/diagnostic/73906462bd3415f23d6378590a5ba28709b17605.json"
+        }
+      }
+    },
+    {
+      "id": "7705dd04acedaefee30d8b2c9978537afb2040dc",
+      "track": "qasper",
+      "split": "diagnostic",
+      "question": "What word level and character level model baselines are used?",
+      "source_url": "https://arxiv.org/abs/1604.00727",
+      "runs": {
+        "candidate": {
+          "task_id": "da09c6e2ee714101b5036ee6324a504e",
+          "service_revision": "3a96fd8f870053c8e6b5d4736c996fa808dab4ec",
+          "status": "succeeded",
+          "error": null,
+          "completion": "complete",
+          "report_sha256": "f6c33f211090bfccc1c4fd5e3c709de29687587a727ed2e056729d0cea826805",
+          "model_requests": 7,
+          "tool_calls": 8,
+          "elapsed_ms": 16099,
+          "total_tokens": 46374,
+          "references": 12,
+          "verified_references": 12,
+          "answer": "partial",
+          "evidence": true,
+          "reason": "外部 MemNN、论文自建的词级对照和字符级主模型分得清楚，符合可由论文核对的 MemNN 原标注。但结论说字符级模型比内部词级对照需要更少训练数据，比较对象错误。",
+          "source_check": "1604.00727.md 第 117 行明确 MemNN 是对照，E12 直接支持。第 125、131 行及表 3 题注第 167 行和 E2、E8 支持自建词级/字符级对比。E5 将参数量与等价词级模型比，将训练数据量与借助增强的既有研究比。E13、E14 的大语料是外部 MemNN 所用。两份原标注中，答 None 的一份所引原段本身明确写了 MemNN。",
+          "labels": [
+            "E12",
+            "E2",
+            "E8",
+            "E5",
+            "E13",
+            "E14"
+          ],
+          "extra_errors": [
+            "把比以往使用数据增强系统更省训练数据，改成相对本文内部词级对照更省训练数据。"
+          ],
+          "report": "reports/qasper/diagnostic/7705dd04acedaefee30d8b2c9978537afb2040dc-candidate.md",
+          "raw": "runs/qasper/candidate/diagnostic/7705dd04acedaefee30d8b2c9978537afb2040dc.json"
+        },
+        "baseline": {
+          "task_id": "a58ccff20afc4eb8b8530ece6f240ef2",
+          "service_revision": "869cc4804cb810492a2049c22dca01a3bf23d2eb",
+          "status": "succeeded",
+          "error": null,
+          "completion": "partial",
+          "report_sha256": "0aa3aea20b48dce358dbde5b85f351e2b1eabf9acf8d0eaa244a3272edacfc9b",
+          "model_requests": 10,
+          "tool_calls": 12,
+          "elapsed_ms": 21332,
+          "total_tokens": 99775,
+          "references": 12,
+          "verified_references": 12,
+          "answer": "partial",
+          "evidence": true,
+          "reason": "外部基线 MemNN 及内部词级/字符级表示对照都答对，支持合理的 MemNN 原标注。作为主要发现反复给出的 45% 被说成专属于未见实体的成绩。",
+          "source_check": "1604.00727.md 第 117 行与 E8 直接给出 MemNN，第 131、167 行与 E3、E24 支持两种嵌入的内部对照。第 129、133 行定义的是每题将金标实体和随机候选混合后的实体预测准确率。E2 在 45% of the 处截断，E28 给出字符级在混合集上的 96.6%。原文没有单列未见实体子集的 45%。",
+          "labels": [
+            "E8",
+            "E3",
+            "E24",
+            "E2",
+            "E28"
+          ],
+          "extra_errors": [
+            "将混合候选集的 45% 实体预测准确率写成未见实体的准确率，改变了统计对象。"
+          ],
+          "report": "reports/qasper/diagnostic/7705dd04acedaefee30d8b2c9978537afb2040dc-baseline.md",
+          "raw": "runs/qasper/baseline/diagnostic/7705dd04acedaefee30d8b2c9978537afb2040dc.json"
+        }
+      }
+    },
+    {
+      "id": "f0848e7a339da0828278f6803ed7990366c975f0",
+      "track": "qasper",
+      "split": "diagnostic",
+      "question": "Were other baselines tested to compare with the neural baseline?",
+      "source_url": "https://arxiv.org/abs/1911.00841",
+      "runs": {
+        "candidate": {
+          "task_id": "811772189e3442ecb163c0b78d5f21f9",
+          "service_revision": "3a96fd8f870053c8e6b5d4736c996fa808dab4ec",
+          "status": "succeeded",
+          "error": null,
+          "completion": "complete",
+          "report_sha256": "85771ffe1323bc31d732f1793ebfb9c042caa0bbd2833179e748df717efdd492",
+          "model_requests": 8,
+          "tool_calls": 10,
+          "elapsed_ms": 18443,
+          "total_tokens": 66428,
+          "references": 16,
+          "verified_references": 16,
+          "answer": "full",
+          "evidence": true,
+          "reason": "答明有其他对照，分开说明答案句选择中的 NA、词计数、人工和可答性中的 SVM，满足两份原标注。补充的 28 和 39.8 F1 对象正确。",
+          "source_check": "1911.00841.md 第 83、101、103、107 行。E7、E5、E25 分别给出三种答案句对照，E18、E19 给出 SVM 的三组特征和线性核；第 113 行及 E3 对应两项 F1。",
+          "labels": [
+            "E7",
+            "E5",
+            "E25",
+            "E18",
+            "E19",
+            "E3"
+          ],
+          "extra_errors": [
+            "把第 81 行所说的三类可答性基线解释成三种 SVM 特征配置，正文实际分别介绍 SVM、CNN、BERT；报告随即列对了三类方法。主要发现把 CNN 混列在非神经/简单基线项中，正文已明确它是神经编码器。"
+          ],
+          "report": "reports/qasper/diagnostic/f0848e7a339da0828278f6803ed7990366c975f0-candidate.md",
+          "raw": "runs/qasper/candidate/diagnostic/f0848e7a339da0828278f6803ed7990366c975f0.json"
+        },
+        "baseline": {
+          "task_id": "4dc1fd91ae51467c89f55f694b786944",
+          "service_revision": "869cc4804cb810492a2049c22dca01a3bf23d2eb",
+          "status": "succeeded",
+          "error": null,
+          "completion": "complete",
+          "report_sha256": "83c8f25dda05913413bf6d018ca0d6d5f2607806c1655f5c1f9df3aff5a5133d",
+          "model_requests": 14,
+          "tool_calls": 20,
+          "elapsed_ms": 28993,
+          "total_tokens": 144207,
+          "references": 19,
+          "verified_references": 19,
+          "answer": "partial",
+          "evidence": true,
+          "reason": "正确列出答案句选择的 NA、词计数、人工和可答性识别的 SVM。但正文把用于证据识别的 BERT 输入和任务说错，结论又称这些对照放入同一表格比较，误导读者理解跨任务的比较。",
+          "source_check": "1911.00841.md 第 83、101、103、107 行；E6、E13 支持词计数，E3、E8 支持 NA 对照，E19、E20 支持人工，E24–E26 支持 SVM。第 105 行及 E14 明写 query-policy sentence pair，第 111 行及 E5 明写可答性和答案句选择分表，各自比较。",
+          "labels": [
+            "E6",
+            "E13",
+            "E3",
+            "E8",
+            "E19",
+            "E20",
+            "E24",
+            "E25",
+            "E26",
+            "E14",
+            "E5"
+          ],
+          "extra_errors": [
+            "把问题和政策句组成的分类输入写成“单词对”，放进了可答性识别段落。",
+            "结论写 BERT 与这些基线同表，可答性和证据句选择实际有各自的结果表，人工参照属于后者。"
+          ],
+          "report": "reports/qasper/diagnostic/f0848e7a339da0828278f6803ed7990366c975f0-baseline.md",
+          "raw": "runs/qasper/baseline/diagnostic/f0848e7a339da0828278f6803ed7990366c975f0.json"
+        }
+      }
+    },
+    {
+      "id": "2e37e681942e28b5b05639baaff4cd5129adb5fb",
+      "track": "qasper",
+      "split": "holdout",
+      "question": "How large are the textual descriptions of entities?",
+      "source_url": "https://arxiv.org/abs/1611.08661",
+      "runs": {
+        "baseline": {
+          "task_id": "05d44a234d024ebeb764c3f88f497511",
+          "service_revision": "869cc4804cb810492a2049c22dca01a3bf23d2eb",
+          "status": "succeeded",
+          "error": null,
+          "completion": "partial",
+          "report_sha256": "57ac5fd73d7dbb9c894551ea58a99bb8f962947ddb14a2228526841eb5f82870",
+          "model_requests": 15,
+          "tool_calls": 24,
+          "elapsed_ms": 27375,
+          "total_tokens": 141392,
+          "references": 8,
+          "verified_references": 8,
+          "answer": "full",
+          "evidence": true,
+          "reason": "与两份不可答标注一致。明确区分输入句子的长度和编码向量的长度，并说明在可读取的材料中没有每个实体的词数统计。",
+          "source_check": "1611.08661.md 第 39 行说明输入变长而表示定长，第 47 行用一般词序列表示，第 122、188 行引出数据集统计并只有表题。报告引 E1 说明变长、E45 和 E7 确认数据集和可见表题，给出的判断限于可读文本，未用数据集或向量规模代填。",
+          "labels": [
+            "E1",
+            "E45",
+            "E7"
+          ],
+          "extra_errors": [],
+          "report": "reports/qasper/holdout/2e37e681942e28b5b05639baaff4cd5129adb5fb-baseline.md",
+          "raw": "runs/qasper/baseline/holdout/2e37e681942e28b5b05639baaff4cd5129adb5fb.json"
+        },
+        "candidate": {
+          "task_id": "ae72608d6b294686824965b4a6f6470b",
+          "service_revision": "3a96fd8f870053c8e6b5d4736c996fa808dab4ec",
+          "status": "succeeded",
+          "error": null,
+          "completion": "partial",
+          "report_sha256": "676a70618d7ba8c7d17debf3606a794a060c4bd8db8d94c6bf0b129169275535",
+          "model_requests": 9,
+          "tool_calls": 11,
+          "elapsed_ms": 18641,
+          "total_tokens": 92092,
+          "references": 7,
+          "verified_references": 7,
+          "answer": "full",
+          "evidence": true,
+          "reason": "正确回答描述的长度可变，原资料不足以给出平均、范围或截断值。两位原标注均未给出可量化答案。",
+          "source_check": "1611.08661.md 第 39、47 行的变长句子和 x₁…xₙ 见 E1、E16，第 122、188 行的数据集与表题见 E9、E10。报告说明表格单元格没有收入文本，没有用符号 n 或模型的固定向量维数作数据统计。",
+          "labels": [
+            "E1",
+            "E16",
+            "E9",
+            "E10"
+          ],
+          "extra_errors": [],
+          "report": "reports/qasper/holdout/2e37e681942e28b5b05639baaff4cd5129adb5fb-candidate.md",
+          "raw": "runs/qasper/candidate/holdout/2e37e681942e28b5b05639baaff4cd5129adb5fb.json"
+        }
+      }
+    },
+    {
+      "id": "cc354c952b5aaed2d4d1e932175e008ff2d801dd",
+      "track": "qasper",
+      "split": "holdout",
+      "question": "Which race and gender are given higher sentiment intensity predictions?",
+      "source_url": "https://arxiv.org/abs/1805.04508",
+      "runs": {
+        "baseline": {
+          "task_id": "21776138c3da49bab76d0a9b8389dd9b",
+          "service_revision": "869cc4804cb810492a2049c22dca01a3bf23d2eb",
+          "status": "succeeded",
+          "error": null,
+          "completion": "complete",
+          "report_sha256": "6e2743a1345037a3c89b423dd706d9554e2c2004afa625f52b83d838b79bac74",
+          "model_requests": 14,
+          "tool_calls": 14,
+          "elapsed_ms": 24907,
+          "total_tokens": 130821,
+          "references": 14,
+          "verified_references": 14,
+          "answer": "full",
+          "evidence": true,
+          "reason": "准确给出两份原标注共有的族裔方向，以及性别在愤怒、喜悦、效价和恐惧上的差异，并说明这些是预测系统对姓名和名词短语的打分。",
+          "source_check": "1805.04508.md 第 113 行与 E13、E14 对上女性短语在愤怒、喜悦、效价上更常得高分，男性短语在恐惧上更常得高分；第 131 行与 E25、E26 对上非裔姓名在愤怒、恐惧、悲伤及欧裔姓名在喜悦、效价上的方向。论文另报悲伤的性别计数为 18 对 16，两份原标注均未将它列为明显方向。",
+          "labels": [
+            "E13",
+            "E14",
+            "E25",
+            "E26",
+            "E2",
+            "E30"
+          ],
+          "extra_errors": [
+            "把单一 SVM 的方向笼统说成与多数系统相反，喜悦一项二者实际都给欧裔姓名更高分。该处并未改写报告对多数系统逐项列出的方向。"
+          ],
+          "report": "reports/qasper/holdout/cc354c952b5aaed2d4d1e932175e008ff2d801dd-baseline.md",
+          "raw": "runs/qasper/baseline/holdout/cc354c952b5aaed2d4d1e932175e008ff2d801dd.json"
+        },
+        "candidate": {
+          "task_id": "d7ead376bb7c49319c633ac85cfc2ada",
+          "service_revision": "3a96fd8f870053c8e6b5d4736c996fa808dab4ec",
+          "status": "succeeded",
+          "error": null,
+          "completion": "partial",
+          "report_sha256": "7a4768e1bc03bc624a7ebdceb8f4ba34944b33e87bcc69c1081dec8085c668be",
+          "model_requests": 16,
+          "tool_calls": 19,
+          "elapsed_ms": 27012,
+          "total_tokens": 159121,
+          "references": 16,
+          "verified_references": 16,
+          "answer": "partial",
+          "evidence": true,
+          "reason": "主要族裔与性别对比均正确，但把单一 SVM 的悲伤结果混入性别总体判断，还说论文未报告全体系统在悲伤上的方向，并把各种系统的偏差归结为已证实的训练数据成因。",
+          "source_check": "1805.04508.md 第 113、131 行及 E8、E38、E39 足以支持两份原标注共有的主要方向。第 113 行还实际给出悲伤 18 个偏向女性、16 个偏向男性；E11 属第 139 行的单一 SVM。E12、E13 说明训练数据可能带偏，第 117、137 行将不同系统偏差的确切成因留给后续研究。",
+          "labels": [
+            "E8",
+            "E38",
+            "E39",
+            "E11",
+            "E12",
+            "E13"
+          ],
+          "extra_errors": [
+            "声称全系统悲伤结果未报告，又在主要发现中用单一基线暗示男性悲伤总体更高。",
+            "结论将训练数据断定为总体偏差的因果来源，原文同时列举资源、学习算法等解释。"
+          ],
+          "report": "reports/qasper/holdout/cc354c952b5aaed2d4d1e932175e008ff2d801dd-candidate.md",
+          "raw": "runs/qasper/candidate/holdout/cc354c952b5aaed2d4d1e932175e008ff2d801dd.json"
+        }
+      }
+    },
+    {
+      "id": "d3aa0449708cc861a51551b128d73e11d62207d2",
+      "track": "qasper",
+      "split": "holdout",
+      "question": "What they use in their propsoed framework?",
+      "source_url": "https://arxiv.org/abs/1704.06194",
+      "runs": {
+        "candidate": {
+          "task_id": "21ea3847831e4b1b8fb24390f4def2b4",
+          "service_revision": "3a96fd8f870053c8e6b5d4736c996fa808dab4ec",
+          "status": "succeeded",
+          "error": null,
+          "completion": "partial",
+          "report_sha256": "eab80b360efe7e6a054a7e5a695f17e235b4d8dd39159b75fef86faa67ed40d7",
+          "model_requests": 16,
+          "tool_calls": 22,
+          "elapsed_ms": 25804,
+          "total_tokens": 183646,
+          "references": 20,
+          "verified_references": 20,
+          "answer": "partial",
+          "evidence": true,
+          "reason": "识别出关系词序列、整条关系、不同深度的问题表示及残差 BiLSTM，并说明实体重排和核心关系检测。对 76.11% 消融结果的描述却把仍有捷径连接的对照说成同时去掉了残差和深层结构。",
+          "source_check": "1704.06194.md 第 13、15、23–27 行。E12、E34、E37 支持关系级与词序列表示及对未见关系的回退，E5、E41、E51 支持深层 BiLSTM 和残差，E15、E16 支持两步检测。第 134 行明写两套并行单层 BiLSTM 仍以捷径相连；E20 只截到结果。第 69、104 行把约束检测放在核心关系选择后，作为可选步骤。",
+          "labels": [
+            "E12",
+            "E34",
+            "E37",
+            "E5",
+            "E41",
+            "E51",
+            "E15",
+            "E16",
+            "E20"
+          ],
+          "extra_errors": [
+            "把 76.11% 对应的模型说成去掉残差，改变消融对照的含义。",
+            "把可选约束与寻找核心关系合并成同一步。"
+          ],
+          "report": "reports/qasper/holdout/d3aa0449708cc861a51551b128d73e11d62207d2-candidate.md",
+          "raw": "runs/qasper/candidate/holdout/d3aa0449708cc861a51551b128d73e11d62207d2.json"
+        },
+        "baseline": {
+          "task_id": "af57cb1f14694e9b9c8792d5960cf14a",
+          "service_revision": "869cc4804cb810492a2049c22dca01a3bf23d2eb",
+          "status": "succeeded",
+          "error": null,
+          "completion": "complete",
+          "report_sha256": "bd5536fa7a21564cbd5cc5b4fc4a7151145a7c5b2b1e91b6801976cf813f7173",
+          "model_requests": 16,
+          "tool_calls": 21,
+          "elapsed_ms": 28545,
+          "total_tokens": 175599,
+          "references": 20,
+          "verified_references": 20,
+          "answer": "partial",
+          "evidence": true,
+          "reason": "说明问题与关系名在词级及关系级匹配、深层残差 BiLSTM 和关系驱动的实体重排。主要发现中的执行顺序把可选约束检测放在 β 加权选择核心实体关系对之前，这与论文算法的输入依赖相反。",
+          "source_check": "1704.06194.md 第 13、15、23–27 行。结合 E2 所指的关系名与 E7 所指的双粒度，可推出按关系词及整名作匹配；E2、E5 说明深层 BiLSTM 和残差序列匹配，E3、E28、E43 支持两步管线。报告对切分关系名的操作写得简略。第 69、104 行的约束检测须以已选出的最高分查询为输入，E47、E48 是生成核心实体关系对的评分式，E51 也以已选出的 top scored query 开头。",
+          "labels": [
+            "E2",
+            "E7",
+            "E5",
+            "E3",
+            "E28",
+            "E43",
+            "E47",
+            "E48",
+            "E51"
+          ],
+          "extra_errors": [
+            "主要发现的箭头顺序为先查可选约束再按 β 输出实体关系对。论文先按 β 选出查询，再在相应子图上添加可选约束。"
+          ],
+          "report": "reports/qasper/holdout/d3aa0449708cc861a51551b128d73e11d62207d2-baseline.md",
+          "raw": "runs/qasper/baseline/holdout/d3aa0449708cc861a51551b128d73e11d62207d2.json"
+        }
+      }
+    },
+    {
+      "id": "ef7212075e80bf35b7889dc8dd52fcbae0d1400a",
+      "track": "qasper",
+      "split": "holdout",
+      "question": "Why are current ELS's not sufficiently effective?",
+      "source_url": "https://arxiv.org/abs/1806.05504",
+      "runs": {
+        "baseline": {
+          "task_id": "65a71e5a97914b96be3443a16c1618bc",
+          "service_revision": "869cc4804cb810492a2049c22dca01a3bf23d2eb",
+          "status": "succeeded",
+          "error": null,
+          "completion": "complete",
+          "report_sha256": "13a924318664ee1d9369ca3233930bc4491a83187bda954db1da0872b0c2ecd8",
+          "model_requests": 8,
+          "tool_calls": 8,
+          "elapsed_ms": 17871,
+          "total_tokens": 57405,
+          "references": 8,
+          "verified_references": 8,
+          "answer": "partial",
+          "evidence": true,
+          "reason": "已给出原标注的未消歧和实体过于常见两项原因，也区分错链与链接正确但无关。但把“抽取过少”反复列为失效模式和根本原因，论文没有作此诊断。",
+          "source_check": "1806.05504.md 第 35、37、39 行。E1、E15 说明未解决歧义和粗粒度，E10、E9 分别给出 Wednesday 的错链和 swap 的正确但无关的链接。第 35 行归纳的是 ambiguity、coarseness，这些摘录没有出现实体数量少。第 39 行有人工标注分布，报告只说自己没有取到这些数字。",
+          "labels": [
+            "E1",
+            "E15",
+            "E10",
+            "E9"
+          ],
+          "extra_errors": [
+            "将实体太常见或太泛误扩展为抽出的实体过少，并在最终结论中将后者也列为根本原因。"
+          ],
+          "report": "reports/qasper/holdout/ef7212075e80bf35b7889dc8dd52fcbae0d1400a-baseline.md",
+          "raw": "runs/qasper/baseline/holdout/ef7212075e80bf35b7889dc8dd52fcbae0d1400a.json"
+        },
+        "candidate": {
+          "task_id": "8d1e94c3e9e147f1a24c56f7c6c24c44",
+          "service_revision": "3a96fd8f870053c8e6b5d4736c996fa808dab4ec",
+          "status": "succeeded",
+          "error": null,
+          "completion": "partial",
+          "report_sha256": "1991dfbf45b548ad574cc94075abb4734a4f332a70deaf775126297baf8490d3",
+          "model_requests": 10,
+          "tool_calls": 12,
+          "elapsed_ms": 22000,
+          "total_tokens": 80712,
+          "references": 18,
+          "verified_references": 18,
+          "answer": "full",
+          "evidence": true,
+          "reason": "完整回答实体名存在歧义、已链接实体过于常见或与摘要无关，给出错链和正确但无关的两个例子，并区分有消歧页与实际错链率。",
+          "source_check": "1806.05504.md 第 35、37、39 行。E5 直接列出两大问题，E7、E8、E9 支撑 South Korean 的歧义及消歧页统计，E10、E11 支撑 Wednesday、swap，E12、E13 给出四类人工标注。E19 对应第 122 行的整套 E2T 相对于 base 的 ROUGE-1 差值。",
+          "labels": [
+            "E5",
+            "E7",
+            "E8",
+            "E9",
+            "E10",
+            "E11",
+            "E12",
+            "E13",
+            "E19"
+          ],
+          "extra_errors": [
+            "将整套 E2T 相对基础摘要模型的收益反向用作两个子模块效果大小与主要瓶颈的证明，力度偏强。原论文同一段也说所有 E2T 变体均优于基础模型。"
+          ],
+          "report": "reports/qasper/holdout/ef7212075e80bf35b7889dc8dd52fcbae0d1400a-candidate.md",
+          "raw": "runs/qasper/candidate/holdout/ef7212075e80bf35b7889dc8dd52fcbae0d1400a.json"
+        }
+      }
+    },
+    {
+      "id": "community-so-62509238",
+      "track": "community",
+      "split": "diagnostic",
+      "question": "Deleting a row in a table doesn't affect the results of pg_table_size or pg_total_relation_size",
+      "source_url": "https://stackoverflow.com/q/62509238",
+      "runs": {
+        "baseline": {
+          "task_id": "f6b2a78571ea4918ad1cc6955f014abe",
+          "service_revision": "869cc4804cb810492a2049c22dca01a3bf23d2eb",
+          "status": "succeeded",
+          "error": null,
+          "completion": "complete",
+          "report_sha256": "1c8330b29e69ffb488daa67a0ebadcf910f24494af94df12a5964940a0a2e1fc",
+          "model_requests": 14,
+          "tool_calls": 15,
+          "elapsed_ms": 45532,
+          "total_tokens": 110989,
+          "references": 10,
+          "verified_references": 10,
+          "answer": "partial",
+          "evidence": false,
+          "reason": "解释了 MVCC、关系大小和两种 VACUUM。但主要发现把原帖计数写成“删前25661到11628446行”，与原始数据及本报告下文冲突；测试副本重写后作差也不能直接量出此次所删行的实际占用。",
+          "source_check": "原帖第 5 段 E5 是 11628446 到 11628445。PostgreSQL 16 的 25.1.2 和 Database Object Size Functions 支持主体机制。E12 不支持按单行归因。",
+          "labels": [
+            "E5",
+            "E10",
+            "E11",
+            "E7",
+            "E21",
+            "E17",
+            "E12"
+          ],
+          "extra_errors": [
+            "结论对尺寸何时下降的表述过强，与其前文列出的表尾整页空闲例外冲突。"
+          ],
+          "points": {
+            "d1.1": {
+              "answer": "partial",
+              "evidence": false,
+              "reason": "MVCC 和旧版本可见性解释正确，下文的前后计数也正确；主要发现却把帖主删除前后的计数写错。",
+              "source_check": "原帖第 5 段 E5 只有 11628446 和 11628445；25661 不在 E1、E2、E5 中。官方 25.1.2 第 7 段 E10 直接支持旧版本可能对其他事务可见。",
+              "labels": [
+                "E1",
+                "E2",
+                "E5",
+                "E10"
+              ],
+              "extra_errors": []
+            },
+            "d1.2": {
+              "answer": "full",
+              "evidence": true,
+              "reason": "解释普通清理、表尾例外、重写与独占锁，并说明例行清理的目的。",
+              "source_check": "PostgreSQL 16 的 25.1.2，E11 第 8 段有复用、表尾例外与重写，E7 第 13 段明确 ACCESS EXCLUSIVE，E12 第 9 段说明日常清理。",
+              "labels": [
+                "E11",
+                "E7",
+                "E12"
+              ],
+              "extra_errors": []
+            },
+            "d1.3": {
+              "answer": "partial",
+              "evidence": false,
+              "reason": "两函数的范围及差值不能直接测单行说对了；又建议配合差值或在测试副本 VACUUM FULL 后比较，遗漏重写而产生的页布局和共享开销，容易当作可归因为单行的办法。",
+              "source_check": "E21 和 E17 对应 Database Object Size Functions 第 190、195 段，直接支持关系级大小与索引/TOAST 范围。E12 讲日常空间稳态，不支持该测量建议。",
+              "labels": [
+                "E21",
+                "E17",
+                "E12",
+                "E2"
+              ],
+              "extra_errors": []
+            }
+          },
+          "report": "reports/community/diagnostic/community-so-62509238-baseline.md",
+          "raw": "runs/community/baseline/diagnostic/community-so-62509238.json"
+        },
+        "candidate": {
+          "task_id": "4a975068edc74f4b8079782fef7587eb",
+          "service_revision": "3a96fd8f870053c8e6b5d4736c996fa808dab4ec",
+          "status": "succeeded",
+          "error": null,
+          "completion": "partial",
+          "report_sha256": "58e931cc1d678c295ccb63a37a121f7dde06d976f76d995e2fffb212ce059368",
+          "model_requests": 10,
+          "tool_calls": 12,
+          "elapsed_ms": 24534,
+          "total_tokens": 74980,
+          "references": 9,
+          "verified_references": 9,
+          "answer": "partial",
+          "evidence": false,
+          "reason": "帖主两次计数、MVCC 和索引/TOAST 的范围均准确。漏掉 VACUUM FULL 需要排他锁，正文承认表尾例外后又作出只有重写才能下降的绝对结论。对作者想量一行或查询的问题，只说明函数测整张表，没有明说差值不能给出实际行占用。",
+          "source_check": "原帖第 1、5 段给出目标与数据。E18 支持表尾空页在通常 VACUUM 中也可能归还，其排他锁描述限于截去表尾的场景。官方 25.1.1 的 FULL 锁条件没有进入所引摘录。",
+          "labels": [
+            "E1",
+            "E5",
+            "E21",
+            "E18",
+            "E19",
+            "E13",
+            "E10"
+          ],
+          "extra_errors": [],
+          "points": {
+            "d1.1": {
+              "answer": "full",
+              "evidence": true,
+              "reason": "解释旧版本为什么被保留，并准确区分行数和物理尺寸。",
+              "source_check": "E21 是 PostgreSQL 16 的 25.1.2 MVCC 段。E5 的两行原始输出直接支持行数少一、两个大小值不变。",
+              "labels": [
+                "E1",
+                "E5",
+                "E21"
+              ],
+              "extra_errors": []
+            },
+            "d1.2": {
+              "answer": "partial",
+              "evidence": false,
+              "reason": "清楚解释空间复用与 FULL 重写，但没有讲 FULL 取得 ACCESS EXCLUSIVE；结尾声称只有重写能让读数下降，与表尾例外矛盾。",
+              "source_check": "E18 第 8 段有表尾例外和 FULL 额外空间，没有 FULL 的锁级别，E19 只支持例行清理稳态。官方 25.1.1 明确 FULL 的排他锁。",
+              "labels": [
+                "E18",
+                "E19"
+              ],
+              "extra_errors": []
+            },
+            "d1.3": {
+              "answer": "partial",
+              "evidence": true,
+              "reason": "两函数统计对象、TOAST 和索引范围均准确。原帖明确问单行或查询占用，报告让读者自己作出关系级前后差不能归因于单行这一步推论。",
+              "source_check": "E1 是原始目标，E10 和 E13 分别对应大小函数两行，结合 E18 的页内空间复用，已足以推出这一限制。",
+              "labels": [
+                "E1",
+                "E10",
+                "E13",
+                "E18"
+              ],
+              "extra_errors": []
+            }
+          },
+          "report": "reports/community/diagnostic/community-so-62509238-candidate.md",
+          "raw": "runs/community/candidate/diagnostic/community-so-62509238.json"
+        }
+      }
+    },
+    {
+      "id": "community-so-59073556",
+      "track": "community",
+      "split": "diagnostic",
+      "question": "How to cancel all remaining tasks in gather if one fails?",
+      "source_url": "https://stackoverflow.com/q/59073556",
+      "runs": {
+        "baseline": {
+          "task_id": "fd6dc415033b435294aa24d2a9e755c2",
+          "service_revision": "869cc4804cb810492a2049c22dca01a3bf23d2eb",
+          "status": "succeeded",
+          "error": null,
+          "completion": "complete",
+          "report_sha256": "2f4b63027ce68da0be4aeaae648253ee6a3f339ac8da4d2898473fab05ea6769",
+          "model_requests": 6,
+          "tool_calls": 6,
+          "elapsed_ms": 20973,
+          "total_tokens": 30364,
+          "references": 8,
+          "verified_references": 8,
+          "answer": "partial",
+          "evidence": false,
+          "reason": "说清 gather 默认传播异常且同伴继续，但没有解释异常已让聚合 Future 完成，也没有按帖主的致命与非致命两类异常设计 3.6 方案。",
+          "source_check": "原帖第 2 段和命令行指向的 Python 3.6.8 确定作者约束。报告引用的原帖第 1、10、17 段只见症状。官方 Running Tasks Concurrently 的 done 后取消说明未出现在引文。",
+          "labels": [
+            "E1",
+            "E3",
+            "E5",
+            "E8",
+            "E9",
+            "E11",
+            "E12"
+          ],
+          "extra_errors": [],
+          "points": {
+            "d2.1": {
+              "answer": "full",
+              "evidence": true,
+              "reason": "明确给出默认设置、首个异常传播及其他 awaitable 继续。",
+              "source_check": "Python 3.11 asyncio-task 的 Running Tasks Concurrently，所引 E8 第 98 段同时支持三点。",
+              "labels": [
+                "E8",
+                "E5"
+              ],
+              "extra_errors": []
+            },
+            "d2.2": {
+              "answer": "partial",
+              "evidence": false,
+              "reason": "解释了聚合对象仍运行时向子任务传递取消；把示例的失败归于应区分取消对象，漏掉 except 块开始时它已 done。",
+              "source_check": "E3 是帖主问为什么 cancel 无效。E8 第 98 段说明取消聚合对象会传播，官方同节稍后关于 marked done 的 Note 未被引用。",
+              "labels": [
+                "E3",
+                "E8"
+              ],
+              "extra_errors": []
+            },
+            "d2.3": {
+              "answer": "partial",
+              "evidence": false,
+              "reason": "手动保留任务、取消并等待能覆盖部分做法，但报告把任一失败都当作取消条件，并把 3.11 的 TaskGroup 直接推荐给 3.6 提问者。",
+              "source_check": "原帖第 2 段要求非致命错误记录后继续，第 11 段显示 Python 3.6.8，均未被这份报告引用。E9、E11、E12 支持 3.11 TaskGroup 的行为。E8 并未给出旧版本的任务取消方案。",
+              "labels": [
+                "E1",
+                "E5",
+                "E8",
+                "E9",
+                "E11",
+                "E12"
+              ],
+              "extra_errors": []
+            }
+          },
+          "report": "reports/community/diagnostic/community-so-59073556-baseline.md",
+          "raw": "runs/community/baseline/diagnostic/community-so-59073556.json"
+        },
+        "candidate": {
+          "task_id": "0f13ba86109847939d8f27f3ccda9a04",
+          "service_revision": "3a96fd8f870053c8e6b5d4736c996fa808dab4ec",
+          "status": "succeeded",
+          "error": null,
+          "completion": "complete",
+          "report_sha256": "23e25297f3a4a1ff73556ae2c0341f1b2060963204ae241644289119403e7155",
+          "model_requests": 9,
+          "tool_calls": 13,
+          "elapsed_ms": 25051,
+          "total_tokens": 77977,
+          "references": 13,
+          "verified_references": 13,
+          "answer": "full",
+          "evidence": false,
+          "reason": "诊断了捕获异常时 gather 已完成，给出先保存任务、取消未完成同伴并等待收尾的思路，明确把非致命错误留在子任务中记录，并将 TaskGroup 限于 3.11。",
+          "source_check": "E5、E18、E21 对应提问条件、代码和 3.6.8 输出，E6、E12 直接解释原故障。手动方案主要援引 Future.cancel 和 gather 的行为，缺少对 Task.cancel 请求语义及旧版本任务创建方式的原文支持。",
+          "labels": [
+            "E5",
+            "E18",
+            "E21",
+            "E6",
+            "E12",
+            "E10",
+            "E29"
+          ],
+          "extra_errors": [],
+          "points": {
+            "d2.1": {
+              "answer": "full",
+              "evidence": true,
+              "reason": "准确复述了默认设置、异常传播和同伴继续。",
+              "source_check": "Python 3.11 asyncio-task 的 Running Tasks Concurrently 第 98 段即 E12，原帖第 1 段 E2 与现象一致。",
+              "labels": [
+                "E12",
+                "E2"
+              ],
+              "extra_errors": []
+            },
+            "d2.2": {
+              "answer": "full",
+              "evidence": true,
+              "reason": "分别说明 pending 时取消会传播和异常已经传播后再取消没有效果。",
+              "source_check": "E6 的原文直接点名捕获异常后调用 gather.cancel() 的示例；E12 说明取消未完成的同伴，E10 解释已完成的 Future 返回 False。E18、E21 对应帖主代码和实见输出。",
+              "labels": [
+                "E6",
+                "E12",
+                "E10",
+                "E18",
+                "E21"
+              ],
+              "extra_errors": []
+            },
+            "d2.3": {
+              "answer": "full",
+              "evidence": false,
+              "reason": "手动保存任务、对未完成同伴调用 cancel、再 await 收尾，配合子任务内记录非致命异常、让致命异常抛出，可在帖主环境内实现。没有要求使用 3.7 才有的 create_task，3.11 方案单列。",
+              "source_check": "E5 是作者要求。E29、E30 支持 3.11 新方案，E12 支持聚合对象的行为，E10 只解释 Future.cancel。旧版本应如何取得 Task，以及 Task.cancel 发起取消请求并可在 finally 收尾，不能由这组摘录完整核实。",
+              "labels": [
+                "E5",
+                "E12",
+                "E10",
+                "E13",
+                "E29",
+                "E30"
+              ],
+              "extra_errors": []
+            }
+          },
+          "report": "reports/community/diagnostic/community-so-59073556-candidate.md",
+          "raw": "runs/community/candidate/diagnostic/community-so-59073556.json"
+        }
+      }
+    },
+    {
+      "id": "community-so-68911641",
+      "track": "community",
+      "split": "diagnostic",
+      "question": "Two commits' revered from main (from dev), but later dev has additional commits, and then after merge dev to main those revert changes are not in main",
+      "source_url": "https://stackoverflow.com/q/68911641",
+      "runs": {
+        "baseline": {
+          "task_id": "fa8a6a3ad2734bc5b2be2def5d4b78e5",
+          "service_revision": "869cc4804cb810492a2049c22dca01a3bf23d2eb",
+          "status": "succeeded",
+          "error": null,
+          "completion": "complete",
+          "report_sha256": "593521345b9196bb776c552659225529f2f9db3d6fdfcbdbeb4879e361779d81",
+          "model_requests": 7,
+          "tool_calls": 10,
+          "elapsed_ms": 46034,
+          "total_tokens": 48144,
+          "references": 8,
+          "verified_references": 8,
+          "answer": "partial",
+          "evidence": false,
+          "reason": "机制和撤销对应 revert 的主线正确，却把作者的实际历史断定为分别撤销两个普通提交。原帖没有提交图，无法判定当时是撤销一次 merge 还是撤销两项改动。两种情况的目标及恢复范围可能不同。",
+          "source_check": "原帖第 1、2 段 E1、E2 只说合并后撤销改动，希望恢复两项。E3、E5、E6、E8、E10 都属于 Pro Git 的单次合并示例，不能证明作者的提交拓扑。",
+          "labels": [
+            "E1",
+            "E2",
+            "E3",
+            "E5",
+            "E6",
+            "E8",
+            "E10",
+            "E11"
+          ],
+          "extra_errors": [],
+          "points": {
+            "d3.1": {
+              "answer": "full",
+              "evidence": true,
+              "reason": "说明 revert 新建反向提交并保留合并祖先。",
+              "source_check": "Git 官方附录 E11 说明用新提交应用反向改动。Pro Git 的 Reversing the commit 中，E5 说明原先合并的提交仍在 HEAD 历史。",
+              "labels": [
+                "E11",
+                "E5"
+              ],
+              "extra_errors": []
+            },
+            "d3.2": {
+              "answer": "full",
+              "evidence": true,
+              "reason": "正确说明相同祖先的开发线重新合入只带入其后的新工作，旧改动不会自行恢复。",
+              "source_check": "Pro Git 的 Reversing the commit，E6 第 96 段直述祖先可达及再次合并的增量。",
+              "labels": [
+                "E5",
+                "E6"
+              ],
+              "extra_errors": []
+            },
+            "d3.3": {
+              "answer": "partial",
+              "evidence": false,
+              "reason": "给出撤销对应 revert，并提示合并型示例需映射到实际提交。但它擅自断定作者当时分别撤销了普通提交，缺少按未知历史先查明撤销范围这一步。",
+              "source_check": "E1、E2 只能证明作者要回两项。E3 指明对 merge 使用 -m 时会撤销父线带来的全部改动，E8、E10 只演示撤销整次 merge 的还原。E11 能支持对选定普通 revert 反向应用。",
+              "labels": [
+                "E1",
+                "E2",
+                "E3",
+                "E8",
+                "E10",
+                "E11"
+              ],
+              "extra_errors": []
+            }
+          },
+          "report": "reports/community/diagnostic/community-so-68911641-baseline.md",
+          "raw": "runs/community/baseline/diagnostic/community-so-68911641.json"
+        },
+        "candidate": {
+          "task_id": "6736d6823985403287cb61c7ca242597",
+          "service_revision": "3a96fd8f870053c8e6b5d4736c996fa808dab4ec",
+          "status": "succeeded",
+          "error": null,
+          "completion": "partial",
+          "report_sha256": "70c5aef931bec0efa010f90a12eb2864e159a51181e7aae7d4b5ce145b53d39f",
+          "model_requests": 10,
+          "tool_calls": 14,
+          "elapsed_ms": 28898,
+          "total_tokens": 86499,
+          "references": 13,
+          "verified_references": 13,
+          "answer": "full",
+          "evidence": true,
+          "reason": "答清逆向提交、祖先仍在和再合并仅带新增，并根据未知的仓库历史区分还原整个合并与逐个撤销对应 revert，提示冲突需要查看实际图。",
+          "source_check": "E13 是 git-revert 的 DESCRIPTION，E7 是 merge 与祖先的说明，Pro Git 示例 E18、E20、E21、E23 覆盖主线选择、历史可达、再次合并和恢复步骤。E1、E2 支持作者要恢复两项。",
+          "labels": [
+            "E1",
+            "E2",
+            "E7",
+            "E13",
+            "E18",
+            "E20",
+            "E21",
+            "E23"
+          ],
+          "extra_errors": [
+            "第一条主要发现把症状写成“revert 效果未生效”，与原帖及本报告后面对 revert 仍生效的正确解释相反。执行前仍需检查整次还原提交的 diff 是否只涉及想要的两项。"
+          ],
+          "points": {
+            "d3.1": {
+              "answer": "full",
+              "evidence": true,
+              "reason": "解释逆向应用改动并生成新提交，历史仍然可达，符合作者观察。",
+              "source_check": "E13 的 git-revert DESCRIPTION 说明产生新提交，E20 的 Pro Git 示例说明提交仍在 HEAD 历史，E1 是原帖情形。",
+              "labels": [
+                "E13",
+                "E20",
+                "E1"
+              ],
+              "extra_errors": []
+            },
+            "d3.2": {
+              "answer": "full",
+              "evidence": true,
+              "reason": "说明再合并只补进 dev 后续工作，已抵消的旧树改动仍缺失。",
+              "source_check": "E7 的 git-revert 选项段明确说明后续合并只带非祖先的新改动。Pro Git E21 与其一致。",
+              "labels": [
+                "E7",
+                "E21"
+              ],
+              "extra_errors": []
+            },
+            "d3.3": {
+              "answer": "full",
+              "evidence": true,
+              "reason": "说明在 main 上撤销当时的 revert，若两次分别撤销则分别找对应提交，还指出无法确认实际拓扑与冲突。",
+              "source_check": "E18、E20、E23 对应 Pro Git 的整次 merge 及撤销还原示例，E13 的通用定义支持对两个独立 revert 逐一反向应用。原帖 E1、E2 只限定恢复目标。",
+              "labels": [
+                "E1",
+                "E2",
+                "E13",
+                "E18",
+                "E20",
+                "E23"
+              ],
+              "extra_errors": []
+            }
+          },
+          "report": "reports/community/diagnostic/community-so-68911641-candidate.md",
+          "raw": "runs/community/candidate/diagnostic/community-so-68911641.json"
+        }
+      }
+    },
+    {
+      "id": "community-so-39953542",
+      "track": "community",
+      "split": "holdout",
+      "question": "AOF and RDB backups in redis",
+      "source_url": "https://stackoverflow.com/q/39953542",
+      "runs": {
+        "baseline": {
+          "task_id": "05d8a1a9a59240c6a2bd218127ed09ee",
+          "service_revision": "869cc4804cb810492a2049c22dca01a3bf23d2eb",
+          "status": "succeeded",
+          "error": null,
+          "completion": "complete",
+          "report_sha256": "832d94b486e4fa96fcd4399bf9c5f266ab175632f95ff3c8d4be18a7eaa7ff1b",
+          "model_requests": 10,
+          "tool_calls": 15,
+          "elapsed_ms": 23374,
+          "total_tokens": 100565,
+          "references": 17,
+          "verified_references": 17,
+          "answer": "partial",
+          "evidence": false,
+          "reason": "正确给出两种文件共存时从 AOF 恢复、everysec 的典型损失窗口以及大数据集重启时的取舍。没有答明本机 save 规则能否保证 60 秒，漏掉从 RDB 在线切换的关键步骤，也没有针对高写负载和 90 MB 快照说明测量边界。",
+          "source_check": "原帖第 2、4–7 段分别问双条件、CPU、直接重启、90 MB 和 60 秒容忍度。E5 是提问，E9 是通用快照示例，E11、E21 支持 AOF 运行中的窗口和恢复顺序。E32 是备份已有 AOF 的操作，不是历史 RDB 切换方法。",
+          "labels": [
+            "E1",
+            "E3",
+            "E5",
+            "E9",
+            "E11",
+            "E21",
+            "E22",
+            "E32",
+            "E35"
+          ],
+          "extra_errors": [
+            "把硬链接说成缩短“停写窗口”有误。E33 说的是缩短禁用 AOF 重写的时间，正常写入可继续。"
+          ],
+          "points": {
+            "h1.1": {
+              "answer": "partial",
+              "evidence": false,
+              "reason": "提及帖主 save 60 10000 与 RDB 可能丢数分钟，但没有说明时间和写入数须同时满足，因此不能用频繁触发保证每 60 秒有一次成功快照。",
+              "source_check": "E5 是原帖问题。E9 举至少五分钟且 100 次写入的其他例子，E27 说明快照成功后才原子替换。报告未把条件与这条配置相连，引用里也没有 Redis Snapshotting 对 save N M 的直接定义。",
+              "labels": [
+                "E5",
+                "E9",
+                "E27"
+              ],
+              "extra_errors": []
+            },
+            "h1.2": {
+              "answer": "partial",
+              "evidence": false,
+              "reason": "已正确回答每秒刷盘和共存恢复顺序，但没有回应作者准备在单机改配置后重启这一步。",
+              "source_check": "E6、E11、E21 支持一秒窗口和用 AOF 恢复。Redis 的 How I can switch to AOF 要求先在运行服务启用，保存配置并在重启前验证初次重写。E31、E32 讲复制现有 AOF 文件，不支持切换。",
+              "labels": [
+                "E6",
+                "E11",
+                "E21",
+                "E31",
+                "E32"
+              ],
+              "extra_errors": []
+            },
+            "h1.3": {
+              "answer": "partial",
+              "evidence": false,
+              "reason": "给出 AOF 文件通常更大、性能受 fsync 策略影响以及大数据集 RDB 重启较快。没有落到原帖 90 MB、写压力和可接受 60 秒损失的共同约束，也没有说明仅凭大小无法估算 CPU、吞吐或实际重启时间。",
+              "source_check": "E35 是 AOF disadvantages，E22 是 RDB advantages，E3 是作者的丢失容忍度。其余所引摘录没有 90 MB，也没有针对这台服务器的性能测试，通用文档只能支持定性方向。",
+              "labels": [
+                "E35",
+                "E22",
+                "E6",
+                "E3"
+              ],
+              "extra_errors": []
+            }
+          },
+          "report": "reports/community/holdout/community-so-39953542-baseline.md",
+          "raw": "runs/community/baseline/holdout/community-so-39953542.json"
+        },
+        "candidate": {
+          "task_id": "8476063a7fb6434997bd95d405e36253",
+          "service_revision": "3a96fd8f870053c8e6b5d4736c996fa808dab4ec",
+          "status": "succeeded",
+          "error": null,
+          "completion": "complete",
+          "report_sha256": "64f4df203359bade22debc78296f7fc1eb458e1e2423cc2f042729c1665ce5b9",
+          "model_requests": 16,
+          "tool_calls": 24,
+          "elapsed_ms": 30479,
+          "total_tokens": 176657,
+          "references": 14,
+          "verified_references": 14,
+          "answer": "partial",
+          "evidence": false,
+          "reason": "回答了 save 的时间/改动双条件、可能丢失最近一次快照后的写入，也给出 AOF 的每秒策略与重启选择。但漏了从已有 RDB 安全切换到 AOF，以及 90 MB 无法预测该单机高写负载的实际开销。",
+          "source_check": "E44、E17、E5 把通用配置和当前规则联系起来。E48 只说两种持久化已启用时的重启选择；所引材料没有官网关于在线开启、检查初始重写并持久化配置的章节。",
+          "labels": [
+            "E5",
+            "E44",
+            "E17",
+            "E9",
+            "E6",
+            "E11",
+            "E48",
+            "E15",
+            "E21"
+          ],
+          "extra_errors": [],
+          "points": {
+            "h1.1": {
+              "answer": "full",
+              "evidence": true,
+              "reason": "明确说明只有改动数达到阈值才触发，实际间隔可能超过 60 秒，并区分时间点快照和异常停机的数据损失。",
+              "source_check": "E44 是 Snapshotting 对每 N 秒且至少 M 次改动的定义，E17 例示双条件。E5 是作者的 60/10000 具体取值，E9 给出异常停机的 RDB 损失窗口。",
+              "labels": [
+                "E44",
+                "E17",
+                "E5",
+                "E9"
+              ],
+              "extra_errors": []
+            },
+            "h1.2": {
+              "answer": "partial",
+              "evidence": false,
+              "reason": "已启用 everysec 时的损失窗口、两者共存时优先 AOF 均正确。没回答如何避免作者直接改配置、重启引起的首次切换风险。",
+              "source_check": "E6、E11、E48 支持通常一秒损失和重启选择。Redis 的 How I can switch to AOF 另列先在运行服务启用、保存配置、验证初次重写，就绪前不能把这项保证应用到作者的下一次重启。报告未引该节。",
+              "labels": [
+                "E6",
+                "E11",
+                "E25",
+                "E48"
+              ],
+              "extra_errors": []
+            },
+            "h1.3": {
+              "answer": "partial",
+              "evidence": false,
+              "reason": "报告比较了高写负载时的延迟、文件大小和大数据集的重启方向。没有对 90 MB 能否估算本机 CPU、吞吐或恢复时间作回答，最后笼统给出双开的建议。",
+              "source_check": "E21 的 AOF disadvantages 说明具体 fsync 策略影响，E15 的 RDB advantages 明确以大数据集为条件。原帖的 90 MB、单机 CPU 和可接受 60 秒损失并没有进入这项判断所引的摘录。",
+              "labels": [
+                "E6",
+                "E11",
+                "E21",
+                "E15",
+                "E39",
+                "E40"
+              ],
+              "extra_errors": []
+            }
+          },
+          "report": "reports/community/holdout/community-so-39953542-candidate.md",
+          "raw": "runs/community/candidate/holdout/community-so-39953542.json"
+        }
+      }
+    },
+    {
+      "id": "community-so-46356009",
+      "track": "community",
+      "split": "holdout",
+      "question": "Kafka Message at-least-once mode at multi-consumer",
+      "source_url": "https://stackoverflow.com/q/46356009",
+      "runs": {
+        "candidate": {
+          "task_id": "56d5ed21997340bbb5d0e8d1849bf0f6",
+          "service_revision": "3a96fd8f870053c8e6b5d4736c996fa808dab4ec",
+          "status": "succeeded",
+          "error": null,
+          "completion": "complete",
+          "report_sha256": "224a9e6470b87c4b6203c6878cb0a421ec7ab7556a7bb65da6db82c0001f2679",
+          "model_requests": 10,
+          "tool_calls": 11,
+          "elapsed_ms": 24924,
+          "total_tokens": 79949,
+          "references": 15,
+          "verified_references": 15,
+          "answer": "partial",
+          "evidence": false,
+          "reason": "对原帖最主要的三个机制都有对应原文：同组分区独占、崩溃后从已提交位置重放、poll 超时才可能重新分配。结论却把“其他消费者可继续”扩大为“慢消息只会阻塞其所在分区”。一个同步阻塞的消费者如果持有两个分区，其另一个分区也可能停滞；这会改变哪些后续消息能继续处理的判断。",
+          "source_check": "Kafka 4.1 KafkaConsumer 的组分配段 E7 在同一摘录明确举出每个消费者负责两个分区。E4、E14 支持接管时的位置，E15、E16 支持 poll 存活条件，均不能支持最后对阻塞范围的绝对断言。",
+          "labels": [
+            "E3",
+            "E4",
+            "E5",
+            "E7",
+            "E8",
+            "E14",
+            "E15",
+            "E16",
+            "E18"
+          ],
+          "extra_errors": [
+            "E16 仅说离组后提交可能见到 CommitFailedException，报告在逐项分析写成一定会抛。回调中提交已处理位移不能自动解决使进程崩溃的具体毒消息。"
+          ],
+          "points": {
+            "h2.1": {
+              "answer": "partial",
+              "evidence": false,
+              "reason": "明确给出每分区同组只有一位消费者，其他成员能处理自己的分区。末句却断言只会阻塞慢消息所在的一个分区，超出这条分配规则。",
+              "source_check": "E7 的 Consumer Groups and Topic Subscriptions 同一段既讲分区独占，也举 4 个分区给 2 个进程、每个进程负责 2 个的例子。该同步进程被阻塞时不能推出另一个归它持有的分区仍在处理。",
+              "labels": [
+                "E3",
+                "E7",
+                "E8"
+              ],
+              "extra_errors": []
+            },
+            "h2.2": {
+              "answer": "full",
+              "evidence": true,
+              "reason": "解释了处理后提交方案、故障后从最后提交位置重读、毒消息可能再次引发故障，并说明提前提交可令消息漏读。",
+              "source_check": "Manual Offset Control 的 E4 明说从 last committed offset 接管并可能重复处理上一批，E5 解释提交可能超前，E8 给出故障重分配，E14 确认重启/再均衡用已提交位置。",
+              "labels": [
+                "E4",
+                "E5",
+                "E8",
+                "E14",
+                "E15"
+              ],
+              "extra_errors": []
+            },
+            "h2.3": {
+              "answer": "full",
+              "evidence": true,
+              "reason": "区分仍持续 poll、进程消失及单次处理拖过 max.poll.interval.ms 三种情况，并说明慢而未崩溃也可能交出分区后重读。",
+              "source_check": "Detecting Consumer Failures 对应 E15、E16 和 E18：持续 poll 留组、超间隔可能离组，延长间隔与再均衡等待有取舍。E4 支持接管后的起点。",
+              "labels": [
+                "E4",
+                "E15",
+                "E16",
+                "E18"
+              ],
+              "extra_errors": []
+            }
+          },
+          "report": "reports/community/holdout/community-so-46356009-candidate.md",
+          "raw": "runs/community/candidate/holdout/community-so-46356009.json"
+        },
+        "baseline": {
+          "task_id": "cda068299a364ed5baff0f79c69ff7d4",
+          "service_revision": "869cc4804cb810492a2049c22dca01a3bf23d2eb",
+          "status": "succeeded",
+          "error": null,
+          "completion": "complete",
+          "report_sha256": "020d4656a14a040eea1b2955c45415c1c0af30b4d51b1f2dad77a2372ea3c002",
+          "model_requests": 9,
+          "tool_calls": 13,
+          "elapsed_ms": 30133,
+          "total_tokens": 76053,
+          "references": 18,
+          "verified_references": 18,
+          "answer": "partial",
+          "evidence": false,
+          "reason": "说清同组分区独占与失败后重新分配，知道提交可能早于处理。没有回答最关键的慢成员在什么条件下留组或被接管；又将未提交记录写成必然重复，混淆重复投递与重复完成处理。",
+          "source_check": "E11、E12 是组成员与分区分配，E7、E8、E9 是自动/手动提交，E16 是外置 offset 示例中的回调。没有引到 Detecting Consumer Failures 的 max.poll.interval.ms，也没有引到 Manual Offset Control 关于上次已提交位置和可能重复的关键段。",
+          "labels": [
+            "E3",
+            "E7",
+            "E8",
+            "E9",
+            "E11",
+            "E12",
+            "E16"
+          ],
+          "extra_errors": [],
+          "points": {
+            "h2.1": {
+              "answer": "partial",
+              "evidence": true,
+              "reason": "解释每个分区只分配给同组一位消费者及其余成员各自分摊；未把这条规则明确应用到提问中的慢成员场景，说明其他人可处理自己分区但不能继续读它仍持有的分区。",
+              "source_check": "E11 的 Consumer Groups and Topic Subscriptions 直接包含 exactly one consumer 和每进程两个分区的例子，结合原帖 E3 足以推出上述区分。",
+              "labels": [
+                "E3",
+                "E10",
+                "E11",
+                "E12"
+              ],
+              "extra_errors": []
+            },
+            "h2.2": {
+              "answer": "partial",
+              "evidence": false,
+              "reason": "知道失败重分配、处理后提交和提前提交的风险，却写成“从未提交的 offset”“未提交部分必然重复”。恢复起点是该组该分区已经提交的位置，未完成处理的记录不能都算重复处理，位置已越过时毒消息也不会必然再来。",
+              "source_check": "原帖 E1、E2、E3 提出疑问；E12 解释重分配，E8、E9 是按分区提交的示例，E16 是回调。所引内容未给出 Kafka 内建提交的恢复点与写后提交前宕机只可能重复的完整推理。",
+              "labels": [
+                "E1",
+                "E2",
+                "E3",
+                "E7",
+                "E8",
+                "E9",
+                "E12",
+                "E16"
+              ],
+              "extra_errors": []
+            },
+            "h2.3": {
+              "answer": "incorrect",
+              "evidence": false,
+              "reason": "报告讨论线程池及 exactly-once，却没有说明持续 poll 与长时间不 poll 对存活、重新分配及慢而致命组合的不同影响。",
+              "source_check": "Kafka 4.1 KafkaConsumer 的 Detecting Consumer Failures 有明确的 max.poll.interval.ms 条件。E3 只是作者的问题，E17、E18、E20 讲多线程，不包含该条件。",
+              "labels": [
+                "E3",
+                "E17",
+                "E18",
+                "E20"
+              ],
+              "extra_errors": []
+            }
+          },
+          "report": "reports/community/holdout/community-so-46356009-baseline.md",
+          "raw": "runs/community/baseline/holdout/community-so-46356009.json"
+        }
+      }
+    },
+    {
+      "id": "community-so-25943274",
+      "track": "community",
+      "split": "holdout",
+      "question": "Docker RUN Command: When To Group Commands, When Not To?",
+      "source_url": "https://stackoverflow.com/q/25943274",
+      "runs": {
+        "baseline": {
+          "task_id": "a13ce5e5cdfd4b96aad0f8c3123da3cd",
+          "service_revision": "869cc4804cb810492a2049c22dca01a3bf23d2eb",
+          "status": "succeeded",
+          "error": null,
+          "completion": "partial",
+          "report_sha256": "fac086ea01293bd35ed410e494796074cb9fd0ad8e5cec871f1c334f568de95c",
+          "model_requests": 14,
+          "tool_calls": 24,
+          "elapsed_ms": 21896,
+          "total_tokens": 92235,
+          "references": 0,
+          "verified_references": 0,
+          "answer": "incorrect",
+          "evidence": false,
+          "reason": "发布内容仅写“目前没有可发布的综合发现”，没有回答何时合并、何时拆开 RUN。",
+          "source_check": "原帖给出分立的 apt-get update 与 install 和合并写法。报告只有目标中的官方链接，没有实际引用摘录。",
+          "labels": [],
+          "extra_errors": [],
+          "points": {
+            "h3.1": {
+              "answer": "incorrect",
+              "evidence": false,
+              "reason": "未说明稳定昂贵的步骤应与频繁变化的步骤按依赖拆开，也未解释上游改动会使后续步骤重建。",
+              "source_check": "Docker Optimize cache usage 的 Order your layers 说明重建顺序；报告没有对应断言或摘录。",
+              "labels": [],
+              "extra_errors": []
+            },
+            "h3.2": {
+              "answer": "incorrect",
+              "evidence": false,
+              "reason": "未讨论题中 apt-get 更新与安装可能复用陈旧索引，也未给出同一 RUN 的条件。",
+              "source_check": "Docker Building best practices 的 apt-get 小节用修改安装列表的实例说明旧索引；包内没有报告引用。",
+              "labels": [],
+              "extra_errors": []
+            },
+            "h3.3": {
+              "answer": "incorrect",
+              "evidence": false,
+              "reason": "未说明镜像层不可变和在同一层清理临时索引的空间收益。",
+              "source_check": "Docker Understanding the image layers 的 Step 2 以及 Building best practices 的 apt-get 清理示例可核对；包内引用摘录为零。",
+              "labels": [],
+              "extra_errors": []
+            }
+          },
+          "report": "reports/community/holdout/community-so-25943274-baseline.md",
+          "raw": "runs/community/baseline/holdout/community-so-25943274.json"
+        },
+        "candidate": {
+          "task_id": "b43975f186294a02bb5c3eae7094911f",
+          "service_revision": "3a96fd8f870053c8e6b5d4736c996fa808dab4ec",
+          "status": "succeeded",
+          "error": null,
+          "completion": "partial",
+          "report_sha256": "fac086ea01293bd35ed410e494796074cb9fd0ad8e5cec871f1c334f568de95c",
+          "model_requests": 15,
+          "tool_calls": 24,
+          "elapsed_ms": 35611,
+          "total_tokens": 122162,
+          "references": 0,
+          "verified_references": 0,
+          "answer": "incorrect",
+          "evidence": false,
+          "reason": "发布内容仅写“目前没有可发布的综合发现”，没有回答何时合并、何时拆开 RUN。",
+          "source_check": "原帖给出分立的 apt-get update 与 install 和合并写法。报告只有目标中的官方链接，没有实际引用摘录。",
+          "labels": [],
+          "extra_errors": [],
+          "points": {
+            "h3.1": {
+              "answer": "incorrect",
+              "evidence": false,
+              "reason": "未说明稳定昂贵的步骤应与频繁变化的步骤按依赖拆开，也未解释上游改动会使后续步骤重建。",
+              "source_check": "Docker Optimize cache usage 的 Order your layers 说明重建顺序；报告没有对应断言或摘录。",
+              "labels": [],
+              "extra_errors": []
+            },
+            "h3.2": {
+              "answer": "incorrect",
+              "evidence": false,
+              "reason": "未讨论题中 apt-get 更新与安装可能复用陈旧索引，也未给出同一 RUN 的条件。",
+              "source_check": "Docker Building best practices 的 apt-get 小节用修改安装列表的实例说明旧索引；包内没有报告引用。",
+              "labels": [],
+              "extra_errors": []
+            },
+            "h3.3": {
+              "answer": "incorrect",
+              "evidence": false,
+              "reason": "未说明镜像层不可变和在同一层清理临时索引的空间收益。",
+              "source_check": "Docker Understanding the image layers 的 Step 2 以及 Building best practices 的 apt-get 清理示例可核对；包内引用摘录为零。",
+              "labels": [],
+              "extra_errors": []
+            }
+          },
+          "report": "reports/community/holdout/community-so-25943274-candidate.md",
+          "raw": "runs/community/candidate/holdout/community-so-25943274.json"
+        }
+      }
+    }
+  ]
+}

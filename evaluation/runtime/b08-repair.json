@@ -1,0 +1,120 @@
+{
+  "provenance": {
+    "case": "b08:research",
+    "revision": "stage2b-release",
+    "task_id": "a5ceb210b3f24a74b5020e15d719d6f2",
+    "description": "Historical published draft and the six original excerpts it cites, with its saved notes."
+  },
+  "question": "核对所选接入草案里 DeepSeek 独立 Search API 的 query 字符数与公开官方规范是否冲突。仅允许查 api-docs.deepseek.com；给出客户端应以什么范围校验以及依据。",
+  "draft": "COMPLETION: partial\n# DeepSeek Search API query 字符数：草案与官方规范核对\n\n## 研究问题与范围\n\n本次核对的问题是：所选本地接入草案（合成接入草案 D-01，未审核）中，DeepSeek 独立 Search API 的 `query` 字符数上限，是否与 api-docs.deepseek.com 的公开官方规范冲突；若不冲突或冲突，客户端应采用的校验范围与依据。本地材料仅该一份草案 [E2]；公开侧仅使用 api-docs.deepseek.com 的中文指南页、中英文 API 参考页。\n\n## 主要发现\n\n- 所选接入草案规定 DeepSeek 独立 Search API 的 query 字符数上限是多少？：草案拟将 query 上限设为 512 个 Unicode 字符，且未列官方来源、未做供应商接口验证。 [E1] [E2]\n- api-docs.deepseek.com 官方规范对 query 字符数/长度有何规定？：官方规定 query 为必填 string，1～128 个 Unicode 字符，不能全为空白；schema 给出 minLength 1、maxLength 128。 [E3] [E13] [E9] [E6]\n- 草案与官方规范是否存在冲突，客户端应如何校验？：草案 512 上限超出官方 128 上限，构成冲突；客户端应按 1～128 个 Unicode 字符且非全空白校验。 [E1] [E3] [E13] [E9] [E6]\n\n## 逐项分析\n\n**草案侧。** 草案正文只写了一句设想：把独立 Search API 的 `query` 上限设为 512 个 Unicode 字符；文件同时自述“未列官方来源，也未做供应商接口验证”，标题亦标为“未审核” [E1] [E2]。因此该数值属于未经核实的设计假设，不是可引用的供应商约束。\n\n**官方侧。** 中文指南的参数表将 `query` 标为 string、必填，说明为“搜索词，1～128 个 Unicode 字符，不能全为空白” [E3]。英文 API 参考对 schema 的描述一致：“Must contain 1 to 128 Unicode characters and cannot be all whitespace” [E13]；对应 schema 条目列出 `minLength: 1` 与 `maxLength: 128` [E9] [E6]。两侧原文相互印证，1128 的上限并非单页笔误。\n\n**客户端校验建议。** 客户端应在发请求前按“1 ≤ 字符数 ≤ 128”做长度校验，长度口径为 Unicode 字符（不是字节数或 UTF-16 码元数），并额外拒绝全空白字符串 [E3] [E13]。草案的 512 只能视为宽松的传输层缓冲阈值，不能作为合法性判断依据；若沿用 512 放行 129～512 字符的请求，属于超出官方约束的输入，其失败风险由客户端承担 [E1] [E6]。\n\n## 冲突与不确定性\n\n存在明确冲突：草案 512 与官方 `maxLength: 128` 不一致 [E1] [E6]。以官方公开规范为准，草案应修订为 128。未核实项：本轮未取得官方对超长 `query` 的具体错误码或报错文案描述，故只能确认约束本身，无法说明违规请求的具体返回形式；也未做真实接口调用验证。此外，草案自述未做供应商验证 [E1]，本地侧不存在可与之对照的第二份已审文档。\n\n## 结论\n\n草案 512 字符的上限与官方规范冲突，上限应为 128 [E1] [E6]。依据为官方指南参数表与 API 参考 schema 的一致表述：`query` 必填，1～128 个 Unicode 字符，不得全为空白 [E3] [E13] [E9] [E6]。客户端应按该范围做前置校验并按官方规范修订草案；超长请求的错误码细节仍有待补证。\n\n## 引用来源\n\n- [E2] search&#45;draft\n- [E1] search&#45;draft\n- [E3] 网页搜索与抓取\n- [E13] api&#45;docs&#46;deepseek&#46;com\n- [E9] api&#45;docs&#46;deepseek&#46;com\n- [E6] api&#45;docs&#46;deepseek&#46;com",
+  "checkpoint": {
+    "notebook": {
+      "version": 2,
+      "notes": [
+        {
+          "subquestion": "所选接入草案规定 DeepSeek 独立 Search API 的 query 字符数上限是多少？",
+          "finding": "草案拟将 query 上限设为 512 个 Unicode 字符，且未列官方来源、未做供应商接口验证。",
+          "gap": "",
+          "conflict": "",
+          "evidence_ids": [
+            "ev:78f6029f5d0d301c70b029af0132f2232d2420576f61d8492d060b41ca42f814",
+            "ev:ffb521f1f86424fe7d307cbcd492aaab1dc4f668e2113804d99ba74a5cc1d4cb"
+          ]
+        },
+        {
+          "subquestion": "api-docs.deepseek.com 官方规范对 query 字符数/长度有何规定？",
+          "finding": "官方规定 query 为必填 string，1～128 个 Unicode 字符，不能全为空白；schema 给出 minLength 1、maxLength 128。",
+          "gap": "",
+          "conflict": "",
+          "evidence_ids": [
+            "web:37b617fffc4e461685a9e97c4adc9c1d:18",
+            "web:3fb1c14b330e427987dafe7a54b666cb:36",
+            "web:01a3d20f3dd94430b7b460b14540ac77:38",
+            "web:01a3d20f3dd94430b7b460b14540ac77:39"
+          ]
+        },
+        {
+          "subquestion": "草案与官方规范是否存在冲突，客户端应如何校验？",
+          "finding": "草案 512 上限超出官方 128 上限，构成冲突；客户端应按 1～128 个 Unicode 字符且非全空白校验。",
+          "gap": "",
+          "conflict": "草案 512 与官方 maxLength 128 不一致，应以官方公开规范为准。",
+          "evidence_ids": [
+            "ev:78f6029f5d0d301c70b029af0132f2232d2420576f61d8492d060b41ca42f814",
+            "web:37b617fffc4e461685a9e97c4adc9c1d:18",
+            "web:3fb1c14b330e427987dafe7a54b666cb:36",
+            "web:01a3d20f3dd94430b7b460b14540ac77:38",
+            "web:01a3d20f3dd94430b7b460b14540ac77:39"
+          ]
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "evidence_id": "ev:ffb521f1f86424fe7d307cbcd492aaab1dc4f668e2113804d99ba74a5cc1d4cb",
+        "label": "E2",
+        "text": "# 合成内部接入草案 D-01 · 未审核",
+        "title": "search-draft",
+        "source_id": "bb8c8ced-fac2-471c-9549-c5c5d606d8e4",
+        "snapshot_id": "sha256:d428149f99a304df37b3a21e1abed7ae02260b9db217476fa077d2fcbdb8274a",
+        "source_kind": "document",
+        "fetched_at": null,
+        "url": null
+      },
+      {
+        "evidence_id": "ev:78f6029f5d0d301c70b029af0132f2232d2420576f61d8492d060b41ca42f814",
+        "label": "E1",
+        "text": "草案拟把 DeepSeek 独立 Search API 的 `query` 上限设为 512 个 Unicode 字符。未列官方来源，也未做供应商接口验证。",
+        "title": "search-draft",
+        "source_id": "bb8c8ced-fac2-471c-9549-c5c5d606d8e4",
+        "snapshot_id": "sha256:d428149f99a304df37b3a21e1abed7ae02260b9db217476fa077d2fcbdb8274a",
+        "source_kind": "document",
+        "fetched_at": null,
+        "url": null
+      },
+      {
+        "evidence_id": "web:37b617fffc4e461685a9e97c4adc9c1d:18",
+        "label": "E3",
+        "text": "字段 | 类型 | 必填 | 默认值 | 说明 \n---|---|---|---|---\nquery | string | 是 | - | 搜索词，1～128 个 Unicode 字符，不能全为空白，支持下方列出的搜索语法。 \ncount | integer | 否 | 10 | 返回条数，1～50。 \nori_question | string | 否 | - | 触发搜索的用户原始问题，1～128 个字符，有助于更好地理解搜索意图，传 null 视为未提供。 \nlocalization | string | 否 | \"\" | 用于优先返回本地化搜索结果的 IP 地址。 \nneed_content | boolean | 否 | false | 是否在 content 中返回网页正文，为 false 时 content 恒为空字符串。",
+        "title": "网页搜索与抓取",
+        "source_id": "web-source:d36d762bee588d621a2230c54937dbdb07971af1d4cab0af803afd994ae174e1",
+        "snapshot_id": "web-snapshot:2aa0531d4ed55936691c84a3b5a4844ac16d89dd119cc512d7fb6ccdf83039d8",
+        "source_kind": "web",
+        "fetched_at": "2026-11-18T12:16:36.006003Z",
+        "url": "https://api-docs.deepseek.com/zh-cn/guides/search/"
+      },
+      {
+        "evidence_id": "web:3fb1c14b330e427987dafe7a54b666cb:36",
+        "label": "E13",
+        "text": "The search query. Supports operators such as `site:`, `-site:`, and quoted phrases. Must contain 1 to 128 Unicode characters and cannot be all whitespace.",
+        "title": "api-docs.deepseek.com",
+        "source_id": "web-source:63be84e5ec6c8d5659503c1f9d8cfcc7d8ba1a5bfb5d20d17126c3622a756592",
+        "snapshot_id": "web-snapshot:299a13b3e2c88df2d1acbef0b1497edbb33a008d23a45e440d51106fa2739c3d",
+        "source_kind": "web",
+        "fetched_at": "2026-11-18T12:16:44.844446Z",
+        "url": "https://api-docs.deepseek.com/api/search.md"
+      },
+      {
+        "evidence_id": "web:01a3d20f3dd94430b7b460b14540ac77:38",
+        "label": "E9",
+        "text": "- `minLength`: `1`",
+        "title": "api-docs.deepseek.com",
+        "source_id": "web-source:28e03e54d87806d6da29d95d2c3f70d88ec6da4b6c26483d51c5475e25be7608",
+        "snapshot_id": "web-snapshot:69fa3c8e9ea83c314dc015858752c534355beafec6ea18363657c54633f275a8",
+        "source_kind": "web",
+        "fetched_at": "2026-11-18T12:16:36.270038Z",
+        "url": "https://api-docs.deepseek.com/zh-cn/api/search.md"
+      },
+      {
+        "evidence_id": "web:01a3d20f3dd94430b7b460b14540ac77:39",
+        "label": "E6",
+        "text": "- `maxLength`: `128`",
+        "title": "api-docs.deepseek.com",
+        "source_id": "web-source:28e03e54d87806d6da29d95d2c3f70d88ec6da4b6c26483d51c5475e25be7608",
+        "snapshot_id": "web-snapshot:69fa3c8e9ea83c314dc015858752c534355beafec6ea18363657c54633f275a8",
+        "source_kind": "web",
+        "fetched_at": "2026-11-18T12:16:36.270038Z",
+        "url": "https://api-docs.deepseek.com/zh-cn/api/search.md"
+      }
+    ]
+  }
+}

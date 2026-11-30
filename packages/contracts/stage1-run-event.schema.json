@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.research-agent.invalid/v1/stage1-run-event.schema.json",
+  "title": "Stage1RunEvent",
+  "description": "A committed task event from the workbench SSE API, with a sequence number local to the task.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["seq", "task_id", "type", "data", "created_at"],
+  "properties": {
+    "seq": {"type": "integer", "minimum": 1},
+    "task_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "type": {"enum": ["progress", "graph.decision", "model.started", "model.completed", "text.delta", "completed", "failed", "cancelled", "interrupted"]},
+    "data": {"type": "object"},
+    "created_at": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {
+    "graph_decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["node", "reason"],
+      "properties": {
+        "node": {"enum": ["restore_checkpoint", "local_first", "compact_context", "final_round", "circuit_breaker", "verify_report", "repair_report"]},
+        "reason": {"enum": ["business_checkpoint", "search_documents_required", "history_size", "checkpoint", "final_round", "repair", "model_limit", "tool_limit", "time_reserve", "circuit_breaker", "consecutive_failures", "same_origin_failures", "issues_found", "passed", "targeted_revision", "revision_unavailable", "previous_partial_retained"]},
+        "diagnostics": {
+          "type": "array", "maxItems": 6,
+          "items": {
+            "type": "object", "required": ["kind"], "additionalProperties": false,
+            "properties": {
+              "kind": {"enum": ["structure", "citation", "number", "coverage"]},
+              "section": {"enum": ["研究问题与范围", "主要发现", "逐项分析", "冲突与不确定性", "结论", "引用来源"]},
+              "labels": {"type": "array", "items": {"type": "string", "pattern": "^E[1-9][0-9]?$"}}
+            }
+          }
+        },
+        "tier": {"type": "integer", "minimum": 1, "maximum": 7},
+        "attempt": {"type": "integer", "minimum": 0, "maximum": 16},
+        "streak": {"type": "integer", "minimum": 0},
+        "origin_failures": {"type": "integer", "minimum": 0},
+        "issue_count": {"type": "integer", "minimum": 0},
+        "repair_count": {"type": "integer", "minimum": 0, "maximum": 1},
+        "origin": {"type": "string", "maxLength": 268}
+      }
+    },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stage"],
+      "properties": {"stage": {"type": "string", "minLength": 1}}
+    },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": {"type": "string", "minLength": 1},
+        "message": {"type": "string", "minLength": 1}
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"type": {"const": "graph.decision"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/graph_decision"}}}},
+    {"if": {"properties": {"type": {"enum": ["progress", "completed"]}}}, "then": {"properties": {"data": {"$ref": "#/$defs/stage"}}}},
+    {"if": {"properties": {"type": {"enum": ["failed", "cancelled", "interrupted"]}}}, "then": {"properties": {"data": {"$ref": "#/$defs/failure"}}}},
+    {"if": {"properties": {"type": {"const": "text.delta"}}}, "then": {"properties": {"data": {"$ref": "run-event.schema.json#/$defs/text_delta"}}}},
+    {"if": {"properties": {"type": {"const": "model.started"}}}, "then": {"properties": {"data": {"$ref": "run-event.schema.json#/$defs/model_started"}}}},
+    {"if": {"properties": {"type": {"const": "model.completed"}}}, "then": {"properties": {"data": {"$ref": "run-event.schema.json#/$defs/model_completed"}}}}
+  ]
+}

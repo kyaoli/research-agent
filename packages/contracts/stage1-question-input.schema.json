@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.research-agent.invalid/v1/stage1-question-input.schema.json",
+  "title": "Stage1QuestionInput",
+  "description": "One bounded retrieval context, sent as JSON over stdin to the fixed Pi Q&A runner. The encoded request has a separate byte limit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["question", "evidence", "deadline_ms"],
+  "properties": {
+    "question": {"type": "string", "minLength": 1, "maxLength": 500, "pattern": "\\S"},
+    "deadline_ms": {"type": "integer", "minimum": 1, "maximum": 300000},
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "text"],
+        "properties": {
+          "label": {"type": "string", "pattern": "^E[1-8]$"},
+          "text": {"type": "string", "minLength": 1, "maxLength": 1200, "pattern": "\\S"}
+        }
+      }
+    }
+  }
+}

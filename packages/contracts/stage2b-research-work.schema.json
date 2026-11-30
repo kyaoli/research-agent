@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.research-agent.invalid/v1/stage2b-research-work.schema.json",
+  "title": "Stage2BResearchWork",
+  "description": "GET /api/tasks/{task_id}/research. A task may have a partial report after failure or interruption, or a null report while running or after cancellation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["goal", "scope", "version", "notes", "evidence", "report"],
+  "properties": {
+    "goal": {"$ref": "stage2b-question-input.schema.json#/properties/question"},
+    "scope": {"$ref": "#/$defs/scope"},
+    "version": {"type": "integer", "minimum": 0},
+    "notes": {"type": "array", "maxItems": 24, "items": {"$ref": "#/$defs/note"}},
+    "evidence": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/citation"}},
+    "report": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/report"}]}
+  },
+  "$defs": {
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document_ids", "allow_web", "web_domains", "web_date_from", "web_date_to"],
+      "properties": {
+        "document_ids": {"type": "array", "items": {"$ref": "stage2b-question-input.schema.json#/$defs/id"}},
+        "allow_web": {"type": "boolean"},
+        "web_domains": {"$ref": "stage2b-question-input.schema.json#/$defs/domains"},
+        "web_date_from": {"$ref": "stage2b-question-input.schema.json#/$defs/date"},
+        "web_date_to": {"$ref": "stage2b-question-input.schema.json#/$defs/date"}
+      }
+    },
+    "note": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subquestion", "finding", "gap", "conflict", "evidence_ids"],
+      "properties": {
+        "subquestion": {"type": "string", "minLength": 1, "maxLength": 200},
+        "finding": {"type": "string", "maxLength": 1000},
+        "gap": {"type": "string", "maxLength": 600},
+        "conflict": {"type": "string", "maxLength": 600},
+        "evidence_ids": {"$ref": "run-event.schema.json#/$defs/evidence_ids", "uniqueItems": true, "maxItems": 8}
+      }
+    },
+    "citation": {"$ref": "stage2a-answer-result.schema.json#/$defs/citation"},
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["completion", "reason", "markdown", "citations"],
+      "properties": {
+        "completion": {"enum": ["complete", "partial"]},
+        "reason": {"type": ["string", "null"]},
+        "markdown": {"type": "string", "minLength": 1},
+        "citations": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/citation"}}
+      }
+    }
+  }
+}

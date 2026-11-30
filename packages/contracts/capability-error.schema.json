@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.research-agent.invalid/v1/capability-error.schema.json",
+  "title": "CapabilityError",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "error"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "retryable"],
+      "properties": {
+        "code": {
+          "enum": ["UNAUTHORIZED", "INVALID_ARGUMENT", "OUT_OF_SCOPE", "TIMEOUT", "SOURCE_UNAVAILABLE", "NOT_FOUND", "METHOD_NOT_ALLOWED"]
+        },
+        "message": {"type": "string", "minLength": 1, "maxLength": 200},
+        "retryable": {"type": "boolean"}
+      }
+    }
+  }
+}

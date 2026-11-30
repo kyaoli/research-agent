@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.research-agent.invalid/v1/stage2a-answer-result.schema.json",
+  "title": "Stage2AAnswerResult",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["answer", "citations", "refused", "degraded", "timings", "usage", "mode", "model_requests", "tool_calls"],
+  "properties": {
+    "answer": {"type": "string", "minLength": 1},
+    "citations": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/citation"}},
+    "refused": {"type": "boolean"},
+    "degraded": {"type": "boolean"},
+    "timings": {"$ref": "stage1-answer-result.schema.json#/properties/timings"},
+    "usage": {"$ref": "stage1-answer-result.schema.json#/properties/usage"},
+    "mode": {"const": "agent"},
+    "model_requests": {"type": "integer", "minimum": 1, "maximum": 6},
+    "tool_calls": {"type": "integer", "minimum": 0, "maximum": 12}
+  },
+  "if": {"properties": {"refused": {"const": true}}},
+  "then": {"properties": {"citations": {"maxItems": 0}}},
+  "else": {"properties": {"citations": {"minItems": 1}}},
+  "$defs": {
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "evidence_id", "source_kind", "source_id", "snapshot_id", "document_id", "filename", "title", "text", "locators", "file_url", "url", "fetched_at"],
+      "properties": {
+        "label": {"$ref": "stage2a-tool-observation.schema.json#/$defs/label"},
+        "evidence_id": {"$ref": "evidence.schema.json#/$defs/id"},
+        "source_kind": {"enum": ["document", "web"]},
+        "source_id": {"$ref": "evidence.schema.json#/$defs/id"},
+        "snapshot_id": {"$ref": "evidence.schema.json#/$defs/id"},
+        "document_id": {"type": ["string", "null"]},
+        "filename": {"type": "string", "minLength": 1, "maxLength": 256},
+        "title": {"type": "string", "minLength": 1, "maxLength": 256},
+        "text": {"type": "string", "minLength": 1, "maxLength": 900},
+        "locators": {"type": "array", "maxItems": 16, "items": {"$ref": "evidence.schema.json#/$defs/locator"}},
+        "file_url": {"type": ["string", "null"], "pattern": "^/api/documents/[A-Za-z0-9_-]+/file$"},
+        "url": {"type": ["string", "null"], "format": "uri"},
+        "fetched_at": {"type": ["string", "null"], "format": "date-time"},
+        "published_at": {"type": ["string", "null"], "format": "date-time"}
+      }
+    }
+  }
+}

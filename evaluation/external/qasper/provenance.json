@@ -1,0 +1,41 @@
+{
+  "name": "QASPER",
+  "release": "0.3",
+  "official_split": "dev",
+  "publisher": "Allen Institute for AI",
+  "dataset_card": "https://huggingface.co/datasets/allenai/qasper/blob/fdc9d8214fbab5dd782958601db4d678e6934a54/README.md",
+  "publisher_checksums": "https://huggingface.co/datasets/allenai/qasper/blob/fdc9d8214fbab5dd782958601db4d678e6934a54/dataset_infos.json",
+  "paper": "https://aclanthology.org/2021.naacl-main.365/",
+  "data_license": "CC-BY-4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "archive_url": "https://qasper-dataset.s3.us-west-2.amazonaws.com/qasper-train-dev-v0.3.tgz",
+  "archive_sha256": "a28fdf966db827bcee3d873107d6b6669864fb7ca8fbf73a192f5e39191bdb5a",
+  "archive_bytes": 10835856,
+  "member": "qasper-dev-v0.3.json",
+  "member_sha256": "2ae7ee62a65b1c4225791c70de80c2aad4e8998cf1fd4f09a53103db4f21af93",
+  "member_bytes": 11398686,
+  "checked_on": "2026-11-22",
+  "paper_license_note": "Dataset license and current arXiv posting license are recorded separately. The QASPER release does not specify a per-paper arXiv revision.",
+  "splits": {
+    "diagnostic": {
+      "cases": "diagnostic/cases.json",
+      "cases_sha256": "283fd75637f9893565dac0becdae3e0384925136241ae28cf101a2fef5827d2c",
+      "gold": "diagnostic/gold.json",
+      "gold_sha256": "f7eba120ec6dc9e65d745e027172f2d0efe49a990a96206c0d6ddb259abfb094",
+      "paper_attribution": "diagnostic/paper-sources.json",
+      "papers": 4,
+      "questions": 4,
+      "answer_annotations": 8
+    },
+    "holdout": {
+      "cases": "holdout/cases.json",
+      "cases_sha256": "c2d1eac1ffa57fc66feda8680028bc9752db5c199becb2772e8a28e0c2057c8a",
+      "gold": "holdout/gold.json",
+      "gold_sha256": "52a61de0de7113fddcdd1be31447eaf35dbae97b313ca064b616cad84a890f05",
+      "paper_attribution": "holdout/paper-sources.json",
+      "papers": 4,
+      "questions": 4,
+      "answer_annotations": 8
+    }
+  }
+}

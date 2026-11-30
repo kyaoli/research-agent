@@ -1,0 +1,7 @@
+*.pdf binary
+*.docx binary
+# Preserve the byte hashes of original public posts and published reports.
+evaluation/external/community/*/questions/*.md -text -whitespace
+evaluation/external/reports/**/*.md -text -whitespace
+examples/asyncio-cancellation/question.md -text -whitespace
+examples/asyncio-cancellation/report.md -text -whitespace

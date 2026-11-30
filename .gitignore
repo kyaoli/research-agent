@@ -1,0 +1,33 @@
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Existing reference checkouts and experience deployments
+/reference/
+/runtime/
+
+# Runtime documents, models, reports and logs
+/data/
+/artifacts/
+/logs/
+*.log
+
+# Dependencies and generated outputs
+.venv/
+venv/
+node_modules/
+dist/
+build/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+coverage/
+.DS_Store

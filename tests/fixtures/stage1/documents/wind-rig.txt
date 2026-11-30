@@ -1,0 +1,5 @@
+Wind tunnel rig verification
+
+The target wind speed is 14 meters per second.
+
+The propeller diameter is 68 centimeters.

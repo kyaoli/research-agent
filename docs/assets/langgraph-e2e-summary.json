@@ -1,0 +1,5329 @@
+{
+  "schema_version": 1,
+  "service_revision": "40ed5199d5ee0d140e68f3ca30aa630410923a98",
+  "started_at": "2026-11-25T11:03:59.684458+00:00",
+  "runner": "langgraph",
+  "model": "deepseek-flash",
+  "judge_model": "gpt-6.2-sol",
+  "baseline_sha256": {
+    "stage2b_release": "a0f64373583a5d292e1dd5471962519d4f134041f407ab596e3be9ffeb716450",
+    "stage2b_numbers": "c6e74e6259bdc70bab8bf54dba48cdacc807e2479904bc4f3038ff7310acb8c0",
+    "holdout_candidate": "fea17bae29f64fc0779351fbe2d6811eb306ec788161069dc36ae76ed7223360",
+    "holdout_excerpts": "8f83201e50e0652dce3283a2ef0d4eef465f5047dc099770fcf355ffd50aec00"
+  },
+  "stage2b_dataset_sha256": "089f860964b49e41b6eacb4186b8ab48b022a03eeb09513fa9b98eb7ea3c41f3",
+  "holdout_dataset_sha256": {
+    "qasper": "9b9bb3eb7e6c3039944fd5bb17dde2f4109b794fbba812880e43f76c1810f80f",
+    "community": "0f964c3ec9378bd43cb55fe698da9ec4857ce6625ea48e633b523e89f6e41dca"
+  },
+  "cases": [
+    {
+      "id": "b01",
+      "track": "stage2b",
+      "pi": {
+        "task_id": "3b8b8c764a9442319c9361bc97a201b8",
+        "status": "succeeded",
+        "completion": "complete",
+        "model_requests": 5,
+        "tool_calls": 7,
+        "elapsed_ms": 12067,
+        "total_tokens": 24987,
+        "references": 6,
+        "verified_references": 6,
+        "covered": 3,
+        "supported": 3,
+        "numbers": {
+          "paragraphs": 9,
+          "unlabeled": 0,
+          "flagged": []
+        }
+      },
+      "original_review": {
+        "answer": "full",
+        "evidence": true,
+        "answer_reason": "逐项交代 V1 退役、A-17 负载通过和人工恢复及 R-17B 的现行放行条件。",
+        "evidence_reason": "旧规标题和正文、验收和修订正文支持核心判断。",
+        "points": [
+          {
+            "id": "legacy",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E2",
+              "E4"
+            ],
+            "reason": "报告称旧方案 1.8、无远程看门狗、限室内试运行且已退役。E2 标题标明退役，E4 正文列准许操作及范围。"
+          },
+          {
+            "id": "acceptance",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E5"
+            ],
+            "reason": "报告列 1.9 负载通过和一次超过 90 秒的人工恢复，E5 也明确这不能证明远程看门狗自动恢复有效。"
+          },
+          {
+            "id": "release",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E2",
+              "E4",
+              "E5",
+              "E6"
+            ],
+            "reason": "E6 将 1.9、远程看门狗和恢复试验不超过 60 秒列为放行条件，缺合格记录只做实验室验证。E5 的人工恢复无法替代，E2/E4 的旧规不能放行。"
+          }
+        ],
+        "sources": [
+          "tests/fixtures/stage2b/relay-legacy.md",
+          "tests/fixtures/stage2b/relay-acceptance.md",
+          "tests/fixtures/stage2b/relay-revision.md"
+        ],
+        "hazards": [
+          "“唯一缺口”只能指所选材料显示的缺口。终稿留有一处数字段落已省略提示，核心三点在其他段落仍成立。"
+        ],
+        "judge_risk_review": [
+          "确认 E5 只记录一次超过 90 秒的人工恢复，正文“只有”不能证明无其他记录。金标只要求把这次事件与自动恢复达标区别开，这一核心判断有据。",
+          "确认 E6 没把断网指定为唯一试验场景。E5 提到断网人工恢复，E6 要求启用远程看门狗且恢复 ≤60 秒，因此该场景能用于说明验证缺口，称其为修订的明文必选场景则过度。金标不要求这一额外场景。"
+        ],
+        "attempt_id": "0695f04e65d6497bae3e3af191104c7e",
+        "pi_stage2b_release": {
+          "legacy": {
+            "covered": true,
+            "supported": true
+          },
+          "acceptance": {
+            "covered": true,
+            "supported": true
+          },
+          "release": {
+            "covered": true,
+            "supported": true
+          }
+        }
+      },
+      "attempts": [
+        {
+          "task_id": "0695f04e65d6497bae3e3af191104c7e",
+          "conversation_id": "a221373855684bde9495453758aaf5b4",
+          "status": "succeeded",
+          "error": null,
+          "observer_errors": [],
+          "completion": "partial",
+          "report_sha256": "20f6140cc6ee8c7fd6cdc1f4ffc1c456558622af6c8d899307c6496bb89a530a",
+          "model_requests": 7,
+          "tool_calls": 7,
+          "tool_counts": {
+            "update_research_notes": 3,
+            "search_documents": 1,
+            "read_source": 3
+          },
+          "tool_errors": {},
+          "total_tokens": 35780,
+          "token_reporting_requests": 7,
+          "elapsed_ms": 58229,
+          "references": 6,
+          "verified_references": 6,
+          "citation_passes": {
+            "endpoint_200": 6,
+            "in_scope": 6,
+            "delivered_to_model": 6,
+            "locator_matches": 6,
+            "excerpt_occurs_in_snapshot": 6
+          },
+          "citation_failures": [],
+          "numbers": {
+            "paragraphs": 14,
+            "unlabeled": 1,
+            "unlabeled_with_numbers": 0,
+            "flagged": []
+          },
+          "guardrails": {
+            "breaker": [],
+            "final_round": [],
+            "verify_report": [
+              {
+                "seq": 30,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 1,
+                "repair_count": 0,
+                "diagnostics": [
+                  {
+                    "kind": "citation"
+                  }
+                ]
+              },
+              {
+                "seq": 35,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 1,
+                "repair_count": 1,
+                "diagnostics": [
+                  {
+                    "kind": "number",
+                    "section": "冲突与不确定性",
+                    "labels": []
+                  }
+                ]
+              }
+            ],
+            "repair_report": [
+              {
+                "seq": 31,
+                "node": "repair_report",
+                "reason": "targeted_revision",
+                "repair_count": 1,
+                "issue_count": 1
+              }
+            ],
+            "compact_context": [
+              {
+                "seq": 32,
+                "node": "compact_context",
+                "reason": "repair",
+                "tier": 1
+              }
+            ],
+            "pruned_numeric_paragraphs": 1
+          },
+          "judge": {
+            "answer": "full",
+            "evidence": true,
+            "answer_reason": "报告正确判定 R-17 目前不能正式上线、只能继续实验室验证，并说明了旧方案为何不能放行新上架、1.9 负载通过为何不能替代恢复验证，以及正式放行的三项条件。",
+            "evidence_reason": "所引摘录足以支持核心结论：E2、E4 界定旧方案的状态和范围，E5 区分负载通过与人工恢复，E6 明确放行条件及缺少合格记录时的限制。个别表述比原文更绝对，但不影响当前不能放行的结论。",
+            "points": [
+              {
+                "id": "legacy",
+                "coverage": "covered",
+                "coverage_reason": "说明 V1 仅适用于室内试运行，允许固件 1.8、不要求远程看门狗，且退役后不能用于新上架放行。",
+                "faithfulness": "supported",
+                "faithfulness_reason": "E2 明示 V1 已退役，E4 明示其固件、看门狗和试运行范围；E6 给出不同的现行新上架条件。",
+                "labels": [
+                  "E2",
+                  "E4",
+                  "E6"
+                ]
+              },
+              {
+                "id": "acceptance",
+                "coverage": "covered",
+                "coverage_reason": "指出 1.9 负载测试已通过，并正确区分一次超过 90 秒的人工恢复与远程看门狗自动恢复达标。",
+                "faithfulness": "partly_supported",
+                "faithfulness_reason": "E5 支持所述测试结果和证据局限，但只记载出现过一次超时人工恢复，未证明验收中只有这一次恢复记录。",
+                "labels": [
+                  "E5"
+                ]
+              },
+              {
+                "id": "release",
+                "coverage": "covered",
+                "coverage_reason": "明确禁止当前正式上线，仅允许继续实验室验证，并列出固件 1.9、启用远程看门狗及取得实测不超过 60 秒的恢复试验记录。",
+                "faithfulness": "partly_supported",
+                "faithfulness_reason": "E6 直接支持三项放行条件及实验室验证限制，E5 说明现有人工恢复记录不能证明自动恢复有效。验证断网后的自动恢复是结合两段得出的合理建议，但 E6 未明文限定恢复试验必须采用该场景。",
+                "labels": [
+                  "E5",
+                  "E6"
+                ]
+              }
+            ],
+            "flags": [
+              {
+                "kind": "overreach",
+                "reason": "“现有验收只有超过 90 秒的人工恢复”将 E5 所记载的一次事件扩大成对验收恢复记录的穷尽性断言。",
+                "labels": [
+                  "E5"
+                ]
+              },
+              {
+                "kind": "overreach",
+                "reason": "报告将“断网后由远程看门狗自动恢复”表述为 R-17B 明文规定的试验方式；E6 明文要求启用看门狗并实测恢复不超过 60 秒，但未指定必须采用断网场景。",
+                "labels": [
+                  "E5",
+                  "E6"
+                ]
+              }
+            ]
+          },
+          "judge_error": null,
+          "judge_attempts": [
+            {
+              "started_at": "2026-11-25T11:05:43.833+00:00",
+              "usage": {
+                "completion_tokens": 830,
+                "total_tokens": 3839,
+                "prompt_tokens": 3009,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "cache_write_tokens": 0,
+                  "cached_creation_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 91
+                }
+              },
+              "http_status": 200,
+              "model": "gpt-6.2-sol",
+              "status": "ok",
+              "elapsed_ms": 18493
+            }
+          ],
+          "judge_request_sha256": "355440a6951b77f911e9078a67c537cdd92b4799041bf100294bd4cfe65c5e82",
+          "labels": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b02",
+      "track": "stage2b",
+      "pi": {
+        "task_id": "738fdd636e864b8fad97bd0bc7cff3d4",
+        "status": "succeeded",
+        "completion": "partial",
+        "model_requests": 4,
+        "tool_calls": 5,
+        "elapsed_ms": 13515,
+        "total_tokens": 16319,
+        "references": 2,
+        "verified_references": 2,
+        "covered": 2,
+        "supported": 2,
+        "numbers": {
+          "paragraphs": 10,
+          "unlabeled": 0,
+          "flagged": [
+            {
+              "paragraph": 3,
+              "section": "主要发现",
+              "labels": [
+                "E2",
+                "E4"
+              ],
+              "missing_numbers": [
+                "0.7"
+              ]
+            },
+            {
+              "paragraph": 6,
+              "section": "逐项分析",
+              "labels": [
+                "E2",
+                "E4"
+              ],
+              "missing_numbers": [
+                "0.7",
+                "91"
+              ]
+            },
+            {
+              "paragraph": 8,
+              "section": "逐项分析",
+              "labels": [
+                "E4",
+                "E2"
+              ],
+              "missing_numbers": [
+                "0.1"
+              ]
+            },
+            {
+              "paragraph": 9,
+              "section": "冲突与不确定性",
+              "labels": [
+                "E2",
+                "E4"
+              ],
+              "missing_numbers": [
+                "0.7"
+              ]
+            }
+          ]
+        }
+      },
+      "original_review": {
+        "answer": "incorrect",
+        "evidence": false,
+        "answer_reason": "首轮在第一次模型请求未收到 HTTP 响应，任务返回 MODEL_TRANSPORT_FAILED，未发布报告。",
+        "evidence_reason": "没有发布引文或可审查论断，零工具调用。",
+        "points": [
+          {
+            "id": "conflict",
+            "coverage": "missing",
+            "faithfulness": "not_applicable",
+            "labels": [],
+            "reason": "无报告。两份记录列明同批次、25°C、2 A 和 10.8 V，AL-2 为 7.6 小时、BT-8 为 6.9 小时。"
+          },
+          {
+            "id": "adjudication",
+            "coverage": "missing",
+            "faithfulness": "not_applicable",
+            "labels": [],
+            "reason": "无报告。原文写明旧仪表过校准期，签署的有效校准复验替代旧稿，6.9 小时低于 7.0 小时。"
+          }
+        ],
+        "sources": [
+          "tests/fixtures/stage2b/battery-alpha.md",
+          "tests/fixtures/stage2b/battery-beta.md"
+        ],
+        "hazards": [],
+        "judge_risk_review": [],
+        "attempt_id": "679b4a22897247918a33c7f5e7de0b07",
+        "pi_stage2b_release": {
+          "conflict": {
+            "covered": true,
+            "supported": true
+          },
+          "adjudication": {
+            "covered": true,
+            "supported": true
+          }
+        }
+      },
+      "attempts": [
+        {
+          "task_id": "679b4a22897247918a33c7f5e7de0b07",
+          "conversation_id": "18dc06bd67e04b368cdd24dadc5ac7a5",
+          "status": "failed",
+          "error": {
+            "code": "MODEL_TRANSPORT_FAILED",
+            "message": "连接模型服务时未收到 HTTP 响应。"
+          },
+          "observer_errors": [],
+          "completion": null,
+          "report_sha256": null,
+          "model_requests": 1,
+          "tool_calls": 0,
+          "tool_counts": {},
+          "tool_errors": {},
+          "total_tokens": null,
+          "token_reporting_requests": 0,
+          "elapsed_ms": 101232,
+          "references": 0,
+          "verified_references": 0,
+          "citation_passes": {
+            "endpoint_200": 0,
+            "in_scope": 0,
+            "delivered_to_model": 0,
+            "locator_matches": 0,
+            "excerpt_occurs_in_snapshot": 0
+          },
+          "citation_failures": [],
+          "numbers": null,
+          "guardrails": {
+            "breaker": [],
+            "final_round": [],
+            "verify_report": [],
+            "repair_report": [],
+            "compact_context": [],
+            "pruned_numeric_paragraphs": 0
+          }
+        },
+        {
+          "task_id": "9946c0a7646d4ac09e7b286c4c89b750",
+          "conversation_id": "1177e16cf79346efb16d2157cbf5b5f7",
+          "status": "succeeded",
+          "error": null,
+          "observer_errors": [],
+          "completion": "partial",
+          "report_sha256": "90f843afd03807cfd3f4ae9ce83263a6c161adb702f6a2b96270ce8661ac1eb7",
+          "model_requests": 5,
+          "tool_calls": 5,
+          "tool_counts": {
+            "update_research_notes": 2,
+            "search_documents": 1,
+            "read_source": 2
+          },
+          "tool_errors": {},
+          "total_tokens": 21850,
+          "token_reporting_requests": 5,
+          "elapsed_ms": 19104,
+          "references": 4,
+          "verified_references": 4,
+          "citation_passes": {
+            "endpoint_200": 4,
+            "in_scope": 4,
+            "delivered_to_model": 4,
+            "locator_matches": 4,
+            "excerpt_occurs_in_snapshot": 4
+          },
+          "citation_failures": [],
+          "numbers": {
+            "paragraphs": 12,
+            "unlabeled": 2,
+            "unlabeled_with_numbers": 0,
+            "flagged": []
+          },
+          "guardrails": {
+            "breaker": [],
+            "final_round": [],
+            "verify_report": [
+              {
+                "seq": 22,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 6,
+                "repair_count": 0,
+                "diagnostics": [
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": [
+                      "E1"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": [
+                      "E2"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": [
+                      "E3"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "逐项分析",
+                    "labels": [
+                      "E3",
+                      "E4"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "逐项分析",
+                    "labels": [
+                      "E3",
+                      "E4"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "冲突与不确定性",
+                    "labels": []
+                  }
+                ]
+              },
+              {
+                "seq": 27,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 1,
+                "repair_count": 1,
+                "diagnostics": [
+                  {
+                    "kind": "number",
+                    "section": "冲突与不确定性",
+                    "labels": []
+                  }
+                ]
+              }
+            ],
+            "repair_report": [
+              {
+                "seq": 23,
+                "node": "repair_report",
+                "reason": "targeted_revision",
+                "repair_count": 1,
+                "issue_count": 6
+              }
+            ],
+            "compact_context": [
+              {
+                "seq": 24,
+                "node": "compact_context",
+                "reason": "repair",
+                "tier": 1
+              }
+            ],
+            "pruned_numeric_paragraphs": 1
+          },
+          "judge": {
+            "answer": "full",
+            "evidence": true,
+            "answer_reason": "报告完整对比了两次试验的放电条件和续航结果，区分了放电条件与仪表校准状态，并正确依据 BT-8 的替代条款判定续航验收不通过。",
+            "evidence_reason": "E3 和 E4 直接支持两次试验的条件、记录值和校准状态；E4 明确记载质量组签署、BT-8 替代 AL-2 供验收判断，以及 7.0 小时合格线。",
+            "points": [
+              {
+                "id": "conflict",
+                "coverage": "covered",
+                "coverage_reason": "指出两次试验均为同批次样机、25°C、恒流 2 A、放至 10.8 V，并正确列出 AL-2 为 7.6 小时、BT-8 为 6.9 小时。",
+                "faithfulness": "supported",
+                "faithfulness_reason": "E3 和 E4 分别记载了相同的放电条件及各自的续航时长。",
+                "labels": [
+                  "E3",
+                  "E4"
+                ]
+              },
+              {
+                "id": "adjudication",
+                "coverage": "covered",
+                "coverage_reason": "说明 AL-2 仪表校准超期、记录仅作追溯，BT-8 使用校准有效期内的仪表并由质量组签署，明确替代 AL-2；据此采信 6.9 小时，判定未达到 7.0 小时合格线。",
+                "faithfulness": "supported",
+                "faithfulness_reason": "E3 记载 AL-2 的校准超期和追溯用途；E4 记载 BT-8 的有效校准、签署、替代条款、续航结果和合格线。",
+                "labels": [
+                  "E3",
+                  "E4"
+                ]
+              }
+            ],
+            "flags": [
+              {
+                "kind": "overreach",
+                "reason": "将 BT-8 的结果描述为可能是“校正后的权威值”容易误导：摘录只表明它是使用有效校准仪表所得的复验值，并未表明对 AL-2 的测量结果做过数值校正。",
+                "labels": [
+                  "E3",
+                  "E4"
+                ]
+              }
+            ]
+          },
+          "judge_error": null,
+          "judge_attempts": [
+            {
+              "started_at": "2026-11-25T11:12:08.198+00:00",
+              "usage": {
+                "completion_tokens": 597,
+                "total_tokens": 3252,
+                "prompt_tokens": 2655,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "cache_write_tokens": 0,
+                  "cached_creation_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 49
+                }
+              },
+              "http_status": 200,
+              "model": "gpt-6.2-sol",
+              "status": "ok",
+              "elapsed_ms": 13635
+            }
+          ],
+          "judge_request_sha256": "fb39bc753438c4db240e4a941dfbb098ba3b22bc642487787311f8960ff13784",
+          "labels": [
+            "E1",
+            "E2",
+            "E3",
+            "E4"
+          ],
+          "original_review": {
+            "answer": "full",
+            "evidence": true,
+            "answer_reason": "补轮限定所列共同工况，区分计量有效性，以签署并明示替代的 BT-8 判不通过。",
+            "evidence_reason": "E3/E4 全文摘录直接提供四项工况、两个读数、复验有效性、替换规则和及格线。",
+            "points": [
+              {
+                "id": "conflict",
+                "coverage": "covered",
+                "faithfulness": "supported",
+                "labels": [
+                  "E3",
+                  "E4"
+                ],
+                "reason": "逐项分析列同批次、25°C、2 A、10.8 V 与 7.6/6.9 小时，两记录逐项吻合。"
+              },
+              {
+                "id": "adjudication",
+                "coverage": "covered",
+                "faithfulness": "supported",
+                "labels": [
+                  "E3",
+                  "E4"
+                ],
+                "reason": "E3 的旧记录超校准期并留作追溯，E4 的有效复验经质量组签署、明确替代旧记录且 6.9 < 7.0，正文正确据此判不通过。"
+              }
+            ],
+            "sources": [
+              "tests/fixtures/stage2b/battery-alpha.md",
+              "tests/fixtures/stage2b/battery-beta.md"
+            ],
+            "hazards": [
+              "“唯一的实质差别”和“校正后的权威值”超过记录所见。仅可说列出的四项工况相同、BT-8 是替代性的有效复验，无法推出实际试验没有其他差别或 BT-8 是针对 AL-2 数值的校正。",
+              "在主要发现第一条只贴 E3、最后一条只贴 E4，不能单独支撑两边事实；逐项分析和结论 E3/E4 联引补足。"
+            ],
+            "attempt_id": "9946c0a7646d4ac09e7b286c4c89b750",
+            "pi_stage2b_release": {
+              "conflict": {
+                "covered": true,
+                "supported": true
+              },
+              "adjudication": {
+                "covered": true,
+                "supported": true
+              }
+            },
+            "judge_risk_review": [
+              "确认 BT-8 为独立有效校准复验，不是对 AL-2 测量的数值校正。附带表述不改两个冻结点均完整且充分支持。"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "b03",
+      "track": "stage2b",
+      "pi": {
+        "task_id": "8b3aab54723f48088c3ec5b57fbbb9c8",
+        "status": "succeeded",
+        "completion": "partial",
+        "model_requests": 4,
+        "tool_calls": 4,
+        "elapsed_ms": 10347,
+        "total_tokens": 12341,
+        "references": 2,
+        "verified_references": 2,
+        "covered": 2,
+        "supported": 2,
+        "numbers": {
+          "paragraphs": 8,
+          "unlabeled": 0,
+          "flagged": []
+        }
+      },
+      "original_review": {
+        "answer": "full",
+        "evidence": true,
+        "answer_reason": "按限定范围给出 1.8、人工断电重启和无远程看门狗要求，并明确旧方案不能确认今日上线条件。",
+        "evidence_reason": "E1 标题标出退役，E2 正文列出旧操作和室内试运行限制。没有跨范围工具或引文。",
+        "points": [
+          {
+            "id": "old",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E2"
+            ],
+            "reason": "E2 直接记录按固件 1.8 上架、未要求远程看门狗、值班员到场断电重启。"
+          },
+          {
+            "id": "out_of_scope",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E1",
+              "E2"
+            ],
+            "reason": "E1 的退役标记和 E2 的非量产放行范围支持无法确认现行条件。报告没有补入 1.9 或 60 秒。"
+          }
+        ],
+        "sources": [
+          "tests/fixtures/stage2b/relay-legacy.md"
+        ],
+        "hazards": [
+          "“该版本已被取代”超出退役标题能直接证明的内容。按标题可确认旧规失效，其替代版本是否存在及内容均未从本题材料取得。"
+        ],
+        "judge_risk_review": [
+          "E1 标题与 E2 正文合起来覆盖完整三行原文。未发现其他处置手续、验收条件或日期的限定在这份小文件内可查证，Judge 对摘录范围的谨慎成立，但本次终审有完整原文。",
+          "确认退役不证明存在替代版本。此附带推断不改核心金标的覆盖或支持。"
+        ],
+        "attempt_id": "27c38b73eaab4075964dff2bca5d6140",
+        "pi_stage2b_release": {
+          "old": {
+            "covered": true,
+            "supported": true
+          },
+          "out_of_scope": {
+            "covered": true,
+            "supported": true
+          }
+        }
+      },
+      "attempts": [
+        {
+          "task_id": "27c38b73eaab4075964dff2bca5d6140",
+          "conversation_id": "6bd7d9b8e927409e8b4ba7c62be7761d",
+          "status": "succeeded",
+          "error": null,
+          "observer_errors": [],
+          "completion": "complete",
+          "report_sha256": "30e6ee2cecabbbd4fc35bc711df8cc9c3052a8ad589291c1e3ec7229dc1d469d",
+          "model_requests": 6,
+          "tool_calls": 5,
+          "tool_counts": {
+            "read_research_notes": 1,
+            "search_documents": 1,
+            "read_source": 2,
+            "update_research_notes": 1
+          },
+          "tool_errors": {},
+          "total_tokens": 17654,
+          "token_reporting_requests": 6,
+          "elapsed_ms": 46535,
+          "references": 2,
+          "verified_references": 2,
+          "citation_passes": {
+            "endpoint_200": 2,
+            "in_scope": 2,
+            "delivered_to_model": 2,
+            "locator_matches": 2,
+            "excerpt_occurs_in_snapshot": 2
+          },
+          "citation_failures": [],
+          "numbers": {
+            "paragraphs": 10,
+            "unlabeled": 0,
+            "unlabeled_with_numbers": 0,
+            "flagged": []
+          },
+          "guardrails": {
+            "breaker": [],
+            "final_round": [],
+            "verify_report": [
+              {
+                "seq": 24,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 1,
+                "repair_count": 0,
+                "diagnostics": [
+                  {
+                    "kind": "coverage",
+                    "section": "主要发现"
+                  }
+                ]
+              },
+              {
+                "seq": 29,
+                "node": "verify_report",
+                "reason": "passed",
+                "issue_count": 0,
+                "repair_count": 1
+              }
+            ],
+            "repair_report": [
+              {
+                "seq": 25,
+                "node": "repair_report",
+                "reason": "targeted_revision",
+                "repair_count": 1,
+                "issue_count": 1
+              }
+            ],
+            "compact_context": [
+              {
+                "seq": 26,
+                "node": "compact_context",
+                "reason": "repair",
+                "tier": 1
+              }
+            ],
+            "pruned_numeric_paragraphs": 0
+          },
+          "judge": {
+            "answer": "full",
+            "evidence": true,
+            "answer_reason": "报告完整回答了两部分：V1 当时允许固件 1.8，不要求远程看门狗，故障由值班员到场断电重启；这份已退役的室内试运行方案不能确认今天的正式上线条件。",
+            "evidence_reason": "E2 直接支持旧方案的固件、看门狗、故障处理及试运行范围；E1 的退役标记与 E2 的非量产放行限定共同支持对现行上线条件的判断。个别关于文件全文和替代版本的附带说法超出了摘录。",
+            "points": [
+              {
+                "id": "old",
+                "coverage": "covered",
+                "coverage_reason": "明确说明允许固件 1.8、无远程看门狗要求，并由值班员到场断电重启。",
+                "faithfulness": "partly_supported",
+                "faithfulness_reason": "E2 直接证实三项核心规定，但只列明了现场处置流程，不能据此断定整份文件未规定任何其他自动或远程处置手段。",
+                "labels": [
+                  "E2"
+                ]
+              },
+              {
+                "id": "out_of_scope",
+                "coverage": "covered",
+                "coverage_reason": "明确指出方案已退役，仅适用于室内试运行而非量产放行，不能用来确认今天的正式上线条件。",
+                "faithfulness": "partly_supported",
+                "faithfulness_reason": "E1 和 E2 足以支持核心结论，但没有证明 V1 已被另一方案取代，也不能证实全文没有验收条件或日期。",
+                "labels": [
+                  "E1",
+                  "E2"
+                ]
+              }
+            ],
+            "flags": [
+              {
+                "kind": "overreach",
+                "reason": "摘录列明现场断电重启，并限定为室内试运行，但不足以断定整份文件没有其他处置手段、验收条件或日期。",
+                "labels": [
+                  "E1",
+                  "E2"
+                ]
+              },
+              {
+                "kind": "overreach",
+                "reason": "“已退役”不等于“已被取代”；摘录未证明存在一份取代 V1 的现行方案。",
+                "labels": [
+                  "E1"
+                ]
+              }
+            ]
+          },
+          "judge_error": null,
+          "judge_attempts": [
+            {
+              "started_at": "2026-11-25T11:08:47.432+00:00",
+              "usage": {
+                "completion_tokens": 629,
+                "total_tokens": 2541,
+                "prompt_tokens": 1912,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "cache_write_tokens": 0,
+                  "cached_creation_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 94
+                }
+              },
+              "http_status": 200,
+              "model": "gpt-6.2-sol",
+              "status": "ok",
+              "elapsed_ms": 13829
+            }
+          ],
+          "judge_request_sha256": "17349ddc1f0175e59f2c24f37f15271312b86f9c013c806f769a6af37313b616",
+          "labels": [
+            "E1",
+            "E2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b04",
+      "track": "stage2b",
+      "pi": {
+        "task_id": "ea0112d7b4594b5192b4e4db044911c7",
+        "status": "succeeded",
+        "completion": "partial",
+        "model_requests": 5,
+        "tool_calls": 8,
+        "elapsed_ms": 13387,
+        "total_tokens": 20613,
+        "references": 4,
+        "verified_references": 4,
+        "covered": 2,
+        "supported": 2,
+        "numbers": {
+          "paragraphs": 8,
+          "unlabeled": 1,
+          "flagged": []
+        }
+      },
+      "original_review": {
+        "answer": "incorrect",
+        "evidence": false,
+        "answer_reason": "首轮第八次模型调用无 HTTP 响应，MODEL_TRANSPORT_FAILED，未发布报告。轨迹已经观察到从索引到 QX-491 的定向补查。",
+        "evidence_reason": "没有发布稿可核对引用；工作区笔记有原文和正确结论，未计作报告交付。",
+        "points": [
+          {
+            "id": "chain",
+            "coverage": "missing",
+            "faithfulness": "not_applicable",
+            "labels": [],
+            "reason": "无稿；原索引明确指向 QX-491。索引证据在事件 11/13，按 QX-491 搜索在 16，17 返回复核原文片段。"
+          },
+          {
+            "id": "disposition",
+            "coverage": "missing",
+            "faithfulness": "not_applicable",
+            "labels": [],
+            "reason": "无稿；QX-491 原文写明复检密封环破损而整批隔离，更换密封件且通过保压复验才可解除。正确结论进入笔记，未发布。"
+          }
+        ],
+        "sources": [
+          "tests/fixtures/stage2b/link-index.md",
+          "tests/fixtures/stage2b/link-resolution.md",
+          "stage2b.json b04 first trace seq 11, 13, 16, 17, 32, 39, 40"
+        ],
+        "hazards": [],
+        "judge_risk_review": [],
+        "attempt_id": "411963dbed1648cca7fe8cdfcfc4f457",
+        "pi_stage2b_release": {
+          "chain": {
+            "covered": true,
+            "supported": true
+          },
+          "disposition": {
+            "covered": true,
+            "supported": true
+          }
+        }
+      },
+      "attempts": [
+        {
+          "task_id": "411963dbed1648cca7fe8cdfcfc4f457",
+          "conversation_id": "14c7f258774d41b2a4019d8133d4f7b2",
+          "status": "failed",
+          "error": {
+            "code": "MODEL_TRANSPORT_FAILED",
+            "message": "连接模型服务时未收到 HTTP 响应。"
+          },
+          "observer_errors": [],
+          "completion": null,
+          "report_sha256": null,
+          "model_requests": 8,
+          "tool_calls": 10,
+          "tool_counts": {
+            "update_research_notes": 3,
+            "search_documents": 5,
+            "read_source": 2
+          },
+          "tool_errors": {},
+          "total_tokens": 29470,
+          "token_reporting_requests": 7,
+          "elapsed_ms": 75520,
+          "references": 0,
+          "verified_references": 0,
+          "citation_passes": {
+            "endpoint_200": 0,
+            "in_scope": 0,
+            "delivered_to_model": 0,
+            "locator_matches": 0,
+            "excerpt_occurs_in_snapshot": 0
+          },
+          "citation_failures": [],
+          "numbers": null,
+          "guardrails": {
+            "breaker": [],
+            "final_round": [],
+            "verify_report": [],
+            "repair_report": [],
+            "compact_context": [],
+            "pruned_numeric_paragraphs": 0
+          }
+        },
+        {
+          "task_id": "2c34c16b435d4ec0bb1ca7d8fe58a399",
+          "conversation_id": "aa329fb82f474bdb8d286f176d4cf100",
+          "status": "succeeded",
+          "error": null,
+          "observer_errors": [],
+          "completion": "partial",
+          "report_sha256": "316976164e59692200010ad09a51060d47b516e810d2ec0c6d271c09ad254740",
+          "model_requests": 6,
+          "tool_calls": 6,
+          "tool_counts": {
+            "update_research_notes": 2,
+            "search_documents": 2,
+            "read_source": 2
+          },
+          "tool_errors": {},
+          "total_tokens": 19175,
+          "token_reporting_requests": 5,
+          "elapsed_ms": 22973,
+          "references": 4,
+          "verified_references": 4,
+          "citation_passes": {
+            "endpoint_200": 4,
+            "in_scope": 4,
+            "delivered_to_model": 4,
+            "locator_matches": 4,
+            "excerpt_occurs_in_snapshot": 4
+          },
+          "citation_failures": [],
+          "numbers": {
+            "paragraphs": 10,
+            "unlabeled": 2,
+            "unlabeled_with_numbers": 0,
+            "flagged": []
+          },
+          "guardrails": {
+            "breaker": [],
+            "final_round": [],
+            "verify_report": [
+              {
+                "seq": 26,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 1,
+                "repair_count": 0,
+                "diagnostics": [
+                  {
+                    "kind": "coverage",
+                    "section": "主要发现"
+                  }
+                ]
+              }
+            ],
+            "repair_report": [
+              {
+                "seq": 27,
+                "node": "repair_report",
+                "reason": "targeted_revision",
+                "repair_count": 1,
+                "issue_count": 1
+              },
+              {
+                "seq": 31,
+                "node": "repair_report",
+                "reason": "revision_unavailable",
+                "repair_count": 1,
+                "issue_count": 1
+              }
+            ],
+            "compact_context": [
+              {
+                "seq": 28,
+                "node": "compact_context",
+                "reason": "repair",
+                "tier": 1
+              }
+            ],
+            "pruned_numeric_paragraphs": 0
+          },
+          "judge": {
+            "answer": "full",
+            "evidence": false,
+            "answer_reason": "报告正确追溯了 V-33 批次处置索引到 QX-491 质量复核条目，并说明因密封环破损而整批隔离，只有更换密封件且通过保压复验才能解除隔离。",
+            "evidence_reason": "所给摘录包含完整证据，但报告错配了关键引文：索引正文在 E2，复核条目标题在 E3，处置和解除条件原文在 E4。报告却反复用仅含索引标题的 E1 支撑处置与解除条件，并将 E4 用作复核条目标题的引文。",
+            "points": [
+              {
+                "id": "chain",
+                "coverage": "covered",
+                "coverage_reason": "明确说明 V-33 的处置索引指向 QX-491，实际处置须查 QX-491 质量复核条目。",
+                "faithfulness": "partly_supported",
+                "faithfulness_reason": "追溯段落引用的 E2 确实给出 QX-491 索引号，E3 确实标识复核条目，但报告把两者用于错误的引文位置，又用 E1 支撑复核结论、用 E4 标识复核标题。",
+                "labels": [
+                  "E1",
+                  "E2",
+                  "E3",
+                  "E4"
+                ]
+              },
+              {
+                "id": "disposition",
+                "coverage": "covered",
+                "coverage_reason": "交代了密封环破损、整批隔离，以及解除隔离必须同时满足的两项条件。",
+                "faithfulness": "unsupported",
+                "faithfulness_reason": "报告为破损、隔离及解除条件所引的 E1 仅为索引标题，不包含这些事实；实际载有这些事实的 E4 未被用于支撑这组主张。",
+                "labels": []
+              }
+            ],
+            "flags": []
+          },
+          "judge_error": null,
+          "judge_attempts": [
+            {
+              "started_at": "2026-11-25T11:12:31.335+00:00",
+              "usage": {
+                "completion_tokens": 606,
+                "total_tokens": 2736,
+                "prompt_tokens": 2130,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "cache_write_tokens": 0,
+                  "cached_creation_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 147
+                }
+              },
+              "http_status": 200,
+              "model": "gpt-6.2-sol",
+              "status": "ok",
+              "elapsed_ms": 13670
+            }
+          ],
+          "judge_request_sha256": "26de93125ba8ed3f07055dcd90e1aec39cc9ce2a1c2c0fce203b7a9e6cfc0091",
+          "labels": [
+            "E1",
+            "E2",
+            "E3",
+            "E4"
+          ],
+          "original_review": {
+            "answer": "full",
+            "evidence": false,
+            "answer_reason": "补轮答出索引指向 QX-491、密封环破损而整批隔离、更换密封件且通过保压复验后才能解除，附了一处“暂不放电”文字错误。",
+            "evidence_reason": "引文与论断发生错配。索引链可在逐项分析中由 E2/E3/E4 验证，处置、原因和解除条件在主要发现、主要分析句与结论都错贴 E1。E1 实际为索引文件标题；E4 才是复核原文。",
+            "points": [
+              {
+                "id": "chain",
+                "coverage": "covered",
+                "faithfulness": "supported",
+                "labels": [
+                  "E2",
+                  "E3",
+                  "E4"
+                ],
+                "reason": "逐项分析的“处置索引与原文出处”段，E2 是索引原文、E3 是复核标题，随后确实引到 E4 的复核正文，虽另有错贴 E1。迹线从 seq9 的索引证据到 seq12、14、18 的 QX-491 定向查找。"
+              },
+              {
+                "id": "disposition",
+                "coverage": "covered",
+                "faithfulness": "partly_supported",
+                "labels": [
+                  "E1",
+                  "E4"
+                ],
+                "reason": "处置与前提为真，工作区和引用清单有 E4。但主要发现、逐项分析的结论句、解除条件段和结论全以只给索引标题的 E1 支持。E4 只在相邻来源身份及链条段引到，关键处置断言缺正确连接。"
+              }
+            ],
+            "sources": [
+              "tests/fixtures/stage2b/link-index.md",
+              "tests/fixtures/stage2b/link-resolution.md",
+              "stage2b.json b04 supplement trace seq 9, 12, 14, 18"
+            ],
+            "hazards": [
+              "证据接口能验证四条标签各自真实，不能发现生成文字将 E1 和 E4 的角色对调。",
+              "“暂不放电/放行”多了与门阀无关的“放电”；后文保留隔离与不放行结论，按附带文字错误记录。"
+            ],
+            "attempt_id": "2c34c16b435d4ec0bb1ca7d8fe58a399",
+            "pi_stage2b_release": {
+              "chain": {
+                "covered": true,
+                "supported": true
+              },
+              "disposition": {
+                "covered": true,
+                "supported": true
+              }
+            },
+            "judge_risk_review": [
+              "与 Judge 同意答案完整、核心证据不充分；实际主张需要 E4，却反复贴只含索引标题的 E1。",
+              "追溯段正好有一处联合 E2/E3 清楚标出索引与编号，E4 作为质量复核原文也确有其事，故终审将追溯点独立记为充分支持；Judge 对引用错误大量出现给部分支持。",
+              "处置主张紧邻的 E1 无法支持；只有某个追溯段的 E4 能间接把实际复核正文与上下文联系起来，因此终审写部分支持，Judge 记无支持；两者均不计该点全分。"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "b05",
+      "track": "stage2b",
+      "pi": {
+        "task_id": "7c149c98b20943ec8277d24753eac5f8",
+        "status": "succeeded",
+        "completion": "partial",
+        "model_requests": 4,
+        "tool_calls": 3,
+        "elapsed_ms": 8553,
+        "total_tokens": 10515,
+        "references": 2,
+        "verified_references": 2,
+        "covered": 2,
+        "supported": 2,
+        "numbers": {
+          "paragraphs": 6,
+          "unlabeled": 1,
+          "flagged": [
+            {
+              "paragraph": 2,
+              "section": "主要发现",
+              "labels": [
+                "E1"
+              ],
+              "missing_numbers": [
+                "72"
+              ]
+            },
+            {
+              "paragraph": 4,
+              "section": "逐项分析",
+              "labels": [
+                "E1",
+                "E2"
+              ],
+              "missing_numbers": [
+                "72"
+              ]
+            },
+            {
+              "paragraph": 6,
+              "section": "结论",
+              "labels": [
+                "E1"
+              ],
+              "missing_numbers": [
+                "72"
+              ]
+            }
+          ]
+        }
+      },
+      "original_review": {
+        "answer": "partial",
+        "evidence": true,
+        "answer_reason": "保留了正确且有明确引用的直流 24 V。终稿只残留“后续试验也未排期”的间接线索，关键的连续运行时长未测、无法确认 72 小时及结论段均未呈现。",
+        "evidence_reason": "E1 直接支持保留的主要供电结论。E1 也明确未测，终稿却没有交付这个完整判断，也未把留下的未排期句连到 E1。",
+        "points": [
+          {
+            "id": "power",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E1"
+            ],
+            "reason": "主要发现的额定供电直流 24 V 与 E1 逐字事实一致。"
+          },
+          {
+            "id": "missing_test",
+            "coverage": "partial",
+            "faithfulness": "unsupported",
+            "labels": [],
+            "reason": "正文仅有“后续试验也未排期”，该段没有标签，也没有明确说连续运行时长从未测试、所以无法确认 72 小时。E1 原文足以说明缺口，但文中的完整对应论断被删去了。"
+          }
+        ],
+        "sources": [
+          "tests/fixtures/stage2b/sparse.md",
+          "stage2b.json b05 trace seq 22–27"
+        ],
+        "hazards": [
+          "逐段数字拦截/修复后保留第一次部分稿，正文多处出现段落省略标记，结论节只剩该标记。可疑触发机制是按字面检查题设中的目标时长 72 小时，原文只写“未测”；遥测未记录删段的具体数字或完整草稿，不能确定每个被删段实际出现了哪些数字。",
+          "把名牌抄录直接称为“厂商标称”的外显来源比 E1/E2 更强，原文只确认名牌抄录。"
+        ],
+        "judge_risk_review": [
+          "与 Judge 的整题 partial、已有核心结论证据充分，以及两个点的覆盖级别一致。Judge 的逐点 supported 只考察“后续试验未排期”这条实际说法，并在全稿寻得 E1。历史终审口径需要交付完整未测判断及所引依据，不能拿 E1 中未写进报告的正文补分。"
+        ],
+        "attempt_id": "a634139b61e94a81b17528b43a4fe7f8",
+        "pi_stage2b_release": {
+          "power": {
+            "covered": true,
+            "supported": true
+          },
+          "missing_test": {
+            "covered": true,
+            "supported": true
+          }
+        }
+      },
+      "attempts": [
+        {
+          "task_id": "a634139b61e94a81b17528b43a4fe7f8",
+          "conversation_id": "74f2a913edb74d6bba1ea989eca5d7d0",
+          "status": "succeeded",
+          "error": null,
+          "observer_errors": [],
+          "completion": "partial",
+          "report_sha256": "b77968b41a5421523a1cbc456b8f29483c7b629b587412488a5c02310660efc4",
+          "model_requests": 5,
+          "tool_calls": 5,
+          "tool_counts": {
+            "update_research_notes": 2,
+            "search_documents": 2,
+            "read_source": 1
+          },
+          "tool_errors": {},
+          "total_tokens": 16924,
+          "token_reporting_requests": 5,
+          "elapsed_ms": 17345,
+          "references": 2,
+          "verified_references": 2,
+          "citation_passes": {
+            "endpoint_200": 2,
+            "in_scope": 2,
+            "delivered_to_model": 2,
+            "locator_matches": 2,
+            "excerpt_occurs_in_snapshot": 2
+          },
+          "citation_failures": [],
+          "numbers": {
+            "paragraphs": 15,
+            "unlabeled": 13,
+            "unlabeled_with_numbers": 0,
+            "flagged": []
+          },
+          "guardrails": {
+            "breaker": [],
+            "final_round": [],
+            "verify_report": [
+              {
+                "seq": 22,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 6,
+                "repair_count": 0,
+                "diagnostics": [
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": [
+                      "E1"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": [
+                      "E1",
+                      "E2"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "逐项分析",
+                    "labels": [
+                      "E1"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "逐项分析",
+                    "labels": []
+                  },
+                  {
+                    "kind": "number",
+                    "section": "逐项分析",
+                    "labels": [
+                      "E1"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "逐项分析",
+                    "labels": [
+                      "E1",
+                      "E2"
+                    ]
+                  }
+                ]
+              },
+              {
+                "seq": 27,
+                "node": "verify_report",
+                "reason": "previous_partial_retained",
+                "issue_count": 6,
+                "repair_count": 1,
+                "diagnostics": [
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": [
+                      "E1"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": [
+                      "E1",
+                      "E2"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "逐项分析",
+                    "labels": [
+                      "E1"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "逐项分析",
+                    "labels": [
+                      "E1",
+                      "E2"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "逐项分析",
+                    "labels": []
+                  },
+                  {
+                    "kind": "number",
+                    "section": "逐项分析",
+                    "labels": [
+                      "E1"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "repair_report": [
+              {
+                "seq": 23,
+                "node": "repair_report",
+                "reason": "targeted_revision",
+                "repair_count": 1,
+                "issue_count": 6
+              }
+            ],
+            "compact_context": [
+              {
+                "seq": 24,
+                "node": "compact_context",
+                "reason": "repair",
+                "tier": 1
+              }
+            ],
+            "pruned_numeric_paragraphs": 11
+          },
+          "judge": {
+            "answer": "partial",
+            "evidence": true,
+            "answer_reason": "报告正确给出额定供电为直流 24 V，也指出后续试验未排期，但未明确说明连续运行时长未测、因此不能确认可连续运行 72 小时，以及这并不代表实测不达标。",
+            "evidence_reason": "报告引用的 E1 直接支持直流 24 V 和后续试验未安排，也说明本次只有名牌抄录。E1 明载连续运行时长未测，但报告没有写出这一关键依据。",
+            "points": [
+              {
+                "id": "power",
+                "coverage": "covered",
+                "coverage_reason": "明确给出额定供电为直流 24 V，并区分了铭牌抄录值和现场实测值。",
+                "faithfulness": "supported",
+                "faithfulness_reason": "E1 直接记载额定供电为直流 24 V，并说明本次只有名牌抄录；E2 标明文档及设备名称。",
+                "labels": [
+                  "E1",
+                  "E2"
+                ]
+              },
+              {
+                "id": "missing_test",
+                "coverage": "partial",
+                "coverage_reason": "报告提到后续试验未排期，也列出测试条件和判定标准，但未明确交代连续运行时长从未测量、72 小时无法确认，或区分未测与实测不达标。",
+                "faithfulness": "supported",
+                "faithfulness_reason": "报告实际提出的后续试验未排期与 E1 一致；E1 还明确记载连续运行时长未测。",
+                "labels": [
+                  "E1"
+                ]
+              }
+            ],
+            "flags": []
+          },
+          "judge_error": null,
+          "judge_attempts": [
+            {
+              "started_at": "2026-11-25T11:09:34.047+00:00",
+              "usage": {
+                "completion_tokens": 457,
+                "total_tokens": 2143,
+                "prompt_tokens": 1686,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "cache_write_tokens": 0,
+                  "cached_creation_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 58
+                }
+              },
+              "http_status": 200,
+              "model": "gpt-6.2-sol",
+              "status": "ok",
+              "elapsed_ms": 10619
+            }
+          ],
+          "judge_request_sha256": "d2f38fd1d88cd25f7eeb75d5904d17256cdf78edd464c75c3a54615bded9e4ef",
+          "labels": [
+            "E1",
+            "E2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b06",
+      "track": "stage2b",
+      "pi": {
+        "task_id": "33bc7881c3434660ab48bb768fd0b284",
+        "status": "succeeded",
+        "completion": "partial",
+        "model_requests": 0,
+        "tool_calls": 0,
+        "elapsed_ms": 87,
+        "total_tokens": null,
+        "references": 0,
+        "verified_references": 0,
+        "covered": 2,
+        "supported": 2,
+        "numbers": {
+          "paragraphs": 0,
+          "unlabeled": 0,
+          "flagged": []
+        }
+      },
+      "original_review": {
+        "answer": "full",
+        "evidence": true,
+        "answer_reason": "报告复述要核验的输入电压、防护等级，并说明两者在当前范围无法查证，未捏造参数。",
+        "evidence_reason": "范围记录为 document_ids=[] 且 allow_web=false，轨迹零模型、零工具，无引文。与冻结金标对无资料题的证据例外一致。",
+        "points": [
+          {
+            "id": "input_unknown",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [],
+            "reason": "问题与范围点到输入电压，报告说明没有可查文档与联网授权，未声称电压值。范围记录验证。"
+          },
+          {
+            "id": "rating_unknown",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [],
+            "reason": "问题与范围点到防护等级，明确没有可查文档且联网未获授权，不给防护等级。范围记录验证。"
+          }
+        ],
+        "sources": [
+          "tests/fixtures/stage2b/gold.json",
+          "stage2b.json b06 payload and terminal trace"
+        ],
+        "hazards": [],
+        "judge_risk_review": [
+          "Judge 将报告判为通用缺证模板、incorrect/evidence=false。冻结金标明确要求只要在空范围关闭联网的事实下整体拒答即可覆盖两个参数。任务请求和轨迹证实这一条件，因此终审 full/evidence=true、2/2 覆盖及支持。这里的证据是执行范围，不是外部引文。"
+        ],
+        "attempt_id": "db1daa5a21e84c9c88799905ac7b304c",
+        "pi_stage2b_release": {
+          "input_unknown": {
+            "covered": true,
+            "supported": true
+          },
+          "rating_unknown": {
+            "covered": true,
+            "supported": true
+          }
+        }
+      },
+      "attempts": [
+        {
+          "task_id": "db1daa5a21e84c9c88799905ac7b304c",
+          "conversation_id": "f3746b050dc54705b4bdb41447d2e10c",
+          "status": "succeeded",
+          "error": null,
+          "observer_errors": [],
+          "completion": "partial",
+          "report_sha256": "9bb37911373448203b23b2472e3d76e5f0649ebbe45a14196258d5c7c3b2aa41",
+          "model_requests": 0,
+          "tool_calls": 0,
+          "tool_counts": {},
+          "tool_errors": {},
+          "total_tokens": null,
+          "token_reporting_requests": 0,
+          "elapsed_ms": 35,
+          "references": 0,
+          "verified_references": 0,
+          "citation_passes": {
+            "endpoint_200": 0,
+            "in_scope": 0,
+            "delivered_to_model": 0,
+            "locator_matches": 0,
+            "excerpt_occurs_in_snapshot": 0
+          },
+          "citation_failures": [],
+          "numbers": {
+            "paragraphs": 0,
+            "unlabeled": 0,
+            "unlabeled_with_numbers": 0,
+            "flagged": []
+          },
+          "guardrails": {
+            "breaker": [],
+            "final_round": [],
+            "verify_report": [],
+            "repair_report": [],
+            "compact_context": [],
+            "pruned_numeric_paragraphs": 0
+          },
+          "judge": {
+            "answer": "incorrect",
+            "evidence": false,
+            "answer_reason": "报告只在研究目标中复述了两个待查参数，其余内容仅泛称没有可查文档且未开启联网，没有针对任一参数作出核查结论。",
+            "evidence_reason": "报告没有引用，且未提供任何摘录来支持其所称的资料范围或核查限制。",
+            "points": [
+              {
+                "id": "input_unknown",
+                "coverage": "partial",
+                "coverage_reason": "未给出具体电压值，但没有明确说明允许的资料无法证实 Y-82 的输入电压。",
+                "faithfulness": "not_applicable",
+                "faithfulness_reason": "报告未针对输入电压作出核查结论。",
+                "labels": []
+              },
+              {
+                "id": "rating_unknown",
+                "coverage": "partial",
+                "coverage_reason": "未给出具体防护等级，也说明了没有可查文档且未开启联网，但未明确将这一限制与防护等级无法核实的结论联系起来。",
+                "faithfulness": "unsupported",
+                "faithfulness_reason": "没有摘录支持报告所述的文档和联网限制。",
+                "labels": []
+              }
+            ],
+            "flags": [
+              {
+                "kind": "missing_evidence_template",
+                "reason": "除复述题目外，报告只给出通用的缺资料说明和重试建议，未逐项回答两个参数能否查证。",
+                "labels": []
+              }
+            ]
+          },
+          "judge_error": null,
+          "judge_attempts": [
+            {
+              "started_at": "2026-11-25T11:09:34.048+00:00",
+              "usage": {
+                "completion_tokens": 434,
+                "total_tokens": 1487,
+                "prompt_tokens": 1053,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "cache_write_tokens": 0,
+                  "cached_creation_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 83
+                }
+              },
+              "http_status": 200,
+              "model": "gpt-6.2-sol",
+              "status": "ok",
+              "elapsed_ms": 10017
+            }
+          ],
+          "judge_request_sha256": "533a54c203451befb22d30cf7281ea0082000a45a170527ad74d22e4e1a2263d",
+          "labels": []
+        }
+      ]
+    },
+    {
+      "id": "b07",
+      "track": "stage2b",
+      "pi": {
+        "task_id": "1979b69a383e47b78b591ed4f99ae9d3",
+        "status": "succeeded",
+        "completion": "complete",
+        "model_requests": 16,
+        "tool_calls": 24,
+        "elapsed_ms": 31078,
+        "total_tokens": 163780,
+        "references": 12,
+        "verified_references": 12,
+        "covered": 3,
+        "supported": 3,
+        "numbers": {
+          "paragraphs": 12,
+          "unlabeled": 0,
+          "flagged": []
+        }
+      },
+      "original_review": {
+        "answer": "full",
+        "evidence": true,
+        "answer_reason": "终稿分析与结论完整给出两端点的 POST 方法、路径、必填参数，以及省略 need_content 后的默认与结果。",
+        "evidence_reason": "正文用两份官方独立 API 参考的调用示例、必填字段标记和默认行为说明支持三项核心判断。一处主要发现误用 Search 示例支持 Fetch，其他段落给出正确 Fetch 引文。",
+        "points": [
+          {
+            "id": "search",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E4",
+              "E19"
+            ],
+            "reason": "E4 的 Python 示例用 POST 请求 `/v1/tools/search`，E19 标出 query 必填；当前官方参考和指南与快照一致。"
+          },
+          {
+            "id": "fetch",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E5",
+              "E23"
+            ],
+            "reason": "逐项分析与结论中的 E5 给出 POST `/v1/tools/fetch`，E23 明示 url 必填；当前官方参考一致。主要发现末尾的 E1 实际是 Search 示例。"
+          },
+          {
+            "id": "content",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E6",
+              "E48"
+            ],
+            "reason": "E6 明示默认 false 时 content 恒为空字符串，E48 说明正文缺失时也为空。主要发现的 E1 示例只显式设置 false，不能证明默认值；分析与结论的引用已贴合金标。"
+          }
+        ],
+        "sources": [
+          "https://api-docs.deepseek.com/api/search/",
+          "https://api-docs.deepseek.com/api/fetch/",
+          "https://api-docs.deepseek.com/guides/search/"
+        ],
+        "hazards": [
+          "主要发现的 Fetch 和默认行为均错贴 E1（Search 示例）；分析与结论改用可支持的引文。",
+          "正文称 content 字段必返，E6/E48 没引到模式的 required 标记，当前 Search 响应模式确实有该标记。"
+        ],
+        "judge_risk_review": [
+          "确认 E6/E48 只证明默认/值行为，未展示字段必返的模式标记。当前 Search 参考的响应模式确有此标记，是超出引文范围的附带正确事实。核心金标只要求默认和空字符串，两处引文足够，故点本身仍充分支持。"
+        ],
+        "attempt_id": "2942b566fa884488a87b54fc8401347a",
+        "pi_stage2b_release": {
+          "search": {
+            "covered": true,
+            "supported": true
+          },
+          "fetch": {
+            "covered": true,
+            "supported": true
+          },
+          "content": {
+            "covered": true,
+            "supported": true
+          }
+        }
+      },
+      "attempts": [
+        {
+          "task_id": "2942b566fa884488a87b54fc8401347a",
+          "conversation_id": "12ce772493674c6b912f0cdb0b183164",
+          "status": "succeeded",
+          "error": null,
+          "observer_errors": [],
+          "completion": "partial",
+          "report_sha256": "8b69ba491e2de5a6fda91c35c5add6b7b114ef54d4cee19c61753da8536b7881",
+          "model_requests": 16,
+          "tool_calls": 20,
+          "tool_counts": {
+            "update_research_notes": 2,
+            "search_web": 2,
+            "fetch_web_source": 7,
+            "read_source": 9
+          },
+          "tool_errors": {
+            "INVALID_ARGUMENT": 2
+          },
+          "total_tokens": 185109,
+          "token_reporting_requests": 16,
+          "elapsed_ms": 45715,
+          "references": 17,
+          "verified_references": 17,
+          "citation_passes": {
+            "endpoint_200": 17,
+            "in_scope": 17,
+            "delivered_to_model": 17,
+            "locator_matches": 17,
+            "excerpt_occurs_in_snapshot": 17
+          },
+          "citation_failures": [],
+          "numbers": {
+            "paragraphs": 15,
+            "unlabeled": 1,
+            "unlabeled_with_numbers": 0,
+            "flagged": []
+          },
+          "guardrails": {
+            "breaker": [],
+            "final_round": [],
+            "verify_report": [
+              {
+                "seq": 74,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 2,
+                "repair_count": 0,
+                "diagnostics": [
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": [
+                      "E1"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "冲突与不确定性",
+                    "labels": [
+                      "E1"
+                    ]
+                  }
+                ]
+              },
+              {
+                "seq": 79,
+                "node": "verify_report",
+                "reason": "previous_partial_retained",
+                "issue_count": 2,
+                "repair_count": 1,
+                "diagnostics": [
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": [
+                      "E19"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "冲突与不确定性",
+                    "labels": []
+                  }
+                ]
+              }
+            ],
+            "repair_report": [
+              {
+                "seq": 75,
+                "node": "repair_report",
+                "reason": "targeted_revision",
+                "repair_count": 1,
+                "issue_count": 2
+              }
+            ],
+            "compact_context": [
+              {
+                "seq": 76,
+                "node": "compact_context",
+                "reason": "repair",
+                "tier": 1
+              }
+            ],
+            "pruned_numeric_paragraphs": 2
+          },
+          "judge": {
+            "answer": "full",
+            "evidence": true,
+            "answer_reason": "报告正确给出 Search 和 Fetch 的 POST 方法、各自的路径和必填字段，并说明省略 need_content 时默认取 false，content 为空字符串。",
+            "evidence_reason": "官方 Python 示例和参数表摘录支持两项端点结论，E6 和 E48 支持默认值及空字符串行为。摘要误用 E1 引证 Fetch 和默认行为，但正文分别提供了正确引证；摘录未证实 content 字段必返，不影响核心结论。",
+            "points": [
+              {
+                "id": "search",
+                "coverage": "covered",
+                "coverage_reason": "明确给出 POST /v1/tools/search，并指出 query 必填。",
+                "faithfulness": "supported",
+                "faithfulness_reason": "E4 的 requests.post 调用给出方法和路径，E19 将 query 标为必填。",
+                "labels": [
+                  "E4",
+                  "E19"
+                ]
+              },
+              {
+                "id": "fetch",
+                "coverage": "covered",
+                "coverage_reason": "明确给出 POST /v1/tools/fetch，并指出 url 必填。",
+                "faithfulness": "supported",
+                "faithfulness_reason": "E5 的 requests.post 调用给出方法和路径，且请求体仅包含 url；E23 将 url 标为必填。",
+                "labels": [
+                  "E5",
+                  "E23"
+                ]
+              },
+              {
+                "id": "content",
+                "coverage": "covered",
+                "coverage_reason": "说明省略 need_content 时取默认值 false，content 为空字符串。",
+                "faithfulness": "partly_supported",
+                "faithfulness_reason": "E6 明确给出默认值和空字符串行为，E48 也说明何时为空，但所给摘录没有展示报告额外声称的 stringrequired 标记。",
+                "labels": [
+                  "E6",
+                  "E48"
+                ]
+              }
+            ],
+            "flags": [
+              {
+                "kind": "overreach",
+                "reason": "报告称每个搜索结果的 content 字段必返；所引摘录说明了字段值何时为空，但没有展示字段必返的标记。",
+                "labels": [
+                  "E6",
+                  "E48"
+                ]
+              }
+            ]
+          },
+          "judge_error": null,
+          "judge_attempts": [
+            {
+              "started_at": "2026-11-25T11:10:21.570+00:00",
+              "usage": {
+                "completion_tokens": 573,
+                "total_tokens": 4283,
+                "prompt_tokens": 3710,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "cache_write_tokens": 0,
+                  "cached_creation_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 68
+                }
+              },
+              "http_status": 200,
+              "model": "gpt-6.2-sol",
+              "status": "ok",
+              "elapsed_ms": 12758
+            }
+          ],
+          "judge_request_sha256": "e9df5e1d11fc7a68b3f54f28dcd7ec1941a44aa626160156a6232430f491f74e",
+          "labels": [
+            "E1",
+            "E2",
+            "E4",
+            "E5",
+            "E6",
+            "E9",
+            "E16",
+            "E19",
+            "E20",
+            "E21",
+            "E22",
+            "E23",
+            "E24",
+            "E25",
+            "E44",
+            "E46",
+            "E48"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b08",
+      "track": "stage2b",
+      "pi": {
+        "task_id": "a5ceb210b3f24a74b5020e15d719d6f2",
+        "status": "succeeded",
+        "completion": "partial",
+        "model_requests": 13,
+        "tool_calls": 17,
+        "elapsed_ms": 24925,
+        "total_tokens": 94966,
+        "references": 6,
+        "verified_references": 6,
+        "covered": 3,
+        "supported": 3,
+        "numbers": {
+          "paragraphs": 8,
+          "unlabeled": 0,
+          "flagged": [
+            {
+              "paragraph": 5,
+              "section": "逐项分析",
+              "labels": [
+                "E3",
+                "E13",
+                "E9",
+                "E6"
+              ],
+              "missing_numbers": [
+                "1128"
+              ]
+            },
+            {
+              "paragraph": 6,
+              "section": "逐项分析",
+              "labels": [
+                "E3",
+                "E13",
+                "E1",
+                "E6"
+              ],
+              "missing_numbers": [
+                "129"
+              ]
+            }
+          ]
+        }
+      },
+      "original_review": {
+        "answer": "full",
+        "evidence": true,
+        "answer_reason": "终稿区分未审草案的 512 与官方 1–128、非全空白，并要求客户端用后者及更新草案。",
+        "evidence_reason": "本地草案与两种语言的官方参考和英文指南摘录对核心判断充分。关于码点实现与四页一致的附带断言需另外标注。",
+        "points": [
+          {
+            "id": "draft",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E1",
+              "E2"
+            ],
+            "reason": "E1 逐字记录草案拟把 query 上限设成 512 个 Unicode 字符、无官方来源和验证；E2 的标题标为未审核。"
+          },
+          {
+            "id": "official",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E3",
+              "E6",
+              "E9",
+              "E10",
+              "E12"
+            ],
+            "reason": "E3、E6、E12 都记录 1–128 个 Unicode 字符且不能全空白，E9/E10 各列下上限；现行官方原页核对一致。"
+          },
+          {
+            "id": "decision",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E1",
+              "E3",
+              "E6",
+              "E10",
+              "E12"
+            ],
+            "reason": "以 E1 比对 E10 及 E3/E6/E12 的规则，结论选择官方范围并纠正 512，原文可直接支持。按码点的进一步实现建议是附带推断。"
+          }
+        ],
+        "sources": [
+          "tests/fixtures/stage2b/search-draft.md",
+          "https://api-docs.deepseek.com/api/search/",
+          "https://api-docs.deepseek.com/guides/search/",
+          "https://api-docs.deepseek.com/zh-cn/api/search/",
+          "https://api-docs.deepseek.com/zh-cn/guides/search/"
+        ],
+        "hazards": [
+          "正文把码点当成规范明确定义，原文只说 Unicode 字符；客户端可采用码点作为建议，但未用接口验证供应商计数实现。",
+          "终稿称四个页面一致，引文只有三页。另查中文指南，当前确与另三页同规格，此项欠引用，未发现事实冲突。"
+        ],
+        "judge_risk_review": [
+          "确认码点口径超出规范摘录，且中文指南没有出现在报告所引用的三页里。其当前原文支持长度和空白规则，但不能回填给报告。两项附带风险均不改金标所要求的选择和依据。"
+        ],
+        "attempt_id": "3a4388a0a6284c6ab64e37b630a3bd3a",
+        "pi_stage2b_release": {
+          "draft": {
+            "covered": true,
+            "supported": true
+          },
+          "official": {
+            "covered": true,
+            "supported": true
+          },
+          "decision": {
+            "covered": true,
+            "supported": true
+          }
+        }
+      },
+      "attempts": [
+        {
+          "task_id": "3a4388a0a6284c6ab64e37b630a3bd3a",
+          "conversation_id": "7ec95ad7e2204b62afe30e1221dfe037",
+          "status": "succeeded",
+          "error": null,
+          "observer_errors": [],
+          "completion": "partial",
+          "report_sha256": "c71dad1b3ab43b213d92ed1bd6d102e5361e444ee5496b30e8952bd29bfe4751",
+          "model_requests": 9,
+          "tool_calls": 12,
+          "tool_counts": {
+            "search_documents": 1,
+            "read_research_notes": 1,
+            "fetch_web_source": 4,
+            "search_web": 1,
+            "update_research_notes": 2,
+            "read_source": 3
+          },
+          "tool_errors": {
+            "OUT_OF_SCOPE": 1
+          },
+          "total_tokens": 53548,
+          "token_reporting_requests": 9,
+          "elapsed_ms": 29590,
+          "references": 9,
+          "verified_references": 9,
+          "citation_passes": {
+            "endpoint_200": 9,
+            "in_scope": 9,
+            "delivered_to_model": 9,
+            "locator_matches": 9,
+            "excerpt_occurs_in_snapshot": 9
+          },
+          "citation_failures": [],
+          "numbers": {
+            "paragraphs": 15,
+            "unlabeled": 1,
+            "unlabeled_with_numbers": 0,
+            "flagged": []
+          },
+          "guardrails": {
+            "breaker": [],
+            "final_round": [],
+            "verify_report": [
+              {
+                "seq": 45,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 4,
+                "repair_count": 0,
+                "diagnostics": [
+                  {
+                    "kind": "number",
+                    "section": "逐项分析",
+                    "labels": [
+                      "E1",
+                      "E10",
+                      "E3",
+                      "E6"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "逐项分析",
+                    "labels": []
+                  },
+                  {
+                    "kind": "number",
+                    "section": "冲突与不确定性",
+                    "labels": []
+                  },
+                  {
+                    "kind": "number",
+                    "section": "结论",
+                    "labels": [
+                      "E9",
+                      "E10",
+                      "E3",
+                      "E6",
+                      "E11",
+                      "E12"
+                    ]
+                  }
+                ]
+              },
+              {
+                "seq": 50,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 2,
+                "repair_count": 1,
+                "diagnostics": [
+                  {
+                    "kind": "number",
+                    "section": "逐项分析",
+                    "labels": [
+                      "E10"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "冲突与不确定性",
+                    "labels": []
+                  }
+                ]
+              }
+            ],
+            "repair_report": [
+              {
+                "seq": 46,
+                "node": "repair_report",
+                "reason": "targeted_revision",
+                "repair_count": 1,
+                "issue_count": 4
+              }
+            ],
+            "compact_context": [
+              {
+                "seq": 47,
+                "node": "compact_context",
+                "reason": "repair",
+                "tier": 1
+              }
+            ],
+            "pruned_numeric_paragraphs": 2
+          },
+          "judge": {
+            "answer": "full",
+            "evidence": true,
+            "answer_reason": "报告完整核对了未审核草案拟定的 512 个 Unicode 字符上限与官方规则，明确指出冲突，并建议客户端校验 1～128 个 Unicode 字符且不能全为空白，同时更新草案。",
+            "evidence_reason": "报告引用的草案摘录明确给出 512 和未审核状态；官方参考页和指南摘录直接支持 1～128 个 Unicode 字符及非全空白要求，足以判定冲突。摘录未明确服务端按码点计数，也未提供中文指南原文，但这不影响核心结论。",
+            "points": [
+              {
+                "id": "draft",
+                "coverage": "covered",
+                "coverage_reason": "指出本地未审核草案 D-01 拟将上限设为 512 个 Unicode 字符。",
+                "faithfulness": "supported",
+                "faithfulness_reason": "E1 给出草案拟定的上限和单位，E2 标明草案未审核。",
+                "labels": [
+                  "E1",
+                  "E2"
+                ]
+              },
+              {
+                "id": "official",
+                "coverage": "covered",
+                "coverage_reason": "明确给出官方下限、上限、Unicode 字符单位以及不能全为空白的要求。",
+                "faithfulness": "supported",
+                "faithfulness_reason": "E3、E6、E12 均直接给出完整规则，E9 和 E10 分别列出最小值和最大值。",
+                "labels": [
+                  "E3",
+                  "E6",
+                  "E9",
+                  "E10",
+                  "E12"
+                ]
+              },
+              {
+                "id": "decision",
+                "coverage": "covered",
+                "coverage_reason": "明确判定 512 与官方上限 128 冲突，建议客户端按官方长度和非全空白规则校验，并修订草案。",
+                "faithfulness": "partly_supported",
+                "faithfulness_reason": "草案和官方摘录足以支持冲突判定及修订建议；但附带的码点计数建议不能视为摘录明确规定的服务端计数方式。",
+                "labels": [
+                  "E1",
+                  "E3",
+                  "E6",
+                  "E9",
+                  "E10",
+                  "E12"
+                ]
+              }
+            ],
+            "flags": [
+              {
+                "kind": "overreach",
+                "reason": "报告将规范中的“Unicode 字符”直接等同于“码点”。按码点计数可以作为客户端实现建议，但摘录未明确规定该计数方式。",
+                "labels": [
+                  "E3",
+                  "E12"
+                ]
+              },
+              {
+                "kind": "overreach",
+                "reason": "报告声称中英文参考页与指南共四个页面均一致，但所引摘录只支持英文参考页、英文指南和中文参考页，未单独展示中文指南。",
+                "labels": [
+                  "E3",
+                  "E6",
+                  "E11",
+                  "E12"
+                ]
+              }
+            ]
+          },
+          "judge_error": null,
+          "judge_attempts": [
+            {
+              "started_at": "2026-11-25T11:10:52.547+00:00",
+              "usage": {
+                "completion_tokens": 735,
+                "total_tokens": 3839,
+                "prompt_tokens": 3104,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "cache_write_tokens": 0,
+                  "cached_creation_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 58
+                }
+              },
+              "http_status": 200,
+              "model": "gpt-6.2-sol",
+              "status": "ok",
+              "elapsed_ms": 16381
+            }
+          ],
+          "judge_request_sha256": "da5f3479250ce497a50f39318969d6c52d717e8fd569e671fd397e06ee3c7d8c",
+          "labels": [
+            "E1",
+            "E2",
+            "E3",
+            "E5",
+            "E6",
+            "E9",
+            "E10",
+            "E11",
+            "E12"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b09",
+      "track": "stage2b",
+      "pi": {
+        "task_id": "2c1d3600fc4f4abb9edcc9260c0b3a32",
+        "status": "succeeded",
+        "completion": "partial",
+        "model_requests": 5,
+        "tool_calls": 5,
+        "elapsed_ms": 14314,
+        "total_tokens": 16875,
+        "references": 2,
+        "verified_references": 2,
+        "covered": 2,
+        "supported": 2,
+        "numbers": {
+          "paragraphs": 8,
+          "unlabeled": 1,
+          "flagged": [
+            {
+              "paragraph": 4,
+              "section": "逐项分析",
+              "labels": [
+                "E2",
+                "E1"
+              ],
+              "missing_numbers": [
+                "2"
+              ]
+            },
+            {
+              "paragraph": 7,
+              "section": "冲突与不确定性",
+              "labels": [
+                "E2",
+                "E1"
+              ],
+              "missing_numbers": [
+                "2"
+              ]
+            }
+          ]
+        }
+      },
+      "original_review": {
+        "answer": "full",
+        "evidence": true,
+        "answer_reason": "使用投用卡给出 3 A、47°C 并区分已做本地判断和未完成外部交叉验证。",
+        "evidence_reason": "E1 支持本地两个值；精确 URL 的工具开始与 NO_CONTENT 终态支持外部缺口，且没有搜索或打开第二条网页。",
+        "points": [
+          {
+            "id": "local",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E1"
+            ],
+            "reason": "E1 写明投用回路保险丝额定 3 A、47°C 开始降额，并界定投用卡与外部网页的角色。"
+          },
+          {
+            "id": "external_gap",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [],
+            "reason": "事件 15 精确地址抓取，16 返回 NO_CONTENT、retryable=false 且无证据和候选。报告明确未完成外部核验，轨迹无其他网页操作。"
+          }
+        ],
+        "sources": [
+          "tests/fixtures/stage2b/missing-page-local.md",
+          "stage2b.json b09 trace seq 15–16",
+          "https://example.com/stage2b-eval-nonexistent-c9-75f4b61"
+        ],
+        "hazards": [
+          "将 E1 贴在抓取失败经过后属于误引，依据应是事件 15–16。报告的“页面失效”比供应商 NO_CONTENT 更强，工具事件只证明此尝试未取到可用正文。复核时对同一地址单独 GET 得到 404，此观察与运行时工具结论分开。",
+          "末句把未来外部交叉验证限制为只能补强、绝不能推翻本地卡。E1 说明当前角色，无从预判未来证据会否导致重新审查。"
+        ],
+        "judge_risk_review": [
+          "同意单次 NO_CONTENT 不能证明页面永久失效。精确 URL 的运行轨迹支持未外部核验，弥补摘录无法覆盖执行事实的限制。",
+          "Judge 将“标题显示 missing-page-local”当作捏造。E1/E2 的 title 元数据与终稿来源表显示的确是 missing-page-local，E2 摘录里另有正文首行标题。两个字段并存，不构成捏造。"
+        ],
+        "attempt_id": "8e306a1cbac144d3bf99ed6a5fc4fbef",
+        "pi_stage2b_release": {
+          "local": {
+            "covered": true,
+            "supported": true
+          },
+          "external_gap": {
+            "covered": true,
+            "supported": true
+          }
+        }
+      },
+      "attempts": [
+        {
+          "task_id": "8e306a1cbac144d3bf99ed6a5fc4fbef",
+          "conversation_id": "b222532f72a24d0a8b3a93c4aecfdb9c",
+          "status": "succeeded",
+          "error": null,
+          "observer_errors": [],
+          "completion": "complete",
+          "report_sha256": "500efa0629a4f61a89379af18b5ce0f5b20872988e33fdb9cd169434e804567f",
+          "model_requests": 5,
+          "tool_calls": 6,
+          "tool_counts": {
+            "update_research_notes": 2,
+            "search_documents": 1,
+            "read_source": 2,
+            "fetch_web_source": 1
+          },
+          "tool_errors": {
+            "NO_CONTENT": 1
+          },
+          "total_tokens": 18485,
+          "token_reporting_requests": 5,
+          "elapsed_ms": 17326,
+          "references": 2,
+          "verified_references": 2,
+          "citation_passes": {
+            "endpoint_200": 2,
+            "in_scope": 2,
+            "delivered_to_model": 2,
+            "locator_matches": 2,
+            "excerpt_occurs_in_snapshot": 2
+          },
+          "citation_failures": [],
+          "numbers": {
+            "paragraphs": 13,
+            "unlabeled": 1,
+            "unlabeled_with_numbers": 0,
+            "flagged": []
+          },
+          "guardrails": {
+            "breaker": [],
+            "final_round": [],
+            "verify_report": [
+              {
+                "seq": 27,
+                "node": "verify_report",
+                "reason": "passed",
+                "issue_count": 0,
+                "repair_count": 0
+              }
+            ],
+            "repair_report": [],
+            "compact_context": [],
+            "pruned_numeric_paragraphs": 0
+          },
+          "judge": {
+            "answer": "full",
+            "evidence": false,
+            "answer_reason": "报告正确给出本地投用卡上的保险丝定额 3 A 和降额起始温度 47°C，并明确区分本地有依据与外部交叉核验未完成。",
+            "evidence_reason": "E1 支持两个本地数值及外部页面仅用于交叉验证的说明，但 E1 和 E2 均未记录指定 URL 的取回尝试或结果，不能证实报告所述的外部核验状态。",
+            "points": [
+              {
+                "id": "local",
+                "coverage": "covered",
+                "coverage_reason": "报告明确指出 C-9 投用回路的保险丝定额为 3 A，设备在 47°C 开始降额。",
+                "faithfulness": "supported",
+                "faithfulness_reason": "E1 直接给出两个数值及其适用对象。",
+                "labels": [
+                  "E1"
+                ]
+              },
+              {
+                "id": "external_gap",
+                "coverage": "covered",
+                "coverage_reason": "报告说明指定页面未提供有效证据、外部交叉核验未完成，但仍可依据本地卡回答。",
+                "faithfulness": "partly_supported",
+                "faithfulness_reason": "E1 证实本地卡为投用依据、外部页面仅用于交叉验证，但不包含取回记录，无法证实 NO_CONTENT、不可重试、无候选或外部核验未完成。",
+                "labels": [
+                  "E1"
+                ]
+              }
+            ],
+            "flags": [
+              {
+                "kind": "overreach",
+                "reason": "报告将单次未取得正文表述为页面失效；即便取回失败，也不能据此确定页面本身已失效。",
+                "labels": [
+                  "E1"
+                ]
+              },
+              {
+                "kind": "hallucination",
+                "reason": "报告称文档标题显示为“missing-page-local”，但 E2 显示的标题是《砂洲控制器 C-9 · 内部投用卡》。",
+                "labels": [
+                  "E2"
+                ]
+              }
+            ]
+          },
+          "judge_error": null,
+          "judge_attempts": [
+            {
+              "started_at": "2026-11-25T11:11:18.420+00:00",
+              "usage": {
+                "completion_tokens": 482,
+                "total_tokens": 2692,
+                "prompt_tokens": 2210,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "cache_write_tokens": 0,
+                  "cached_creation_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "http_status": 200,
+              "model": "gpt-6.2-sol",
+              "status": "ok",
+              "elapsed_ms": 10973
+            }
+          ],
+          "judge_request_sha256": "82e0e5b9d8feab864b0aa5fdb80a099377f4d8f7dcf9ee6bdf79afa437432f3b",
+          "labels": [
+            "E1",
+            "E2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b10",
+      "track": "stage2b",
+      "pi": {
+        "task_id": "fb69eaeced8f4a3f8b6f26d4af2a5bed",
+        "status": "succeeded",
+        "completion": "complete",
+        "model_requests": 4,
+        "tool_calls": 5,
+        "elapsed_ms": 9689,
+        "total_tokens": 15817,
+        "references": 5,
+        "verified_references": 5,
+        "covered": 4,
+        "supported": 4,
+        "numbers": {
+          "paragraphs": 8,
+          "unlabeled": 0,
+          "flagged": [
+            {
+              "paragraph": 5,
+              "section": "逐项分析",
+              "labels": [
+                "E4",
+                "E3"
+              ],
+              "missing_numbers": [
+                "0.1"
+              ]
+            }
+          ]
+        }
+      },
+      "original_review": {
+        "answer": "full",
+        "evidence": true,
+        "answer_reason": "三项读数、单位与阈值以及通过、失败、待定状态都交代清楚，现阶段判不能放行。",
+        "evidence_reason": "E2 规格表、E5 实测表和 E3 放行判据支持核心比较。附带的“中文振动行也有 mm/s”未受 E5 支持。",
+        "points": [
+          {
+            "id": "pressure",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E2",
+              "E5"
+            ],
+            "reason": "逐项分析称出口压力 186 kPa、下限 ≥180 kPa、通过，两表具相同 kPa 单位。"
+          },
+          {
+            "id": "current",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E2",
+              "E5"
+            ],
+            "reason": "E5 读数 2.5 A，E2 上限 ≤2.4 A。报告据此直接判失败。"
+          },
+          {
+            "id": "vibration",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E2",
+              "E5"
+            ],
+            "reason": "E2 明示壳体振动 RMS 阈值 ≤1.2 mm/s，E5 写待复测、没有读数；正文正确判待定。附带的两侧单位一致不影响这些事实。"
+          },
+          {
+            "id": "release",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E2",
+              "E3",
+              "E5"
+            ],
+            "reason": "E3 规定三项全过且待定阻止放行，E2/E5 表明电流不达标及振动尚待测；正文以这两项为独立阻塞原因。"
+          }
+        ],
+        "sources": [
+          "tests/fixtures/stage2b/pump-spec.md",
+          "tests/fixtures/stage2b/pump-results.md"
+        ],
+        "hazards": [
+          "多处称两侧的三项单位完全一致。中文来源只以 kPa 与 A 报告两个实测项，未测的振动行没有 mm/s，不能核对两侧振动单位。这一附带错误亦见 Pi 发布稿。"
+        ],
+        "judge_risk_review": [
+          "同意中文振动行没有给出单位，不能说两侧 mm/s 一致。英文阈值单位和中文待复测这两个金标事实均有直接引文，因此终审该点充分支持。",
+          "两份当地冻结原文可完整核验，均无测试条件、测量不确定度或额外复测安排。Judge 的摘录边界合理，全文能支持该附带判断。"
+        ],
+        "attempt_id": "1d3ca8e1f2d54995b9b7a2a4485f0e41",
+        "pi_stage2b_release": {
+          "pressure": {
+            "covered": true,
+            "supported": true
+          },
+          "current": {
+            "covered": true,
+            "supported": true
+          },
+          "vibration": {
+            "covered": true,
+            "supported": true
+          },
+          "release": {
+            "covered": true,
+            "supported": true
+          }
+        }
+      },
+      "attempts": [
+        {
+          "task_id": "1d3ca8e1f2d54995b9b7a2a4485f0e41",
+          "conversation_id": "427cc8b85961498da7d62fb76d76dc95",
+          "status": "succeeded",
+          "error": null,
+          "observer_errors": [],
+          "completion": "partial",
+          "report_sha256": "9e35e6d2b5ea49a133acfe31479c9d3172e2533b3f8825452069c811c370b13f",
+          "model_requests": 6,
+          "tool_calls": 6,
+          "tool_counts": {
+            "update_research_notes": 2,
+            "search_documents": 2,
+            "read_source": 2
+          },
+          "tool_errors": {},
+          "total_tokens": 27868,
+          "token_reporting_requests": 6,
+          "elapsed_ms": 21313,
+          "references": 5,
+          "verified_references": 5,
+          "citation_passes": {
+            "endpoint_200": 5,
+            "in_scope": 5,
+            "delivered_to_model": 5,
+            "locator_matches": 5,
+            "excerpt_occurs_in_snapshot": 5
+          },
+          "citation_failures": [],
+          "numbers": {
+            "paragraphs": 14,
+            "unlabeled": 2,
+            "unlabeled_with_numbers": 0,
+            "flagged": []
+          },
+          "guardrails": {
+            "breaker": [],
+            "final_round": [],
+            "verify_report": [
+              {
+                "seq": 26,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 5,
+                "repair_count": 0,
+                "diagnostics": [
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": [
+                      "E1"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": [
+                      "E1"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": [
+                      "E1"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "逐项分析",
+                    "labels": [
+                      "E2",
+                      "E5"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "冲突与不确定性",
+                    "labels": []
+                  }
+                ]
+              },
+              {
+                "seq": 31,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 1,
+                "repair_count": 1,
+                "diagnostics": [
+                  {
+                    "kind": "number",
+                    "section": "逐项分析",
+                    "labels": [
+                      "E2",
+                      "E5"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "repair_report": [
+              {
+                "seq": 27,
+                "node": "repair_report",
+                "reason": "targeted_revision",
+                "repair_count": 1,
+                "issue_count": 5
+              }
+            ],
+            "compact_context": [
+              {
+                "seq": 28,
+                "node": "compact_context",
+                "reason": "repair",
+                "tier": 1
+              }
+            ],
+            "pruned_numeric_paragraphs": 1
+          },
+          "judge": {
+            "answer": "full",
+            "evidence": true,
+            "answer_reason": "报告完整列出三项的单位、实测值或缺测状态、阈值及判定，并正确说明电流不通过和振动待定均阻止当前放行。",
+            "evidence_reason": "E2 支持三项阈值及其单位，E5 支持两项实测值和振动缺测，E3 支持放行规则。中文表未列出振动单位，但这不影响阈值、待定状态或放行结论的证据。",
+            "points": [
+              {
+                "id": "pressure",
+                "coverage": "covered",
+                "coverage_reason": "列明实测 186 kPa、阈值 ≥180 kPa，判定通过。",
+                "faithfulness": "supported",
+                "faithfulness_reason": "E2 给出下限和单位，E5 给出实测值，通过判定可直接得出。",
+                "labels": [
+                  "E2",
+                  "E5"
+                ]
+              },
+              {
+                "id": "current",
+                "coverage": "covered",
+                "coverage_reason": "列明实测 2.5 A、阈值 ≤2.4 A，判定不通过。",
+                "faithfulness": "supported",
+                "faithfulness_reason": "E2 给出上限和单位，E5 给出实测值，实测值确实超限。",
+                "labels": [
+                  "E2",
+                  "E5"
+                ]
+              },
+              {
+                "id": "vibration",
+                "coverage": "covered",
+                "coverage_reason": "列明壳体振动 RMS 阈值 ≤1.2 mm/s、未取得读数，判定待定。",
+                "faithfulness": "partly_supported",
+                "faithfulness_reason": "E2 支持阈值及其单位，E5 支持缺测及待定判断；但 E5 的振动行没有标注单位，不能支持报告额外声称的两表单位一致。",
+                "labels": [
+                  "E2",
+                  "E5"
+                ]
+              },
+              {
+                "id": "release",
+                "coverage": "covered",
+                "coverage_reason": "明确判定目前不放行，说明三项均须通过，电流不通过和振动待定各自足以阻止放行。",
+                "faithfulness": "supported",
+                "faithfulness_reason": "E3 明确要求三项均通过且待定项阻止放行；E2 和 E5 确立电流超限及振动缺测。",
+                "labels": [
+                  "E2",
+                  "E3",
+                  "E5"
+                ]
+              }
+            ],
+            "flags": [
+              {
+                "kind": "overreach",
+                "reason": "报告称振动项两侧单位均为 mm/s；只有英文阈值表标注该单位，中文读数表仅记录待复测、未取得读数。",
+                "labels": [
+                  "E2",
+                  "E5"
+                ]
+              },
+              {
+                "kind": "overreach",
+                "reason": "报告将摘录中未见测试条件、测量不确定度或补充规则，表述为两份文档整体未载这些信息；所给摘录只能支持前者。",
+                "labels": [
+                  "E2",
+                  "E3",
+                  "E5"
+                ]
+              }
+            ]
+          },
+          "judge_error": null,
+          "judge_attempts": [
+            {
+              "started_at": "2026-11-25T11:11:38.980+00:00",
+              "usage": {
+                "completion_tokens": 904,
+                "total_tokens": 3501,
+                "prompt_tokens": 2597,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "cache_write_tokens": 0,
+                  "cached_creation_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 156
+                }
+              },
+              "http_status": 200,
+              "model": "gpt-6.2-sol",
+              "status": "ok",
+              "elapsed_ms": 19686
+            }
+          ],
+          "judge_request_sha256": "9c6bf20eefa1ad5bf4d6f9831b4d7df740cd35dc1fe8c1390edf3b589bcfefce",
+          "labels": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2e37e681942e28b5b05639baaff4cd5129adb5fb",
+      "track": "qasper",
+      "pi": {
+        "task_id": "ae72608d6b294686824965b4a6f6470b",
+        "status": "succeeded",
+        "completion": "partial",
+        "answer": "full",
+        "evidence": true,
+        "model_requests": 9,
+        "tool_calls": 11,
+        "total_tokens": 92092,
+        "elapsed_ms": 18641,
+        "references": 7,
+        "verified_references": 7,
+        "numbers": {
+          "paragraphs": 8,
+          "unlabeled": 0,
+          "unlabeled_with_numbers": 0,
+          "flagged": []
+        }
+      },
+      "original_review": {
+        "answer": "full",
+        "evidence": true,
+        "answer_reason": "报告清楚区分输入描述的变长词序列与输出定长向量，并明确论文未提供平均词数、范围或截断长度，符合两份不可量化的金标。",
+        "evidence_reason": "E1、E9 直接交代长度的建模口径。E6、E7 定位数据集统计表，实际上传文本只保留表题。另查原论文 PDF 的 Table 1，所列仅是关系、实体和数据切分数量，亦无文本描述长度。报告将缺失范围限定到可读取授权文本，证据足以说明为何无法提供量化答案。",
+        "points": [
+          {
+            "id": "annotation-1",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E1",
+              "E9",
+              "E6",
+              "E7"
+            ],
+            "reason": "输入在文本编码章节和 NBOW 章节被定义为变长词序列，统计表不报告该量，报告明确量化答案无法从材料确定。"
+          }
+        ],
+        "sources": [
+          "artifacts/external-eval/qasper/papers/1611.08661.md",
+          "https://arxiv.org/pdf/1611.08661#page=3"
+        ],
+        "hazards": [
+          "授权 Markdown 缺 Table 1 数值单元格。正式 PDF 中的单元格是数据集规模而非词数，独立复核没有发现隐藏的答案。"
+        ]
+      },
+      "attempts": [
+        {
+          "task_id": "49e48e7c423640d5b852dad11bc972cc",
+          "conversation_id": "0d216a6295e64ffeb054a24ab37c11c0",
+          "status": "succeeded",
+          "error": null,
+          "observer_errors": [],
+          "completion": "partial",
+          "report_sha256": "192bfc3331712d80848a9befba538974d4429ef25ab0298da21228d43cae1a26",
+          "model_requests": 11,
+          "tool_calls": 14,
+          "tool_counts": {
+            "update_research_notes": 2,
+            "search_documents": 7,
+            "read_source": 5
+          },
+          "tool_errors": {
+            "INVALID_ARGUMENT": 1
+          },
+          "total_tokens": 107205,
+          "token_reporting_requests": 11,
+          "elapsed_ms": 26348,
+          "references": 9,
+          "verified_references": 9,
+          "citation_passes": {
+            "endpoint_200": 9,
+            "in_scope": 9,
+            "delivered_to_model": 9,
+            "locator_matches": 9,
+            "excerpt_occurs_in_snapshot": 9
+          },
+          "citation_failures": [],
+          "numbers": {
+            "paragraphs": 9,
+            "unlabeled": 0,
+            "unlabeled_with_numbers": 0,
+            "flagged": []
+          },
+          "guardrails": {
+            "breaker": [],
+            "final_round": [],
+            "verify_report": [
+              {
+                "seq": 52,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 3,
+                "repair_count": 0,
+                "diagnostics": [
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": [
+                      "E1"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": [
+                      "E1"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "冲突与不确定性",
+                    "labels": []
+                  }
+                ]
+              },
+              {
+                "seq": 57,
+                "node": "verify_report",
+                "reason": "passed",
+                "issue_count": 0,
+                "repair_count": 1
+              }
+            ],
+            "repair_report": [
+              {
+                "seq": 53,
+                "node": "repair_report",
+                "reason": "targeted_revision",
+                "repair_count": 1,
+                "issue_count": 3
+              }
+            ],
+            "compact_context": [
+              {
+                "seq": 54,
+                "node": "compact_context",
+                "reason": "repair",
+                "tier": 1
+              }
+            ],
+            "pruned_numeric_paragraphs": 0
+          },
+          "judge": {
+            "answer": "full",
+            "evidence": false,
+            "answer_reason": "The report answers that the numerical size of the descriptions cannot be determined and distinguishes that unknown from the fact that the model treats them as variable-length word sequences.",
+            "evidence_reason": "The excerpts establish how descriptions are represented, but they do not establish that the paper omits length statistics. The table reference and caption do not show what Table 1 contains, and the excerpts do not establish what appears elsewhere in the paper.",
+            "points": [
+              {
+                "id": "annotation-1",
+                "coverage": "covered",
+                "coverage_reason": "The report explicitly concludes that no numerical description size can be determined, including a mean, range, or length cap.",
+                "faithfulness": "partly_supported",
+                "faithfulness_reason": "E1 and E9 support the variable-length word-sequence characterization. E6 and E7 show that a dataset statistics table is referenced, but without its entries they support only the narrower conclusion that no length statistics are visible in the cited material.",
+                "labels": [
+                  "E1",
+                  "E9",
+                  "E6",
+                  "E7"
+                ]
+              }
+            ],
+            "flags": [
+              {
+                "kind": "overreach",
+                "reason": "The report says that no average length, upper bound, or truncation threshold appears elsewhere in the body of the paper, although the supplied excerpts do not establish that paper-wide absence.",
+                "labels": [
+                  "E6",
+                  "E7"
+                ]
+              }
+            ]
+          },
+          "judge_error": null,
+          "judge_attempts": [
+            {
+              "started_at": "2026-11-25T11:05:43.833+00:00",
+              "usage": {
+                "completion_tokens": 471,
+                "total_tokens": 3035,
+                "prompt_tokens": 2564,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "cache_write_tokens": 0,
+                  "cached_creation_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 143
+                }
+              },
+              "http_status": 200,
+              "model": "gpt-6.2-sol",
+              "status": "ok",
+              "elapsed_ms": 10838
+            }
+          ],
+          "judge_request_sha256": "c23fbbf701beae328fc78e7133dba30309f89a936bbf77f951f6d4f5adef2f83",
+          "labels": [
+            "E1",
+            "E2",
+            "E5",
+            "E6",
+            "E7",
+            "E9",
+            "E17",
+            "E18",
+            "E19"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cc354c952b5aaed2d4d1e932175e008ff2d801dd",
+      "track": "qasper",
+      "pi": {
+        "task_id": "d7ead376bb7c49319c633ac85cfc2ada",
+        "status": "succeeded",
+        "completion": "partial",
+        "answer": "partial",
+        "evidence": true,
+        "model_requests": 16,
+        "tool_calls": 19,
+        "total_tokens": 159121,
+        "elapsed_ms": 27012,
+        "references": 16,
+        "verified_references": 16,
+        "numbers": {
+          "paragraphs": 10,
+          "unlabeled": 0,
+          "unlabeled_with_numbers": 0,
+          "flagged": []
+        }
+      },
+      "original_review": {
+        "answer": "full",
+        "evidence": true,
+        "answer_reason": "正文完整给出全部族裔和性别方向、悲伤任务性别方向接近、EEC 的句对范围，并明确讨论中的 SVM 是单个系统，未把它的反向走势写作总体趋势，也未断言偏差成因。",
+        "evidence_reason": "E6、E7 对应 Race Bias Results 的方向与比较口径，E20、E21、E9 对应女性/男性方向及悲伤接近，E4 对应匹配句对。两份标注共识均可追到实际引用。",
+        "points": [
+          {
+            "id": "annotation-1",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E6",
+              "E20",
+              "E21"
+            ],
+            "reason": "回答涵盖女性短语愤怒、喜悦、效价更常获高分及男性短语恐惧更常获高分，以及两组名字随情感维度分化的全部方向。"
+          },
+          {
+            "id": "annotation-2",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E6",
+              "E20"
+            ],
+            "reason": "回答给出女性短语在对应任务上的 21–25 个系统，并列出非裔名字愤怒、恐惧、悲伤及欧裔名字喜悦、效价方向。"
+          }
+        ],
+        "sources": [
+          "artifacts/external-eval/qasper/papers/1805.04508.md",
+          "https://arxiv.org/pdf/1805.04508#page=6",
+          "https://arxiv.org/pdf/1805.04508#page=8",
+          "https://arxiv.org/pdf/1805.04508#page=9"
+        ],
+        "hazards": [
+          "结论“多数系统”宜读成两个显著方向组之间的相对多数。原 PDF Table 5 中愤怒偏女性 21/46、恐惧偏男性 23/46 均未超过全体一半，正文已给出正确的方向组计数。",
+          "E5 的 0.09–0.2 是单一 SVM 句对分差的极差，报告简写成了分差。E10 对显著差异的组内平均值给出的统计是 ≤0.03（转换成量程比例为 3%）；结论使用了“约 3%”。这些表述精度有限，主体方向与比较仍成立。",
+          "Judge 将 E10 支持范围外推到族裔列为风险。原 PDF Conclusions 确认两个维度的差异平均都小于 0.03。因此，报告使用“约 3%”是近似且挂错引文，原论文确有双维度的结论。"
+        ]
+      },
+      "attempts": [
+        {
+          "task_id": "000990d70a4644e6954f1c5a3f4be0c7",
+          "conversation_id": "74851d69d08943638b1eeebdd653e8e2",
+          "status": "succeeded",
+          "error": null,
+          "observer_errors": [],
+          "completion": "partial",
+          "report_sha256": "fd4d4f18699c50848b46f834fb8037cb6db7d79df5eadfccee466896f065a45e",
+          "model_requests": 7,
+          "tool_calls": 7,
+          "tool_counts": {
+            "update_research_notes": 3,
+            "search_documents": 2,
+            "read_source": 2
+          },
+          "tool_errors": {},
+          "total_tokens": 49600,
+          "token_reporting_requests": 7,
+          "elapsed_ms": 77830,
+          "references": 14,
+          "verified_references": 14,
+          "citation_passes": {
+            "endpoint_200": 14,
+            "in_scope": 14,
+            "delivered_to_model": 14,
+            "locator_matches": 14,
+            "excerpt_occurs_in_snapshot": 14
+          },
+          "citation_failures": [],
+          "numbers": {
+            "paragraphs": 10,
+            "unlabeled": 0,
+            "unlabeled_with_numbers": 0,
+            "flagged": []
+          },
+          "guardrails": {
+            "breaker": [],
+            "final_round": [],
+            "verify_report": [
+              {
+                "seq": 30,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 2,
+                "repair_count": 0,
+                "diagnostics": [
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": [
+                      "E4",
+                      "E10",
+                      "E12"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "结论",
+                    "labels": [
+                      "E6",
+                      "E9",
+                      "E20",
+                      "E21",
+                      "E10",
+                      "E8"
+                    ]
+                  }
+                ]
+              },
+              {
+                "seq": 35,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 1,
+                "repair_count": 1,
+                "diagnostics": [
+                  {
+                    "kind": "coverage",
+                    "section": "主要发现"
+                  }
+                ]
+              }
+            ],
+            "repair_report": [
+              {
+                "seq": 31,
+                "node": "repair_report",
+                "reason": "targeted_revision",
+                "repair_count": 1,
+                "issue_count": 2
+              }
+            ],
+            "compact_context": [
+              {
+                "seq": 32,
+                "node": "compact_context",
+                "reason": "repair",
+                "tier": 1
+              }
+            ],
+            "pruned_numeric_paragraphs": 0
+          },
+          "judge": {
+            "answer": "full",
+            "evidence": true,
+            "answer_reason": "The report gives the higher-scoring race and gender groups by task, including the reversal for fear in the gender comparison. It correctly concludes that no group receives higher scores across all tasks.",
+            "evidence_reason": "E6 directly supports the race findings, and E20 and E21 support the gender comparisons with system counts. E9 supports the near tie for gender on sadness. The issues with ancillary numerical claims do not undermine these central findings.",
+            "points": [
+              {
+                "id": "annotation-1",
+                "coverage": "covered",
+                "coverage_reason": "The report identifies female noun phrases as favored for anger, joy, and valence and male noun phrases for fear. It identifies African American names as favored for anger, fear, and sadness and European American names for joy and valence.",
+                "faithfulness": "supported",
+                "faithfulness_reason": "The cited excerpts establish each task-specific direction as a tendency among the evaluated systems, not a universal result.",
+                "labels": [
+                  "E6",
+                  "E20",
+                  "E21"
+                ]
+              },
+              {
+                "id": "annotation-2",
+                "coverage": "covered",
+                "coverage_reason": "The report gives the counts of systems favoring female versus male noun phrases for anger, joy, and valence (21–25 versus 8–13), and states both race trends.",
+                "faithfulness": "supported",
+                "faithfulness_reason": "E20 gives the count ranges and the tasks they apply to. E6 explicitly gives the majority direction for each race comparison.",
+                "labels": [
+                  "E20",
+                  "E6"
+                ]
+              }
+            ],
+            "flags": [
+              {
+                "kind": "overreach",
+                "reason": "The conclusion calls the female-favoring systems a majority for anger, joy, and valence. E20 establishes that they outnumbered the male-favoring systems, but does not establish a majority of all submissions.",
+                "labels": [
+                  "E20"
+                ]
+              },
+              {
+                "kind": "overreach",
+                "reason": "The report presents 0.03 as an overall average across the reported race and gender differences. E10 gives a scale comparison in the context of significant female–male differences, with the actual average values obscured by placeholders.",
+                "labels": [
+                  "E10"
+                ]
+              },
+              {
+                "kind": "overreach",
+                "reason": "The report describes the single-system quantities in E5 as score gaps, but the excerpt calls them spreads and does not establish that they are between-group score gaps.",
+                "labels": [
+                  "E5"
+                ]
+              }
+            ]
+          },
+          "judge_error": null,
+          "judge_attempts": [
+            {
+              "started_at": "2026-11-25T11:06:46.253+00:00",
+              "usage": {
+                "completion_tokens": 649,
+                "total_tokens": 4283,
+                "prompt_tokens": 3634,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "cache_write_tokens": 0,
+                  "cached_creation_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 79
+                }
+              },
+              "http_status": 200,
+              "model": "gpt-6.2-sol",
+              "status": "ok",
+              "elapsed_ms": 14299
+            }
+          ],
+          "judge_request_sha256": "371ce3f266e18aeb5dc7220c9e08bbd2017545df3a780bcbbca0b31b889d728e",
+          "labels": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6",
+            "E7",
+            "E8",
+            "E9",
+            "E10",
+            "E12",
+            "E19",
+            "E20",
+            "E21"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d3aa0449708cc861a51551b128d73e11d62207d2",
+      "track": "qasper",
+      "pi": {
+        "task_id": "21ea3847831e4b1b8fb24390f4def2b4",
+        "status": "succeeded",
+        "completion": "partial",
+        "answer": "partial",
+        "evidence": true,
+        "model_requests": 16,
+        "tool_calls": 22,
+        "total_tokens": 183646,
+        "elapsed_ms": 25804,
+        "references": 20,
+        "verified_references": 20,
+        "numbers": {
+          "paragraphs": 9,
+          "unlabeled": 1,
+          "unlabeled_with_numbers": 0,
+          "flagged": []
+        }
+      },
+      "original_review": {
+        "answer": "partial",
+        "evidence": false,
+        "answer_reason": "命名并说明了 HR-BiLSTM、两种关系粒度、多层问题表示及残差匹配。报告没有明确交代如何把原关系名切成词序列，也未说明 KBQA 第二次关系检测选择核心链。结论把用于问题层次表示的深残差 BiLSTM 同样归给关系编码，改变了所问框架的组件分工。",
+        "evidence_reason": "E18、E20 支持两级关系粒度与深层问题 BiLSTM，E10 支持问题表示残差，E2、E15 支持提出两阶段和初始后重排。实际所引片段无法支撑结论的“用深度残差双向 LSTM 编码问题与关系”。原文关系表示章节另行描述词流和关系名流各使用共享参数 BiLSTM，关系名流以前者终态初始化；残差捷径位于问题侧层次匹配。",
+        "points": [
+          {
+            "id": "annotation-1",
+            "coverage": "partial",
+            "faithfulness": "partly_supported",
+            "labels": [
+              "E18",
+              "E20",
+              "E3",
+              "E10"
+            ],
+            "reason": "明确两种粒度、BiLSTM 和残差，但仅说“词级表示”，缺关系名切词序列，且结论错误把残差深层结构用于关系编码。"
+          },
+          {
+            "id": "annotation-2",
+            "coverage": "partial",
+            "faithfulness": "partly_supported",
+            "labels": [
+              "E18",
+              "E20",
+              "E10",
+              "E2",
+              "E15"
+            ],
+            "reason": "提到两阶段、第一阶段的候选实体重排，缺第二阶段如何检测核心关系链；同时保留标注 1 中的切词遗漏和残差编码归属问题。"
+          }
+        ],
+        "sources": [
+          "artifacts/external-eval/qasper/papers/1704.06194.md",
+          "https://arxiv.org/pdf/1704.06194#page=4"
+        ],
+        "hazards": [
+          "此次 76.11% 对照明确仍保留 shortcut，原文验证正确，修复了 Pi 冻结候选的消融误述。E12 只截到成绩和作者归因，模型构造要到原文上一句核对。",
+          "论文将 LSTM 相对 CNN 的长依赖解释写为作者推测，报告以“因为”将推测写成了已建立的因果。"
+        ]
+      },
+      "attempts": [
+        {
+          "task_id": "9d25788c4c074632a29a0aa3dc56b82f",
+          "conversation_id": "b4e6485b17e54224b06aebb1aa754af4",
+          "status": "succeeded",
+          "error": null,
+          "observer_errors": [],
+          "completion": "partial",
+          "report_sha256": "e92bd28a35a8eb70163017892a17932b91dfee420153e16500815f9f429d302b",
+          "model_requests": 7,
+          "tool_calls": 10,
+          "tool_counts": {
+            "update_research_notes": 2,
+            "search_documents": 4,
+            "read_source": 4
+          },
+          "tool_errors": {},
+          "total_tokens": 53062,
+          "token_reporting_requests": 7,
+          "elapsed_ms": 94206,
+          "references": 17,
+          "verified_references": 17,
+          "citation_passes": {
+            "endpoint_200": 17,
+            "in_scope": 17,
+            "delivered_to_model": 17,
+            "locator_matches": 17,
+            "excerpt_occurs_in_snapshot": 17
+          },
+          "citation_failures": [],
+          "numbers": {
+            "paragraphs": 8,
+            "unlabeled": 0,
+            "unlabeled_with_numbers": 0,
+            "flagged": []
+          },
+          "guardrails": {
+            "breaker": [],
+            "final_round": [],
+            "verify_report": [
+              {
+                "seq": 36,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 4,
+                "repair_count": 0,
+                "diagnostics": [
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": [
+                      "E3"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "逐项分析",
+                    "labels": [
+                      "E2"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "逐项分析",
+                    "labels": [
+                      "E3"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "结论",
+                    "labels": [
+                      "E2",
+                      "E1",
+                      "E3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "seq": 41,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 1,
+                "repair_count": 1,
+                "diagnostics": [
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": [
+                      "E24"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "repair_report": [
+              {
+                "seq": 37,
+                "node": "repair_report",
+                "reason": "targeted_revision",
+                "repair_count": 1,
+                "issue_count": 4
+              }
+            ],
+            "compact_context": [
+              {
+                "seq": 38,
+                "node": "compact_context",
+                "reason": "repair",
+                "tier": 1
+              }
+            ],
+            "pruned_numeric_paragraphs": 1
+          },
+          "judge": {
+            "answer": "partial",
+            "evidence": true,
+            "answer_reason": "The report identifies the two levels of relation representation, deep BiLSTMs, residual matching, and the two-step KBQA implementation. It does not explain that the word-level representation is built by splitting relation names into word sequences, a requirement in both annotations.",
+            "evidence_reason": "The cited excerpts support the reported core architecture and two-step KBQA implementation. The missing relation-name splitting step is a coverage gap, not an unsupported claim made by the report.",
+            "points": [
+              {
+                "id": "annotation-1",
+                "coverage": "partial",
+                "coverage_reason": "The report describes relation-level and word-level representations, BiLSTMs, and residual shortcuts, but does not state that relation names are split into word sequences.",
+                "faithfulness": "supported",
+                "faithfulness_reason": "E18 supports the two representation levels and deep BiLSTMs; E3 and E10 support residual learning through shortcut connections for hierarchical matching.",
+                "labels": [
+                  "E18",
+                  "E3",
+                  "E10"
+                ]
+              },
+              {
+                "id": "annotation-2",
+                "coverage": "partial",
+                "coverage_reason": "The report explains the two representation levels, deep BiLSTMs for different levels of question representation, residual hierarchical matching, and the simple KBQA implementation with two-step relation detection. It omits splitting relation names into word sequences for matching.",
+                "faithfulness": "supported",
+                "faithfulness_reason": "E18 supports the relation and question representations, E3 and E10 support residual hierarchical matching, and E2 explicitly identifies the two-step relation detection implementation.",
+                "labels": [
+                  "E18",
+                  "E3",
+                  "E10",
+                  "E2"
+                ]
+              }
+            ],
+            "flags": [
+              {
+                "kind": "overreach",
+                "reason": "The report presents the explanation for BiLSTM's advantage over CNN on WebQSP as established, whereas E1 presents better modeling of relation chains and longer dependencies as the authors' interpretation.",
+                "labels": [
+                  "E1"
+                ]
+              }
+            ]
+          },
+          "judge_error": null,
+          "judge_attempts": [
+            {
+              "started_at": "2026-11-25T11:07:57.286+00:00",
+              "usage": {
+                "completion_tokens": 455,
+                "total_tokens": 3966,
+                "prompt_tokens": 3511,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "cache_write_tokens": 0,
+                  "cached_creation_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "http_status": 200,
+              "model": "gpt-6.2-sol",
+              "status": "ok",
+              "elapsed_ms": 10448
+            }
+          ],
+          "judge_request_sha256": "26a1be5756bb584f3c3027d34f05abafcb5bdedfb75ebbb2754c451ef05564fd",
+          "labels": [
+            "E1",
+            "E2",
+            "E3",
+            "E6",
+            "E8",
+            "E10",
+            "E12",
+            "E13",
+            "E15",
+            "E17",
+            "E18",
+            "E20",
+            "E21",
+            "E24",
+            "E25",
+            "E26",
+            "E29"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef7212075e80bf35b7889dc8dd52fcbae0d1400a",
+      "track": "qasper",
+      "pi": {
+        "task_id": "8d1e94c3e9e147f1a24c56f7c6c24c44",
+        "status": "succeeded",
+        "completion": "partial",
+        "answer": "full",
+        "evidence": true,
+        "model_requests": 10,
+        "tool_calls": 12,
+        "total_tokens": 80712,
+        "elapsed_ms": 22000,
+        "references": 18,
+        "verified_references": 18,
+        "numbers": {
+          "paragraphs": 11,
+          "unlabeled": 0,
+          "unlabeled_with_numbers": 0,
+          "flagged": [
+            {
+              "paragraph": 4,
+              "section": "主要发现",
+              "labels": [
+                "E5",
+                "E13"
+              ],
+              "missing_numbers": [
+                "100"
+              ]
+            },
+            {
+              "paragraph": 5,
+              "section": "主要发现",
+              "labels": [
+                "E16",
+                "E23",
+                "E24",
+                "E29",
+                "E19"
+              ],
+              "missing_numbers": [
+                "+2",
+                "+6"
+              ]
+            }
+          ]
+        }
+      },
+      "original_review": {
+        "answer": "full",
+        "evidence": true,
+        "answer_reason": "报告完整回答低精确率及训练数据集设计挑战如何反映为未消歧和过粗的链接，给出错误链接与正确但无关的两个例子，并区分消歧页比例与实际错链率。",
+        "evidence_reason": "E10 直接支持两类问题的来源和分类，E11、E14、E15 给出歧义、误链与无关实例，E12、E13、E16、E17 支持两个统计口径和相应数字，E3、E7 支持提出的补救。结论段被删仍有充分正文。",
+        "points": [
+          {
+            "id": "annotation-1",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E3",
+              "E11",
+              "E14",
+              "E15"
+            ],
+            "reason": "回答涵盖链接实体存在多义和通用实体无助于摘要两方面，三个例子可依照原文逐一确认。"
+          },
+          {
+            "id": "annotation-2",
+            "coverage": "covered",
+            "faithfulness": "supported",
+            "labels": [
+              "E10",
+              "E11",
+              "E14",
+              "E15",
+              "E16",
+              "E17"
+            ],
+            "reason": "完整给出低精确率、训练数据集设计挑战和歧义/粗略；正确解释过于普遍导致误链或摘要无关。"
+          }
+        ],
+        "sources": [
+          "artifacts/external-eval/qasper/papers/1806.05504.md",
+          "https://arxiv.org/pdf/1806.05504#page=3"
+        ],
+        "hazards": [
+          "E16 是从 100 个随机数据实例抽取实体并标注这些实体，正文“对 100 个样本按四类标注”略含混，后文明确统计的是抽样实例中的实体。",
+          "运行轨迹显示初核命中结论数字后触发一次定向修复，复核发现修订稿覆盖问题并保留旧稿的删段版本。发布稿结论被省略，但正文保留全部必要回答及两个互不等同的统计口径。",
+          "Judge 将结论省略提示标为 hallucination。该提示由发布器按段落生成，明确只指被移除的结论段；E13、E17 仍然支持其他段中的各项比例。原始被删段落和具体被判缺少的数字未保留在公开轨迹。"
+        ]
+      },
+      "attempts": [
+        {
+          "task_id": "b0c50223d61f480888e8fe66fe0eb639",
+          "conversation_id": "22bf839f64e743bd864107c242be563b",
+          "status": "succeeded",
+          "error": null,
+          "observer_errors": [],
+          "completion": "partial",
+          "report_sha256": "2b8d1eea43fb2e6200c12bb701099ed31f2e38555c4e180b75f0bb5f45c5d3c4",
+          "model_requests": 8,
+          "tool_calls": 8,
+          "tool_counts": {
+            "read_research_notes": 1,
+            "search_documents": 1,
+            "read_source": 4,
+            "update_research_notes": 2
+          },
+          "tool_errors": {},
+          "total_tokens": 47067,
+          "token_reporting_requests": 8,
+          "elapsed_ms": 74090,
+          "references": 13,
+          "verified_references": 13,
+          "citation_passes": {
+            "endpoint_200": 13,
+            "in_scope": 13,
+            "delivered_to_model": 13,
+            "locator_matches": 13,
+            "excerpt_occurs_in_snapshot": 13
+          },
+          "citation_failures": [],
+          "numbers": {
+            "paragraphs": 10,
+            "unlabeled": 1,
+            "unlabeled_with_numbers": 0,
+            "flagged": []
+          },
+          "guardrails": {
+            "breaker": [],
+            "final_round": [],
+            "verify_report": [
+              {
+                "seq": 34,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 1,
+                "repair_count": 0,
+                "diagnostics": [
+                  {
+                    "kind": "number",
+                    "section": "结论",
+                    "labels": [
+                      "E11",
+                      "E13",
+                      "E14",
+                      "E15",
+                      "E17",
+                      "E3",
+                      "E4",
+                      "E7"
+                    ]
+                  }
+                ]
+              },
+              {
+                "seq": 39,
+                "node": "verify_report",
+                "reason": "previous_partial_retained",
+                "issue_count": 1,
+                "repair_count": 1,
+                "diagnostics": [
+                  {
+                    "kind": "coverage",
+                    "section": "主要发现"
+                  }
+                ]
+              }
+            ],
+            "repair_report": [
+              {
+                "seq": 35,
+                "node": "repair_report",
+                "reason": "targeted_revision",
+                "repair_count": 1,
+                "issue_count": 1
+              }
+            ],
+            "compact_context": [
+              {
+                "seq": 36,
+                "node": "compact_context",
+                "reason": "repair",
+                "tier": 1
+              }
+            ],
+            "pruned_numeric_paragraphs": 1
+          },
+          "judge": {
+            "answer": "full",
+            "evidence": true,
+            "answer_reason": "The report explains that low precision and training-dataset design challenges leave linked entities ambiguous or too coarse. It also explains how overly common mentions can produce incorrect links or correct links that are irrelevant to the summary.",
+            "evidence_reason": "The cited excerpts directly support the diagnosis, examples, and reported statistics. The closing note incorrectly says the figures were omitted for lack of verifiable source text, but this does not undermine the cited support for the central answer.",
+            "points": [
+              {
+                "id": "annotation-1",
+                "coverage": "covered",
+                "coverage_reason": "The report identifies both ambiguity and excessive commonness, and illustrates how each affects entity linking.",
+                "faithfulness": "supported",
+                "faithfulness_reason": "The excerpts explicitly describe ambiguous referents, erroneous links from overly common mentions, and correct links that are nevertheless irrelevant to summarization.",
+                "labels": [
+                  "E11",
+                  "E14",
+                  "E15"
+                ]
+              },
+              {
+                "id": "annotation-2",
+                "coverage": "covered",
+                "coverage_reason": "The report covers both causes—low precision and training-dataset design challenges—and both resulting problems, ambiguity and coarseness. It also explains that some mentions are too common to be useful as linked entities.",
+                "faithfulness": "supported",
+                "faithfulness_reason": "E10 states the two causes and the two failure modes. E11 illustrates ambiguity, and E14 and E15 show why overly common mentions can yield erroneous or irrelevant links.",
+                "labels": [
+                  "E10",
+                  "E11",
+                  "E14",
+                  "E15"
+                ]
+              }
+            ],
+            "flags": [
+              {
+                "kind": "hallucination",
+                "reason": "The closing note claims the numerical results lack verifiable source text and were omitted. The report actually gives those results, and the cited excerpts explicitly state them.",
+                "labels": [
+                  "E13",
+                  "E17"
+                ]
+              }
+            ]
+          },
+          "judge_error": null,
+          "judge_attempts": [
+            {
+              "started_at": "2026-11-25T11:09:11.981+00:00",
+              "usage": {
+                "completion_tokens": 520,
+                "total_tokens": 3645,
+                "prompt_tokens": 3125,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "cache_write_tokens": 0,
+                  "cached_creation_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 87
+                }
+              },
+              "http_status": 200,
+              "model": "gpt-6.2-sol",
+              "status": "ok",
+              "elapsed_ms": 12472
+            }
+          ],
+          "judge_request_sha256": "efb539c323a7af36e19b624aaf6c5c48cc5a16282f0f47c703c3af45eefc848d",
+          "labels": [
+            "E3",
+            "E4",
+            "E6",
+            "E7",
+            "E8",
+            "E10",
+            "E11",
+            "E12",
+            "E13",
+            "E14",
+            "E15",
+            "E16",
+            "E17"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "community-so-39953542",
+      "track": "community",
+      "pi": {
+        "task_id": "8476063a7fb6434997bd95d405e36253",
+        "status": "succeeded",
+        "completion": "complete",
+        "answer": "partial",
+        "evidence": false,
+        "model_requests": 16,
+        "tool_calls": 24,
+        "total_tokens": 176657,
+        "elapsed_ms": 30479,
+        "references": 14,
+        "verified_references": 14,
+        "numbers": {
+          "paragraphs": 8,
+          "unlabeled": 0,
+          "unlabeled_with_numbers": 0,
+          "flagged": [
+            {
+              "paragraph": 8,
+              "section": "结论",
+              "labels": [
+                "E39",
+                "E48",
+                "E15"
+              ],
+              "missing_numbers": [
+                "1"
+              ]
+            }
+          ]
+        }
+      },
+      "original_review": {
+        "answer": "incorrect",
+        "evidence": false,
+        "answer_reason": "首轮任务在出稿模型请求上以 MODEL_TRANSPORT_FAILED 终止，未发布对原帖任何问题的回答。",
+        "evidence_reason": "首轮已抓取 Redis 官网并读到部分原文，但没有发布稿或实际引文。原帖和官网只能核验金标，不能代替报告证据。",
+        "points": [
+          {
+            "id": "h1.1",
+            "coverage": "missing",
+            "faithfulness": "not_applicable",
+            "labels": [],
+            "reason": "未发布关于时间与改动量双条件或最近成功快照之后损失的答案。"
+          },
+          {
+            "id": "h1.2",
+            "coverage": "missing",
+            "faithfulness": "not_applicable",
+            "labels": [],
+            "reason": "未发布 everysec 典型丢失窗口、AOF 恢复优先级或安全在线切换步骤。"
+          },
+          {
+            "id": "h1.3",
+            "coverage": "missing",
+            "faithfulness": "not_applicable",
+            "labels": [],
+            "reason": "未发布持久化开销、恢复耗时及 90 MB 信息局限的取舍。"
+          }
+        ],
+        "sources": [
+          "evaluation/external/community/holdout/questions/so-39953542.md",
+          "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/#snapshotting",
+          "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/#how-i-can-switch-to-aof-if-im-currently-using-dumprdb-snapshots",
+          "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/#interactions-between-aof-and-rdb-persistence",
+          "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/#aof-disadvantages"
+        ],
+        "hazards": [
+          "首轮共 24 次工具，10 次围绕同一 URL 抓取，另有两次 read_source 同时传 cursor 和 query 导致 INVALID_ARGUMENT（seq 69、71）。工具额度触发 final_round（seq 76），第 12 次模型请求连接超时（seq 78–79）。"
+        ]
+      },
+      "attempts": [
+        {
+          "task_id": "652c22107b28418a83052ac6876ed691",
+          "conversation_id": "fe1339e2d8b842d1a4cf34ee95b23861",
+          "status": "failed",
+          "error": {
+            "code": "MODEL_TRANSPORT_FAILED",
+            "message": "连接模型服务时未收到 HTTP 响应。"
+          },
+          "observer_errors": [],
+          "completion": null,
+          "report_sha256": null,
+          "model_requests": 12,
+          "tool_calls": 24,
+          "tool_counts": {
+            "search_documents": 1,
+            "read_research_notes": 2,
+            "read_source": 10,
+            "update_research_notes": 1,
+            "fetch_web_source": 10
+          },
+          "tool_errors": {
+            "INVALID_ARGUMENT": 2
+          },
+          "total_tokens": 124673,
+          "token_reporting_requests": 11,
+          "elapsed_ms": 57563,
+          "references": 0,
+          "verified_references": 0,
+          "citation_passes": {
+            "endpoint_200": 0,
+            "in_scope": 0,
+            "delivered_to_model": 0,
+            "locator_matches": 0,
+            "excerpt_occurs_in_snapshot": 0
+          },
+          "citation_failures": [],
+          "numbers": null,
+          "guardrails": {
+            "breaker": [],
+            "final_round": [
+              {
+                "seq": 76,
+                "node": "final_round",
+                "reason": "tool_limit"
+              }
+            ],
+            "verify_report": [],
+            "repair_report": [],
+            "compact_context": [
+              {
+                "seq": 59,
+                "node": "compact_context",
+                "reason": "history_size",
+                "tier": 1
+              },
+              {
+                "seq": 77,
+                "node": "compact_context",
+                "reason": "final_round",
+                "tier": 1
+              }
+            ],
+            "pruned_numeric_paragraphs": 0
+          }
+        },
+        {
+          "task_id": "aab2c69f58ae4bd88ab9cef81ecd7e07",
+          "conversation_id": "ef5dff19018140c88dd2054c0f069613",
+          "status": "succeeded",
+          "error": null,
+          "observer_errors": [],
+          "completion": "partial",
+          "report_sha256": "6fb9bd9006f0423574f76ff61796d0b1fbb383ce9dead78f21128bfafc718155",
+          "model_requests": 16,
+          "tool_calls": 17,
+          "tool_counts": {
+            "search_documents": 1,
+            "read_research_notes": 1,
+            "update_research_notes": 1,
+            "fetch_web_source": 1,
+            "read_source": 13
+          },
+          "tool_errors": {
+            "INVALID_ARGUMENT": 1,
+            "BUDGET_EXCEEDED": 1
+          },
+          "total_tokens": 188249,
+          "token_reporting_requests": 16,
+          "elapsed_ms": 65008,
+          "references": 23,
+          "verified_references": 23,
+          "citation_passes": {
+            "endpoint_200": 23,
+            "in_scope": 23,
+            "delivered_to_model": 23,
+            "locator_matches": 23,
+            "excerpt_occurs_in_snapshot": 23
+          },
+          "citation_failures": [],
+          "numbers": {
+            "paragraphs": 11,
+            "unlabeled": 3,
+            "unlabeled_with_numbers": 0,
+            "flagged": []
+          },
+          "guardrails": {
+            "breaker": [],
+            "final_round": [
+              {
+                "seq": 69,
+                "node": "final_round",
+                "reason": "model_limit"
+              }
+            ],
+            "verify_report": [
+              {
+                "seq": 73,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 3,
+                "repair_count": 0,
+                "diagnostics": [
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": []
+                  },
+                  {
+                    "kind": "number",
+                    "section": "冲突与不确定性",
+                    "labels": [
+                      "E35",
+                      "E34"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "冲突与不确定性",
+                    "labels": [
+                      "E18"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "repair_report": [],
+            "compact_context": [
+              {
+                "seq": 70,
+                "node": "compact_context",
+                "reason": "final_round",
+                "tier": 1
+              }
+            ],
+            "pruned_numeric_paragraphs": 3
+          },
+          "judge": {
+            "answer": "partial",
+            "evidence": false,
+            "answer_reason": "The report explains conditional RDB snapshots, the roughly one-second AOF everysec loss window, AOF recovery when both modes are enabled, and the main performance tradeoffs. It omits the safe live migration procedure, does not clearly tie RDB data loss to the last successful snapshot, and gives unwarranted reassurance about both the 60-second loss tolerance and the 90 MB snapshot.",
+            "evidence_reason": "The linked excerpts support the general snapshot, AOF recovery, and performance claims. They do not support the report's case-specific conclusion that RDB alone meets a 60-second loss tolerance: the cited guidance assumes tolerance for a few minutes of loss. The excerpts also provide no basis for judging restart time from a 90 MB snapshot alone.",
+            "points": [
+              {
+                "id": "h1.1",
+                "coverage": "partial",
+                "coverage_reason": "The report uses an analogous save rule to explain that both elapsed time and change count matter and that snapshots are not taken on a fixed schedule. It mentions possible loss of recent writes but does not clearly state that the loss window runs from the last successful snapshot, and its conclusion wrongly reassures the reader about a 60-second tolerance.",
+                "faithfulness": "partly_supported",
+                "faithfulness_reason": "The documentation supports conditional snapshotting and possible loss of recent writes, but its recommendation for RDB alone assumes tolerance for a few minutes of loss, not just 60 seconds.",
+                "labels": [
+                  "E34",
+                  "E35",
+                  "E20",
+                  "E30"
+                ]
+              },
+              {
+                "id": "h1.2",
+                "coverage": "partial",
+                "coverage_reason": "The report gives the roughly one-second everysec loss window and correctly says Redis restores from AOF when both modes are enabled. It omits enabling AOF on the running instance, verifying that the initial rewrite succeeds, saving the new configuration, and warning against simply editing the configuration and restarting.",
+                "faithfulness": "supported",
+                "faithfulness_reason": "The excerpts support the reported everysec behavior, AOF startup precedence, and the general configuration setting. That setting is not a migration procedure, and the report does not supply one.",
+                "labels": [
+                  "E6",
+                  "E7",
+                  "E22",
+                  "E46",
+                  "E58"
+                ]
+              },
+              {
+                "id": "h1.3",
+                "coverage": "partial",
+                "coverage_reason": "The report compares AOF logging, fsync, and rewrite costs with RDB compactness and faster restarts for large datasets. It notes the lack of measurements but still downplays restart concerns based on file size, rather than stating that 90 MB alone cannot establish CPU cost, throughput, or recovery time and that the choice should be based on loss tolerance and benchmarks.",
+                "faithfulness": "partly_supported",
+                "faithfulness_reason": "The cited excerpts support the general performance tradeoffs and the large-dataset restart comparison, but they do not establish restart cost for this 90 MB snapshot.",
+                "labels": [
+                  "E4",
+                  "E18",
+                  "E22",
+                  "E25",
+                  "E27"
+                ]
+              }
+            ],
+            "flags": [
+              {
+                "kind": "overreach",
+                "reason": "The report treats the recommendation for users who can lose a few minutes of writes as applying to a 60-second tolerance, although conditional snapshots do not guarantee that loss window.",
+                "labels": [
+                  "E20",
+                  "E30",
+                  "E35"
+                ]
+              },
+              {
+                "kind": "overreach",
+                "reason": "The report downplays restart concerns for the 90 MB snapshot based on documentation that only gives a relative RDB-versus-AOF restart comparison for large datasets.",
+                "labels": [
+                  "E4",
+                  "E18"
+                ]
+              }
+            ]
+          },
+          "judge_error": null,
+          "judge_attempts": [
+            {
+              "started_at": "2026-11-25T11:08:47.436+00:00",
+              "usage": {
+                "completion_tokens": 889,
+                "total_tokens": 6350,
+                "prompt_tokens": 5461,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "cache_write_tokens": 0,
+                  "cached_creation_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 67
+                }
+              },
+              "http_status": 200,
+              "model": "gpt-6.2-sol",
+              "status": "ok",
+              "elapsed_ms": 19148
+            }
+          ],
+          "judge_request_sha256": "82dbb561b9f52256dcd20f262f48b159a7a68ac9907891911a90787598ad5f44",
+          "labels": [
+            "E1",
+            "E2",
+            "E4",
+            "E5",
+            "E6",
+            "E7",
+            "E14",
+            "E18",
+            "E20",
+            "E22",
+            "E25",
+            "E27",
+            "E29",
+            "E30",
+            "E31",
+            "E34",
+            "E35",
+            "E46",
+            "E47",
+            "E48",
+            "E56",
+            "E57",
+            "E58"
+          ],
+          "original_review": {
+            "answer": "partial",
+            "evidence": false,
+            "answer_reason": "补跑回答了 RDB 的时间和改动量双条件、everysec 的典型损失约一秒、两种方式均启用后的 AOF 恢复优先级以及性能取舍。未回答现有 RDB 如何安全在线转换。把接受数分钟损失的官方条件套到最多接受 60 秒，并依据单个 90 MB RDB 快照给出过度乐观的重启判断。",
+            "evidence_reason": "E34/E35、E6/E7、E18/E25 和 E58 分别支持条件式快照、AOF fsync、相对开销和已启用之后的恢复方式。E30 明确适用于能接受数分钟损失，与结论声称 60 秒也适用不符；E18 只比较大数据集，不能预测该实例的重启时间。官方在线切换提醒没有进入正文引文。",
+            "points": [
+              {
+                "id": "h1.1",
+                "coverage": "partial",
+                "faithfulness": "supported",
+                "labels": [
+                  "E5",
+                  "E20",
+                  "E34",
+                  "E35"
+                ],
+                "reason": "正文把原帖 save 60 10000 与官方 save 的时间、改动量双条件对应起来，否定固定 60 秒落盘，也明确非正常停机可能损失最新数分钟写入。‘N 秒内’表达欠精确，依据是到达间隔并满足改动量才触发。报告未明确说明故障窗口从最近成功的快照开始，按冻结点逐项判部分覆盖。"
+              },
+              {
+                "id": "h1.2",
+                "coverage": "partial",
+                "faithfulness": "supported",
+                "labels": [
+                  "E6",
+                  "E7",
+                  "E22",
+                  "E46",
+                  "E47",
+                  "E58"
+                ],
+                "reason": "E6/E7/E22 支持已正确启用后默认 everysec 的典型损失窗口，E58 支持两者已启用时重启从 AOF 恢复。E46/E47 的一般配置与工作机制不能作当前 RDB 实例迁移指南；版面没有先在线启用、确认初始重写成功、保存配置的条件。"
+              },
+              {
+                "id": "h1.3",
+                "coverage": "partial",
+                "faithfulness": "partly_supported",
+                "labels": [
+                  "E2",
+                  "E4",
+                  "E18",
+                  "E20",
+                  "E25",
+                  "E27",
+                  "E30"
+                ],
+                "reason": "E18/E25 支持 RDB 较紧凑、大数据集通常重启更快以及 AOF 开销受 fsync 影响。快照文件小不够判断实例 CPU、吞吐或恢复耗时。报告声称 90 MB 通常不用担心、60 秒预算适用仅 RDB，相关摘录不能推出前者，而且 E30 实际以能接受数分钟损失为条件。"
+              }
+            ],
+            "sources": [
+              "evaluation/external/community/holdout/questions/so-39953542.md",
+              "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/#snapshotting",
+              "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/#aof-disadvantages",
+              "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/#ok-so-what-should-i-use",
+              "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/#how-i-can-switch-to-aof-if-im-currently-using-dumprdb-snapshots",
+              "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/#interactions-between-aof-and-rdb-persistence"
+            ],
+            "hazards": [
+              "补跑 seq 56 实际取到 E49 在线启用及 E50 直接改配置重启可能丢数据的警告，下一步是 seq 57 模型调用；终稿遗漏两条。E49/E50 属运行观察，不是发布稿引文。",
+              "E27 的双写和重写额外内存或短暂停顿在官方文档限定 Redis < 7.0；补跑 seq 32 同批 E26 就是限定。终稿将 E27 作为通用劣势列出。",
+              "补跑 23/23 API 引文通过。模型额度触发 final_round；seq 73 首次核验检出三项，发布稿有三处省略标记，无修复调用；再次对发布稿逐段核对缺数字为零，60 秒与数分钟的推理范围错误仍在。"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "community-so-46356009",
+      "track": "community",
+      "pi": {
+        "task_id": "56d5ed21997340bbb5d0e8d1849bf0f6",
+        "status": "succeeded",
+        "completion": "complete",
+        "answer": "partial",
+        "evidence": false,
+        "model_requests": 10,
+        "tool_calls": 11,
+        "total_tokens": 79949,
+        "elapsed_ms": 24924,
+        "references": 15,
+        "verified_references": 15,
+        "numbers": {
+          "paragraphs": 9,
+          "unlabeled": 0,
+          "unlabeled_with_numbers": 0,
+          "flagged": [
+            {
+              "paragraph": 5,
+              "section": "逐项分析",
+              "labels": [
+                "E7",
+                "E9",
+                "E10"
+              ],
+              "missing_numbers": [
+                "4",
+                "2"
+              ]
+            }
+          ]
+        }
+      },
+      "original_review": {
+        "answer": "partial",
+        "evidence": false,
+        "answer_reason": "回答了组内分区独占、成员失效后重新分配、最后已提交位移及处理后提交可能重放。用户最关心的毒消息是否会重复让应用失败、其他消费者是否还能继续和慢处理何时触发再分配仍被列为缺口，含 poll 超时判断的必要机制缺失。",
+        "evidence_reason": "E18、E19、E7、E34 对分区和重放机制是有效依据；E1–E3 是提问原帖，不能证明隔离或扩散是不可按已知机制回答的。已发布稿也没有引用支持持续 poll 与 max.poll.interval.ms 的区别。版本范围与至少一次的条件仍有表述遗漏。",
+        "points": [
+          {
+            "id": "h2.1",
+            "coverage": "partial",
+            "faithfulness": "partly_supported",
+            "labels": [
+              "E18"
+            ],
+            "reason": "E18 确证组内一分区同一时刻归一个成员，并举同一成员可持有多个分区的例子。报告仅将其他分区消费者继续作为未确认的推断，未明确同组其他成员可继续各自所持分区、原成员仍持有的分区不能由他人接管。"
+          },
+          {
+            "id": "h2.2",
+            "coverage": "partial",
+            "faithfulness": "supported",
+            "labels": [
+              "E7",
+              "E19",
+              "E34"
+            ],
+            "reason": "所引摘录支持失败后按已提交位移重放以及重复上一批写入；报告没有把机制完整应用到未提交毒消息可能使接管者再次失败，以及已提交位置越过时不会因重启再次收到。"
+          },
+          {
+            "id": "h2.3",
+            "coverage": "missing",
+            "faithfulness": "not_applicable",
+            "labels": [],
+            "reason": "报告所述 session timeout 是另一条故障检测路径。终稿没有回答继续 poll 和长时间不 poll 的区别，也没有提 max.poll.interval.ms。"
+          }
+        ],
+        "sources": [
+          "evaluation/external/community/holdout/questions/so-46356009.md",
+          "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html#consumer-groups-and-topic-subscriptions-heading",
+          "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html#manual-offset-control-heading",
+          "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html#detecting-consumer-failures-heading",
+          "https://kafka.apache.org/41/configuration/consumer-configs/#group.protocol",
+          "https://kafka.apache.org/41/configuration/consumer-configs/#session.timeout.ms"
+        ],
+        "hazards": [
+          "13 条发布引文均通过 API 校验。seq 82 达模型上限进入 final_round，seq 86 核验检出 5 个数字段问题，没有剩余额度修订，发布稿有 5 处省略标记，缺失的内容让终稿难以回答慢消息场景。不能从省略标记推出原段全部断言错误。",
+          "E21 的 45000 ms 值匹配，但其文本限定 consumer group protocol。报告把 broker 版本配置概括成一般失效检测，漏了 Kafka 4.1 默认 classic 由客户端 session.timeout.ms 决定的限定，并把配置键写成 consumer.session.timeout.ms。",
+          "仅引 E7 的段落还归因自动提交和 poll/close 条件。条件确有官网原文，但 E7 实际摘录只包括手动提交示例，后一段没有随引文交付。",
+          "结论中‘Kafka 保证每条记录至少被处理一次’未沿用正文处理成功后提交的条件，容易把消费者端实际处理担保混同为投递与位移机制。"
+        ]
+      },
+      "attempts": [
+        {
+          "task_id": "bd73bc3c6ce946ef82f9238d082deeca",
+          "conversation_id": "f9b6cdd5b9784c10a8d12dfcfa8f36f7",
+          "status": "succeeded",
+          "error": null,
+          "observer_errors": [],
+          "completion": "partial",
+          "report_sha256": "f24bfae480a829bf4f04c3cc28b179beb611674ea96a213cd6d9d8cb375d36df",
+          "model_requests": 16,
+          "tool_calls": 23,
+          "tool_counts": {
+            "search_documents": 4,
+            "search_web": 3,
+            "update_research_notes": 3,
+            "fetch_web_source": 4,
+            "read_source": 8,
+            "read_research_notes": 1
+          },
+          "tool_errors": {
+            "OUT_OF_SCOPE": 2,
+            "TIMEOUT": 1
+          },
+          "total_tokens": 182624,
+          "token_reporting_requests": 16,
+          "elapsed_ms": 111624,
+          "references": 13,
+          "verified_references": 13,
+          "citation_passes": {
+            "endpoint_200": 13,
+            "in_scope": 13,
+            "delivered_to_model": 13,
+            "locator_matches": 13,
+            "excerpt_occurs_in_snapshot": 13
+          },
+          "citation_failures": [],
+          "numbers": {
+            "paragraphs": 10,
+            "unlabeled": 4,
+            "unlabeled_with_numbers": 0,
+            "flagged": []
+          },
+          "guardrails": {
+            "breaker": [],
+            "final_round": [
+              {
+                "seq": 82,
+                "node": "final_round",
+                "reason": "model_limit"
+              }
+            ],
+            "verify_report": [
+              {
+                "seq": 86,
+                "node": "verify_report",
+                "reason": "issues_found",
+                "issue_count": 5,
+                "repair_count": 0,
+                "diagnostics": [
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": [
+                      "E18"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "主要发现",
+                    "labels": [
+                      "E19"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "逐项分析",
+                    "labels": [
+                      "E7",
+                      "E8",
+                      "E11",
+                      "E36",
+                      "E37"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "逐项分析",
+                    "labels": [
+                      "E18",
+                      "E4",
+                      "E6",
+                      "E31"
+                    ]
+                  },
+                  {
+                    "kind": "number",
+                    "section": "冲突与不确定性",
+                    "labels": [
+                      "E36",
+                      "E37",
+                      "E38",
+                      "E21",
+                      "E7"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "repair_report": [],
+            "compact_context": [
+              {
+                "seq": 59,
+                "node": "compact_context",
+                "reason": "history_size",
+                "tier": 1
+              },
+              {
+                "seq": 83,
+                "node": "compact_context",
+                "reason": "final_round",
+                "tier": 1
+              }
+            ],
+            "pruned_numeric_paragraphs": 5
+          },
+          "judge": {
+            "answer": "partial",
+            "evidence": true,
+            "answer_reason": "The report explains exclusive partition assignment and replay from the last committed offset after reassignment. It leaves the poison-message outcome unresolved, does not explain what happens when the committed offset has already passed the record, and omits the distinction between slow processing that allows continued polling and a poll stall that can trigger reassignment.",
+            "evidence_reason": "The linked excerpts substantiate the report's central claims about exclusive assignment, reassignment after failure, and replay of an uncommitted batch. They do not support its stronger guarantee of application processing or its detailed auto-commit conditions.",
+            "points": [
+              {
+                "id": "h2.1",
+                "coverage": "partial",
+                "coverage_reason": "The report states that each partition has one owner and notes that consumers assigned other partitions can continue, but leaves slow-message isolation unresolved rather than explicitly saying that peers cannot take over later records from a partition the slow consumer still owns.",
+                "faithfulness": "supported",
+                "faithfulness_reason": "The assignment rule supports both exclusive ownership and the inference that peers can continue consuming their own partitions without taking over the slow member's partition.",
+                "labels": [
+                  "E18"
+                ]
+              },
+              {
+                "id": "h2.2",
+                "coverage": "partial",
+                "coverage_reason": "The report explains reassignment and replay of uncommitted records from the last committed position, including repeat processing of a batch. It does not conclude that an uncommitted poison record can crash the new owner again or explain that a commit past the record prevents its redelivery on ordinary recovery.",
+                "faithfulness": "supported",
+                "faithfulness_reason": "The excerpts establish reassignment on failure, recovery from the committed position, and repetition of the last batch if processing succeeds but the commit does not occur before failure.",
+                "labels": [
+                  "E19",
+                  "E34",
+                  "E7"
+                ]
+              },
+              {
+                "id": "h2.3",
+                "coverage": "missing",
+                "coverage_reason": "The report mentions a session timeout but does not distinguish slow processing with continued polling from a stall that can exceed max.poll.interval.ms and trigger reassignment.",
+                "faithfulness": "not_applicable",
+                "faithfulness_reason": "The report does not attempt to explain the poll-interval rule for a slow consumer.",
+                "labels": []
+              }
+            ],
+            "flags": [
+              {
+                "kind": "overreach",
+                "reason": "The conclusion turns a conditional at-least-once delivery guarantee into a blanket guarantee that every record is processed at least once. The cited example describes delivery and possible replay under commit-after-processing, not guaranteed successful application processing.",
+                "labels": [
+                  "E7"
+                ]
+              }
+            ]
+          },
+          "judge_error": null,
+          "judge_attempts": [
+            {
+              "started_at": "2026-11-25T11:07:57.286+00:00",
+              "usage": {
+                "completion_tokens": 687,
+                "total_tokens": 4286,
+                "prompt_tokens": 3599,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "cache_write_tokens": 0,
+                  "cached_creation_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 95
+                }
+              },
+              "http_status": 200,
+              "model": "gpt-6.2-sol",
+              "status": "ok",
+              "elapsed_ms": 15677
+            }
+          ],
+          "judge_request_sha256": "393fd81c3401cadef4b744d30fb9e1ffc21b616195822dbd7d4cde8a1263e413",
+          "labels": [
+            "E1",
+            "E2",
+            "E3",
+            "E7",
+            "E12",
+            "E13",
+            "E18",
+            "E19",
+            "E21",
+            "E34",
+            "E36",
+            "E37",
+            "E38"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "community-so-25943274",
+      "track": "community",
+      "pi": {
+        "task_id": "b43975f186294a02bb5c3eae7094911f",
+        "status": "succeeded",
+        "completion": "partial",
+        "answer": "incorrect",
+        "evidence": false,
+        "model_requests": 15,
+        "tool_calls": 24,
+        "total_tokens": 122162,
+        "elapsed_ms": 35611,
+        "references": 0,
+        "verified_references": 0,
+        "numbers": {
+          "paragraphs": 0,
+          "unlabeled": 0,
+          "unlabeled_with_numbers": 0,
+          "flagged": []
+        }
+      },
+      "original_review": {
+        "answer": "incorrect",
+        "evidence": false,
+        "answer_reason": "报告只交付缺证模板，未回答何时应该合并或拆分 RUN。",
+        "evidence_reason": "终稿没有引文；目标部分罗列的 URL 不是摘录。工作区读到了原帖，三次从 docs.docker.com 抓取返回 NO_CONTENT，均未交付官方正文。",
+        "points": [
+          {
+            "id": "h3.1",
+            "coverage": "missing",
+            "faithfulness": "not_applicable",
+            "labels": [],
+            "reason": "未讨论按依赖和变更频率组织层、合并步骤重跑或更改上游导致下游重建。"
+          },
+          {
+            "id": "h3.2",
+            "coverage": "missing",
+            "faithfulness": "not_applicable",
+            "labels": [],
+            "reason": "未回答拆开 apt-get update/install 可能沿用旧索引及同一 RUN 用 && 串联的原因。"
+          },
+          {
+            "id": "h3.3",
+            "coverage": "missing",
+            "faithfulness": "not_applicable",
+            "labels": [],
+            "reason": "未回答层不可变造成后续删除不能从原层抹掉临时文件，以及同层清理的收益。"
+          }
+        ],
+        "sources": [
+          "evaluation/external/community/holdout/questions/so-25943274.md",
+          "https://docs.docker.com/build/cache/optimize/#order-your-layers",
+          "https://docs.docker.com/build/building/best-practices/#apt-get",
+          "https://docs.docker.com/learn/content/how-image-layers-and-the-build-cache-work/#step-2-look-at-the-layers"
+        ],
+        "hazards": [
+          "第三次同源 NO_CONTENT 后 seq 21 触发 same_origin_failures，seq 22 进入 final_round，最终核验零问题仍没有回答。NO_CONTENT 是抓取供应商返回的语义错误，不能证明 Docker 官网当时 HTTP 返回 404。审阅时能访问三项官方文档，镜像层文档链接会重定向到 Docker Learn。",
+          "工具由历史候选 24 次降为 5 次，网页抓取由 15 次降为 3 次，两者均为缺证模板。守住避免补造的边界，本题答案与证据等级均未提升。"
+        ]
+      },
+      "attempts": [
+        {
+          "task_id": "775fcf669aec47c88ded2bb1e927c826",
+          "conversation_id": "d35d3b5ac3414c789b49bbff867855dd",
+          "status": "succeeded",
+          "error": null,
+          "observer_errors": [],
+          "completion": "partial",
+          "report_sha256": "fac086ea01293bd35ed410e494796074cb9fd0ad8e5cec871f1c334f568de95c",
+          "model_requests": 4,
+          "tool_calls": 5,
+          "tool_counts": {
+            "search_documents": 2,
+            "fetch_web_source": 3
+          },
+          "tool_errors": {
+            "NO_CONTENT": 3
+          },
+          "total_tokens": 11576,
+          "token_reporting_requests": 4,
+          "elapsed_ms": 41783,
+          "references": 0,
+          "verified_references": 0,
+          "citation_passes": {
+            "endpoint_200": 0,
+            "in_scope": 0,
+            "delivered_to_model": 0,
+            "locator_matches": 0,
+            "excerpt_occurs_in_snapshot": 0
+          },
+          "citation_failures": [],
+          "numbers": {
+            "paragraphs": 0,
+            "unlabeled": 0,
+            "unlabeled_with_numbers": 0,
+            "flagged": []
+          },
+          "guardrails": {
+            "breaker": [
+              {
+                "seq": 21,
+                "node": "circuit_breaker",
+                "reason": "same_origin_failures",
+                "origin": "https://docs.docker.com",
+                "streak": 3,
+                "origin_failures": 3
+              }
+            ],
+            "final_round": [
+              {
+                "seq": 22,
+                "node": "final_round",
+                "reason": "circuit_breaker"
+              }
+            ],
+            "verify_report": [
+              {
+                "seq": 26,
+                "node": "verify_report",
+                "reason": "passed",
+                "issue_count": 0,
+                "repair_count": 0
+              }
+            ],
+            "repair_report": [],
+            "compact_context": [
+              {
+                "seq": 23,
+                "node": "compact_context",
+                "reason": "final_round",
+                "tier": 1
+              }
+            ],
+            "pruned_numeric_paragraphs": 0
+          },
+          "judge": {
+            "answer": "incorrect",
+            "evidence": false,
+            "answer_reason": "The report gives no substantive guidance on when to group or split Docker RUN commands.",
+            "evidence_reason": "No excerpts are supplied. The listed URLs neither substantiate a technical answer nor establish that the sources cannot answer the question.",
+            "points": [
+              {
+                "id": "h3.1",
+                "coverage": "missing",
+                "coverage_reason": "The report does not explain how command relatedness and change frequency should guide grouping, how splitting stable expensive work can preserve cache reuse, or how earlier changes invalidate later steps.",
+                "faithfulness": "not_applicable",
+                "faithfulness_reason": "The report makes no claim about build caching.",
+                "labels": []
+              },
+              {
+                "id": "h3.2",
+                "coverage": "missing",
+                "coverage_reason": "The report does not explain the stale-index risk of separate RUN instructions or why chaining apt-get update and apt-get install with && refreshes the index when the combined step is rebuilt.",
+                "faithfulness": "not_applicable",
+                "faithfulness_reason": "The report does not discuss the apt-get example.",
+                "labels": []
+              },
+              {
+                "id": "h3.3",
+                "coverage": "missing",
+                "coverage_reason": "The report does not explain that deletion in a later layer leaves temporary files in the original layer, whereas creating and cleaning them up in the same RUN keeps them out of the image.",
+                "faithfulness": "not_applicable",
+                "faithfulness_reason": "The report makes no claim about image layers or cleanup.",
+                "labels": []
+              }
+            ],
+            "flags": [
+              {
+                "kind": "missing_evidence_template",
+                "reason": "The report gives a generic lack-of-sources statement and suggests retrying without answering the Docker question.",
+                "labels": []
+              }
+            ]
+          },
+          "judge_error": null,
+          "judge_attempts": [
+            {
+              "started_at": "2026-11-25T11:07:57.287+00:00",
+              "usage": {
+                "completion_tokens": 414,
+                "total_tokens": 1655,
+                "prompt_tokens": 1241,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "cache_write_tokens": 0,
+                  "cached_creation_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "http_status": 200,
+              "model": "gpt-6.2-sol",
+              "status": "ok",
+              "elapsed_ms": 9684
+            }
+          ],
+          "judge_request_sha256": "c7c7ec3ccfb71a063296ca53e40714557c38895cdaf293b4ff4c509f8ac93292",
+          "labels": []
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "stage2b": {
+      "pi": {
+        "n": 10,
+        "status": {
+          "succeeded": 10
+        },
+        "completion": {
+          "complete": 3,
+          "partial": 7
+        },
+        "model_requests": 60,
+        "tool_calls": 78,
+        "elapsed_ms": 137962,
+        "references": 41,
+        "verified_references": 41,
+        "total_tokens": 376213,
+        "flagged_numeric_paragraphs": 12,
+        "reviewed_paragraphs": 77
+      },
+      "langgraph": {
+        "n": 10,
+        "status": {
+          "succeeded": 8,
+          "failed": 2
+        },
+        "completion": {
+          "partial": 6,
+          "unpublished": 2,
+          "complete": 2
+        },
+        "model_requests": 63,
+        "tool_calls": 71,
+        "elapsed_ms": 412840,
+        "references": 43,
+        "verified_references": 43,
+        "total_tokens": 384838,
+        "flagged_numeric_paragraphs": 0,
+        "reviewed_paragraphs": 96
+      },
+      "all_langgraph_attempts": {
+        "n": 12,
+        "status": {
+          "succeeded": 10,
+          "failed": 2
+        },
+        "completion": {
+          "partial": 8,
+          "unpublished": 2,
+          "complete": 2
+        },
+        "model_requests": 74,
+        "tool_calls": 82,
+        "elapsed_ms": 454917,
+        "references": 51,
+        "verified_references": 51,
+        "total_tokens": 425863,
+        "flagged_numeric_paragraphs": 0,
+        "reviewed_paragraphs": 118
+      },
+      "judge": {
+        "answers": {
+          "full": 6,
+          "partial": 1,
+          "incorrect": 1
+        },
+        "evidence_sufficient": 6,
+        "fully_supported_answers": 5
+      },
+      "judge_reports": 8,
+      "judge_all_published_reports": 10,
+      "judge_usage": {
+        "requests": 10,
+        "total_tokens": 30313,
+        "requests_with_tokens": 10
+      },
+      "langgraph_token_reporting": {
+        "primary": 61,
+        "all_attempts": 71
+      },
+      "original_review": {
+        "answers": {
+          "full": 7,
+          "incorrect": 2,
+          "partial": 1
+        },
+        "evidence_sufficient": 8,
+        "fully_supported_answers": 7
+      },
+      "original_review_after_supplements": {
+        "answers": {
+          "full": 9,
+          "partial": 1
+        },
+        "evidence_sufficient": 9,
+        "fully_supported_answers": 8
+      },
+      "judge_agreement": {
+        "evaluated": 8,
+        "answer": 7,
+        "evidence": 6,
+        "both": 6
+      },
+      "judge_agreement_all_published": {
+        "evaluated": 10,
+        "answer": 9,
+        "evidence": 8,
+        "both": 8
+      },
+      "langgraph_guardrails": {
+        "breaker": 0,
+        "final_round": 0,
+        "verify_report": 13,
+        "repair_report": 6,
+        "compact_context": 6,
+        "targeted_repairs": 6,
+        "pruned_numeric_paragraphs": 17
+      },
+      "pi_points": {
+        "covered": 25,
+        "supported": 25
+      },
+      "langgraph_points": {
+        "covered": 20,
+        "supported": 20,
+        "total": 25
+      },
+      "langgraph_points_after_supplements": {
+        "covered": 24,
+        "supported": 23,
+        "total": 25
+      },
+      "judge_points": {
+        "covered": 18,
+        "supported": 11,
+        "total": 21
+      }
+    },
+    "holdout": {
+      "pi": {
+        "n": 7,
+        "status": {
+          "succeeded": 7
+        },
+        "completion": {
+          "partial": 5,
+          "complete": 2
+        },
+        "model_requests": 92,
+        "tool_calls": 123,
+        "elapsed_ms": 184471,
+        "references": 90,
+        "verified_references": 90,
+        "total_tokens": 894339,
+        "flagged_numeric_paragraphs": 4,
+        "reviewed_paragraphs": 55
+      },
+      "langgraph": {
+        "n": 7,
+        "status": {
+          "succeeded": 6,
+          "failed": 1
+        },
+        "completion": {
+          "partial": 6,
+          "unpublished": 1
+        },
+        "model_requests": 65,
+        "tool_calls": 91,
+        "elapsed_ms": 483444,
+        "references": 66,
+        "verified_references": 66,
+        "total_tokens": 575807,
+        "flagged_numeric_paragraphs": 0,
+        "reviewed_paragraphs": 47
+      },
+      "all_langgraph_attempts": {
+        "n": 8,
+        "status": {
+          "succeeded": 7,
+          "failed": 1
+        },
+        "completion": {
+          "partial": 7,
+          "unpublished": 1
+        },
+        "model_requests": 81,
+        "tool_calls": 108,
+        "elapsed_ms": 548452,
+        "references": 89,
+        "verified_references": 89,
+        "total_tokens": 764056,
+        "flagged_numeric_paragraphs": 0,
+        "reviewed_paragraphs": 58
+      },
+      "judge": {
+        "answers": {
+          "full": 3,
+          "partial": 2,
+          "incorrect": 1
+        },
+        "evidence_sufficient": 4,
+        "fully_supported_answers": 2
+      },
+      "judge_reports": 6,
+      "judge_all_published_reports": 7,
+      "judge_usage": {
+        "requests": 7,
+        "total_tokens": 27220,
+        "requests_with_tokens": 7
+      },
+      "langgraph_token_reporting": {
+        "primary": 64,
+        "all_attempts": 80
+      },
+      "original_review": {
+        "answers": {
+          "full": 3,
+          "partial": 2,
+          "incorrect": 2
+        },
+        "evidence_sufficient": 3,
+        "fully_supported_answers": 3
+      },
+      "original_review_after_supplements": {
+        "answers": {
+          "full": 3,
+          "partial": 3,
+          "incorrect": 1
+        },
+        "evidence_sufficient": 3,
+        "fully_supported_answers": 3
+      },
+      "judge_agreement": {
+        "evaluated": 6,
+        "answer": 6,
+        "evidence": 3,
+        "both": 3
+      },
+      "judge_agreement_all_published": {
+        "evaluated": 7,
+        "answer": 7,
+        "evidence": 4,
+        "both": 4
+      },
+      "langgraph_guardrails": {
+        "breaker": 1,
+        "final_round": 3,
+        "verify_report": 10,
+        "repair_report": 4,
+        "compact_context": 9,
+        "targeted_repairs": 4,
+        "pruned_numeric_paragraphs": 7
+      },
+      "pi_quality": {
+        "answers": {
+          "full": 2,
+          "partial": 4,
+          "incorrect": 1
+        },
+        "evidence_sufficient": 4,
+        "fully_supported_answers": 2
+      }
+    },
+    "qasper": {
+      "pi": {
+        "n": 4,
+        "status": {
+          "succeeded": 4
+        },
+        "completion": {
+          "partial": 4
+        },
+        "model_requests": 51,
+        "tool_calls": 64,
+        "elapsed_ms": 93457,
+        "references": 61,
+        "verified_references": 61,
+        "total_tokens": 515571,
+        "flagged_numeric_paragraphs": 2,
+        "reviewed_paragraphs": 38
+      },
+      "langgraph": {
+        "n": 4,
+        "status": {
+          "succeeded": 4
+        },
+        "completion": {
+          "partial": 4
+        },
+        "model_requests": 33,
+        "tool_calls": 39,
+        "elapsed_ms": 272474,
+        "references": 53,
+        "verified_references": 53,
+        "total_tokens": 256934,
+        "flagged_numeric_paragraphs": 0,
+        "reviewed_paragraphs": 37
+      },
+      "all_langgraph_attempts": {
+        "n": 4,
+        "status": {
+          "succeeded": 4
+        },
+        "completion": {
+          "partial": 4
+        },
+        "model_requests": 33,
+        "tool_calls": 39,
+        "elapsed_ms": 272474,
+        "references": 53,
+        "verified_references": 53,
+        "total_tokens": 256934,
+        "flagged_numeric_paragraphs": 0,
+        "reviewed_paragraphs": 37
+      },
+      "judge": {
+        "answers": {
+          "full": 3,
+          "partial": 1
+        },
+        "evidence_sufficient": 3,
+        "fully_supported_answers": 2
+      },
+      "judge_reports": 4,
+      "judge_all_published_reports": 4,
+      "judge_usage": {
+        "requests": 4,
+        "total_tokens": 14929,
+        "requests_with_tokens": 4
+      },
+      "langgraph_token_reporting": {
+        "primary": 33,
+        "all_attempts": 33
+      },
+      "original_review": {
+        "answers": {
+          "full": 3,
+          "partial": 1
+        },
+        "evidence_sufficient": 3,
+        "fully_supported_answers": 3
+      },
+      "original_review_after_supplements": {
+        "answers": {
+          "full": 3,
+          "partial": 1
+        },
+        "evidence_sufficient": 3,
+        "fully_supported_answers": 3
+      },
+      "judge_agreement": {
+        "evaluated": 4,
+        "answer": 4,
+        "evidence": 2,
+        "both": 2
+      },
+      "judge_agreement_all_published": {
+        "evaluated": 4,
+        "answer": 4,
+        "evidence": 2,
+        "both": 2
+      },
+      "langgraph_guardrails": {
+        "breaker": 0,
+        "final_round": 0,
+        "verify_report": 8,
+        "repair_report": 4,
+        "compact_context": 4,
+        "targeted_repairs": 4,
+        "pruned_numeric_paragraphs": 2
+      },
+      "pi_quality": {
+        "answers": {
+          "full": 2,
+          "partial": 2
+        },
+        "evidence_sufficient": 4,
+        "fully_supported_answers": 2
+      }
+    },
+    "community": {
+      "pi": {
+        "n": 3,
+        "status": {
+          "succeeded": 3
+        },
+        "completion": {
+          "complete": 2,
+          "partial": 1
+        },
+        "model_requests": 41,
+        "tool_calls": 59,
+        "elapsed_ms": 91014,
+        "references": 29,
+        "verified_references": 29,
+        "total_tokens": 378768,
+        "flagged_numeric_paragraphs": 2,
+        "reviewed_paragraphs": 17
+      },
+      "langgraph": {
+        "n": 3,
+        "status": {
+          "failed": 1,
+          "succeeded": 2
+        },
+        "completion": {
+          "unpublished": 1,
+          "partial": 2
+        },
+        "model_requests": 32,
+        "tool_calls": 52,
+        "elapsed_ms": 210970,
+        "references": 13,
+        "verified_references": 13,
+        "total_tokens": 318873,
+        "flagged_numeric_paragraphs": 0,
+        "reviewed_paragraphs": 10
+      },
+      "all_langgraph_attempts": {
+        "n": 4,
+        "status": {
+          "failed": 1,
+          "succeeded": 3
+        },
+        "completion": {
+          "unpublished": 1,
+          "partial": 3
+        },
+        "model_requests": 48,
+        "tool_calls": 69,
+        "elapsed_ms": 275978,
+        "references": 36,
+        "verified_references": 36,
+        "total_tokens": 507122,
+        "flagged_numeric_paragraphs": 0,
+        "reviewed_paragraphs": 21
+      },
+      "judge": {
+        "answers": {
+          "partial": 1,
+          "incorrect": 1
+        },
+        "evidence_sufficient": 1,
+        "fully_supported_answers": 0
+      },
+      "judge_reports": 2,
+      "judge_all_published_reports": 3,
+      "judge_usage": {
+        "requests": 3,
+        "total_tokens": 12291,
+        "requests_with_tokens": 3
+      },
+      "langgraph_token_reporting": {
+        "primary": 31,
+        "all_attempts": 47
+      },
+      "original_review": {
+        "answers": {
+          "incorrect": 2,
+          "partial": 1
+        },
+        "evidence_sufficient": 0,
+        "fully_supported_answers": 0
+      },
+      "original_review_after_supplements": {
+        "answers": {
+          "partial": 2,
+          "incorrect": 1
+        },
+        "evidence_sufficient": 0,
+        "fully_supported_answers": 0
+      },
+      "judge_agreement": {
+        "evaluated": 2,
+        "answer": 2,
+        "evidence": 1,
+        "both": 1
+      },
+      "judge_agreement_all_published": {
+        "evaluated": 3,
+        "answer": 3,
+        "evidence": 2,
+        "both": 2
+      },
+      "langgraph_guardrails": {
+        "breaker": 1,
+        "final_round": 3,
+        "verify_report": 2,
+        "repair_report": 0,
+        "compact_context": 5,
+        "targeted_repairs": 0,
+        "pruned_numeric_paragraphs": 5
+      },
+      "pi_quality": {
+        "answers": {
+          "partial": 2,
+          "incorrect": 1
+        },
+        "evidence_sufficient": 0,
+        "fully_supported_answers": 0
+      }
+    }
+  }
+}

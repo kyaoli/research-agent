@@ -1,0 +1,83 @@
+[
+  {
+    "id": "community-so-62509238",
+    "track": "community",
+    "split": "diagnostic",
+    "question": "Deleting a row in a table doesn't affect the results of pg_table_size or pg_total_relation_size",
+    "documents": [
+      "evaluation/external/community/diagnostic/questions/so-62509238.md"
+    ],
+    "web_urls": [
+      "https://www.postgresql.org/docs/16/routine-vacuuming.html",
+      "https://www.postgresql.org/docs/16/functions-admin.html"
+    ],
+    "web_domains": [
+      "www.postgresql.org"
+    ],
+    "source_url": "https://stackoverflow.com/q/62509238",
+    "question_id": 62509238,
+    "author": "skzryzg",
+    "author_url": "https://stackoverflow.com/users/2447707/skzryzg",
+    "posted_at": "2020-06-22T07:17:18+00:00",
+    "revision": 1,
+    "revision_guid": "4399B26D-5949-42AA-B088-08356FB4CCCA",
+    "revision_source_url": "https://stackoverflow.com/revisions/4399B26D-5949-42AA-B088-08356FB4CCCA/view-source",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "body_sha256": "12549aa4159206331e86229db6b6178a0567c917bf2e53029f0258ed64dd0912"
+  },
+  {
+    "id": "community-so-59073556",
+    "track": "community",
+    "split": "diagnostic",
+    "question": "How to cancel all remaining tasks in gather if one fails?",
+    "documents": [
+      "evaluation/external/community/diagnostic/questions/so-59073556.md"
+    ],
+    "web_urls": [
+      "https://docs.python.org/3.11/library/asyncio-task.html",
+      "https://docs.python.org/3.11/library/asyncio-future.html"
+    ],
+    "web_domains": [
+      "docs.python.org"
+    ],
+    "source_url": "https://stackoverflow.com/q/59073556",
+    "question_id": 59073556,
+    "author": "user4385532",
+    "author_url": null,
+    "posted_at": "2019-11-27T15:29:27+00:00",
+    "revision": 1,
+    "revision_guid": "F486A226-D168-4421-A340-36588AE14026",
+    "revision_source_url": "https://stackoverflow.com/revisions/F486A226-D168-4421-A340-36588AE14026/view-source",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "body_sha256": "370c51dff47f157b0ecfdff31d44f4d442ded7598814a47f6db69a79496ea1cb"
+  },
+  {
+    "id": "community-so-68911641",
+    "track": "community",
+    "split": "diagnostic",
+    "question": "Two commits' revered from main (from dev), but later dev has additional commits, and then after merge dev to main those revert changes are not in main",
+    "documents": [
+      "evaluation/external/community/diagnostic/questions/so-68911641.md"
+    ],
+    "web_urls": [
+      "https://git-scm.com/docs/git-revert",
+      "https://git-scm.com/book/en/v2/Git-Tools-Advanced-Merging"
+    ],
+    "web_domains": [
+      "git-scm.com"
+    ],
+    "source_url": "https://stackoverflow.com/q/68911641",
+    "question_id": 68911641,
+    "author": "Sri Chatala",
+    "author_url": "https://stackoverflow.com/users/1625507/sri-chatala",
+    "posted_at": "2021-08-24T17:24:27+00:00",
+    "revision": 1,
+    "revision_guid": "6098EA43-96E1-4614-8994-BDB2200EAE7D",
+    "revision_source_url": "https://stackoverflow.com/revisions/6098EA43-96E1-4614-8994-BDB2200EAE7D/view-source",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "body_sha256": "8716e2663af414bf081e291744f242cbbc04055c0b5cf291c7bf7a6ede63774e"
+  }
+]

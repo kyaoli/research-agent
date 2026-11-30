@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.research-agent.invalid/v1/stage1-answer-result.schema.json",
+  "title": "Stage1AnswerResult",
+  "description": "The final fixed Q&A result after validating the model's evidence labels.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["answer", "citations", "refused", "degraded", "timings", "usage"],
+  "properties": {
+    "answer": {"type": "string", "minLength": 1},
+    "citations": {"type": "array", "maxItems": 8, "items": {"$ref": "#/$defs/citation"}},
+    "refused": {"type": "boolean"},
+    "degraded": {"type": "boolean"},
+    "timings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["retrieval_ms", "generation_ms", "first_token_ms", "total_ms"],
+      "properties": {
+        "retrieval_ms": {"$ref": "#/$defs/milliseconds"},
+        "generation_ms": {"$ref": "#/$defs/milliseconds"},
+        "first_token_ms": {"type": ["integer", "null"], "minimum": 0},
+        "total_ms": {"$ref": "#/$defs/milliseconds"}
+      }
+    },
+    "usage": {"anyOf": [{"$ref": "run-event.schema.json#/$defs/usage"}, {"type": "null"}]}
+  },
+  "if": {"properties": {"refused": {"const": true}}},
+  "then": {"properties": {"citations": {"maxItems": 0}}},
+  "else": {"properties": {"citations": {"minItems": 1}}},
+  "$defs": {
+    "milliseconds": {"type": "integer", "minimum": 0},
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "evidence_id", "document_id", "filename", "text", "locators", "file_url"],
+      "properties": {
+        "label": {"type": "string", "pattern": "^E[1-8]$"},
+        "evidence_id": {"$ref": "evidence.schema.json#/$defs/id"},
+        "document_id": {"$ref": "evidence.schema.json#/$defs/id"},
+        "filename": {"type": "string", "minLength": 1, "maxLength": 255},
+        "text": {"type": "string", "minLength": 1, "maxLength": 1200},
+        "locators": {"type": "array", "maxItems": 16, "items": {"$ref": "evidence.schema.json#/$defs/locator"}},
+        "file_url": {"type": "string", "pattern": "^/api/documents/[A-Za-z0-9_-]+/file$"}
+      }
+    }
+  }
+}

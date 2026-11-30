@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.research-agent.invalid/v1/stage2b-run-event.schema.json",
+  "title": "Stage2BRunEvent",
+  "description": "Persisted research events. A started call can lack a completion after interruption. Tool arguments can represent an invalid attempt.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["seq", "task_id", "type", "data", "created_at"],
+  "properties": {
+    "seq": {"type": "integer", "minimum": 1},
+    "task_id": {"$ref": "stage2b-question-input.schema.json#/$defs/id"},
+    "type": {"enum": ["progress", "checkpoint.restored", "graph.decision", "text.delta", "model.started", "model.completed", "tool.started", "tool.completed", "completed", "failed", "cancelled", "interrupted"]},
+    "data": {"type": "object"},
+    "created_at": {"type": "string", "format": "date-time"}
+  },
+  "allOf": [
+    {"if": {"properties": {"type": {"const": "checkpoint.restored"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/checkpoint"}}}},
+    {"if": {"properties": {"type": {"const": "tool.started"}}}, "then": {"properties": {"data": {"$ref": "stage2a-run-event.schema.json#/$defs/tool_started"}}}},
+    {"if": {"properties": {"type": {"const": "tool.completed"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/tool_completed"}}}},
+    {"if": {"properties": {"type": {"const": "model.completed"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/model_completed"}}}},
+    {"if": {"properties": {"type": {"enum": ["progress", "graph.decision", "text.delta", "model.started", "completed", "failed", "cancelled", "interrupted"]}}}, "then": {"$ref": "stage1-run-event.schema.json"}}
+  ],
+  "$defs": {
+    "checkpoint": {
+      "additionalProperties": false,
+      "required": ["resumed_from", "stage", "evidence_count", "note_count"],
+      "properties": {
+        "resumed_from": {"$ref": "stage2b-question-input.schema.json#/$defs/id"},
+        "stage": {"enum": ["source_saved", "notes_saved"]},
+        "evidence_count": {"type": "integer", "minimum": 0},
+        "note_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "model_completed": {
+      "required": ["model", "attempt", "status", "http_status", "stop_reason", "usage", "error_code", "elapsed_ms"],
+      "properties": {
+        "model": {"$ref": "run-event.schema.json#/$defs/model"},
+        "attempt": {"type": "integer", "minimum": 1, "maximum": 16},
+        "status": {"$ref": "run-event.schema.json#/$defs/call_status"},
+        "http_status": {"type": ["integer", "null"], "minimum": 100, "maximum": 599},
+        "stop_reason": {"type": ["string", "null"]},
+        "usage": {"anyOf": [{"$ref": "run-event.schema.json#/$defs/usage"}, {"type": "null"}]},
+        "error_code": {"type": ["string", "null"]},
+        "elapsed_ms": {"type": "integer", "minimum": 0}
+      }
+    },
+    "tool_completed": {
+      "required": ["call_id", "name", "status", "elapsed_ms", "summary", "evidence_ids", "candidate_ids", "truncated", "degraded", "error"],
+      "properties": {
+        "call_id": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1, "maxLength": 128},
+        "status": {"enum": ["ok", "partial", "empty", "error"]},
+        "elapsed_ms": {"type": "integer", "minimum": 0},
+        "summary": {"type": "string", "minLength": 1},
+        "evidence_ids": {"$ref": "run-event.schema.json#/$defs/evidence_ids"},
+        "candidate_ids": {"$ref": "run-event.schema.json#/$defs/evidence_ids"},
+        "truncated": {"type": "boolean"},
+        "reused": {"type": "boolean"},
+        "degraded": {"type": "boolean"},
+        "error": {"anyOf": [{"$ref": "stage2a-tool-observation.schema.json#/$defs/error"}, {"type": "null"}]},
+        "observations": {"$ref": "stage2a-run-event.schema.json#/$defs/tool_completed/properties/observations"}
+      }
+    }
+  }
+}

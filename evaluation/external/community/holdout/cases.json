@@ -1,0 +1,82 @@
+[
+  {
+    "id": "community-so-39953542",
+    "track": "community",
+    "split": "holdout",
+    "question": "AOF and RDB backups in redis",
+    "documents": [
+      "evaluation/external/community/holdout/questions/so-39953542.md"
+    ],
+    "web_urls": [
+      "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/"
+    ],
+    "web_domains": [
+      "redis.io"
+    ],
+    "source_url": "https://stackoverflow.com/q/39953542",
+    "question_id": 39953542,
+    "author": "Hassan Baig",
+    "author_url": "https://stackoverflow.com/users/4936905/hassan-baig",
+    "posted_at": "2016-10-10T07:49:51+00:00",
+    "revision": 1,
+    "revision_guid": "81133B57-C844-40F7-BAC5-20A98FAE14E7",
+    "revision_source_url": "https://stackoverflow.com/revisions/81133B57-C844-40F7-BAC5-20A98FAE14E7/view-source",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "body_sha256": "f756b0d23caca53b54138ec88ea1c314340855952ec534d4bdd9254d6bf3b632"
+  },
+  {
+    "id": "community-so-46356009",
+    "track": "community",
+    "split": "holdout",
+    "question": "Kafka Message at-least-once mode at multi-consumer",
+    "documents": [
+      "evaluation/external/community/holdout/questions/so-46356009.md"
+    ],
+    "web_urls": [
+      "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html"
+    ],
+    "web_domains": [
+      "kafka.apache.org"
+    ],
+    "source_url": "https://stackoverflow.com/q/46356009",
+    "question_id": 46356009,
+    "author": "Albert Zhong",
+    "author_url": "https://stackoverflow.com/users/887501/albert-zhong",
+    "posted_at": "2017-09-22T02:39:45+00:00",
+    "revision": 1,
+    "revision_guid": "5AD3F799-0335-477A-B84F-89EC6DBEE096",
+    "revision_source_url": "https://stackoverflow.com/revisions/5AD3F799-0335-477A-B84F-89EC6DBEE096/view-source",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "body_sha256": "964b60575e0095315310a20913a3e7c52041c1842718597b11d575dca00bf167"
+  },
+  {
+    "id": "community-so-25943274",
+    "track": "community",
+    "split": "holdout",
+    "question": "Docker RUN Command: When To Group Commands, When Not To?",
+    "documents": [
+      "evaluation/external/community/holdout/questions/so-25943274.md"
+    ],
+    "web_urls": [
+      "https://docs.docker.com/build/building/best-practices/",
+      "https://docs.docker.com/build/cache/optimize/",
+      "https://docs.docker.com/get-started/docker-concepts/building-images/understanding-image-layers/"
+    ],
+    "web_domains": [
+      "docs.docker.com"
+    ],
+    "source_url": "https://stackoverflow.com/q/25943274",
+    "question_id": 25943274,
+    "author": "JoBu1324",
+    "author_url": "https://stackoverflow.com/users/118234/jobu1324",
+    "posted_at": "2014-09-19T22:32:19+00:00",
+    "revision": 1,
+    "revision_guid": "FDAE2353-B5CB-46CE-9827-BD8E3547F27F",
+    "revision_source_url": "https://stackoverflow.com/revisions/FDAE2353-B5CB-46CE-9827-BD8E3547F27F/view-source",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "body_sha256": "c8125b2d41c7d1997ce3f7750dcd046f98874ca9bcb853ad6dbb3a4c0955f93a"
+  }
+]

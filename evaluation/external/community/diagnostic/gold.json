@@ -1,0 +1,141 @@
+[
+  {
+    "id": "community-so-62509238",
+    "points": [
+      {
+        "id": "d1.1",
+        "criterion": "一次 DELETE 让行对新的查询不可见；MVCC 可能还需要保留旧版本，逻辑计数减少并不会让表文件按一行的大小缩短。",
+        "sources": [
+          {
+            "url": "https://www.postgresql.org/docs/16/routine-vacuuming.html#VACUUM-FOR-SPACE-RECOVERY",
+            "locator": "25.1.2 Recovering Disk Space，MVCC 段",
+            "match": "potentially visible to other transactions"
+          }
+        ]
+      },
+      {
+        "id": "d1.2",
+        "criterion": "普通 VACUUM 将死版本的空间留给后续复用，文件一般不缩小（空闲尾页可有例外）；需要向操作系统还空间时 VACUUM FULL 会重写表并持有排他锁，不能把它当逐行日常测量办法。",
+        "sources": [
+          {
+            "url": "https://www.postgresql.org/docs/16/routine-vacuuming.html#VACUUM-FOR-SPACE-RECOVERY",
+            "locator": "25.1.2 普通清理、尾页例外与全表重写",
+            "match": "available for future reuse"
+          },
+          {
+            "url": "https://www.postgresql.org/docs/16/routine-vacuuming.html#VACUUM-BASICS",
+            "locator": "25.1.1 两种 VACUUM 的锁",
+            "match": "ACCESS EXCLUSIVE"
+          }
+        ]
+      },
+      {
+        "id": "d1.3",
+        "criterion": "两个函数都量整个关系而非单行或选中行；pg_table_size 包含 TOAST 等空间但不计表索引，pg_total_relation_size 再计索引。删除前后这两数之差不能给出所删行实际占用。",
+        "sources": [
+          {
+            "url": "https://www.postgresql.org/docs/16/functions-admin.html#FUNCTIONS-ADMIN-DBSIZE",
+            "locator": "Database Object Size Functions，pg_table_size 与 pg_total_relation_size 两行",
+            "match": "excluding indexes"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "community-so-59073556",
+    "points": [
+      {
+        "id": "d2.1",
+        "criterion": "gather 默认会把先遇到的异常传播给等待者，其他仍在运行的任务不会因为这个子任务抛错而被自动取消。",
+        "sources": [
+          {
+            "url": "https://docs.python.org/3.11/library/asyncio-task.html#asyncio.gather",
+            "locator": "Running Tasks Concurrently，return_exceptions=False 段",
+            "match": "first raised exception"
+          }
+        ]
+      },
+      {
+        "id": "d2.2",
+        "criterion": "该示例在 except 分支调用 cancel 时聚合 Future 已因传播异常而 done，之后取消它无效；在 gather 本身仍 pending 时取消会向尚未完成的子任务传播。",
+        "sources": [
+          {
+            "url": "https://docs.python.org/3.11/library/asyncio-task.html#asyncio.gather",
+            "locator": "Running Tasks Concurrently，取消 gather 与 Note 两段",
+            "match": "marked done"
+          },
+          {
+            "url": "https://docs.python.org/3.11/library/asyncio-future.html#asyncio.Future.cancel",
+            "locator": "Future.cancel 的 done 判断",
+            "match": "already done"
+          }
+        ]
+      },
+      {
+        "id": "d2.3",
+        "criterion": "给出能区分致命/非致命错误的实现思路：在子任务内处理并记录非致命错误，遇到致命错误再取消仍在运行的同伴并等待其收尾。对于帖主 Python 3.6，可预先用 ensure_future 保留子任务句柄；可补充 3.11+ 的 TaskGroup，但不能只给当前环境无法运行的 API。",
+        "sources": [
+          {
+            "url": "https://docs.python.org/3.11/library/asyncio-future.html#asyncio.ensure_future",
+            "locator": "asyncio.ensure_future 保留可调度的 Future/Task",
+            "match": "ensure_future"
+          },
+          {
+            "url": "https://docs.python.org/3.11/library/asyncio-task.html#asyncio.Task.cancel",
+            "locator": "Task.cancel 是向协程请求取消，finally 可收尾",
+            "match": "Request the Task to be cancelled"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "community-so-68911641",
+    "points": [
+      {
+        "id": "d3.1",
+        "criterion": "revert 通过新增逆向改动改变内容，原提交和合并祖先仍在历史里；出现两个分支内容不同但这些旧提交已经合过的情况是可能的。",
+        "sources": [
+          {
+            "url": "https://git-scm.com/docs/git-revert#_description",
+            "locator": "DESCRIPTION，逆转已有提交会另记新提交",
+            "match": "reverse the effect"
+          },
+          {
+            "url": "https://git-scm.com/book/en/v2/Git-Tools-Advanced-Merging#_reverse_commit",
+            "locator": "Reversing the commit，祖先仍可达",
+            "match": "already reachable"
+          }
+        ]
+      },
+      {
+        "id": "d3.2",
+        "criterion": "以后把同一条 dev 历史再合入 main 只会引入尚未合过的新工作，已被撤掉的改动不会仅因再 merge 自动恢复。",
+        "sources": [
+          {
+            "url": "https://git-scm.com/book/en/v2/Git-Tools-Advanced-Merging#_reverse_commit",
+            "locator": "再次合并原分支后哪些改动会出现",
+            "match": "changes since the reverted merge"
+          }
+        ]
+      },
+      {
+        "id": "d3.3",
+        "criterion": "针对已经合到共享 main 的情境，找到当时产生的撤销提交，再撤销对应的 revert，或用新提交重新引入所需改动并处理可能的冲突。区分撤销的是整个 merge 还是两项单独提交，恢复范围应对准作者要的两项。",
+        "sources": [
+          {
+            "url": "https://git-scm.com/book/en/v2/Git-Tools-Advanced-Merging#_reverse_commit",
+            "locator": "Reversing the commit，撤销旧的删除改动再合并的例子",
+            "match": "un-revert the original merge"
+          },
+          {
+            "url": "https://git-scm.com/docs/git-revert#Documentation/git-revert.txt---mainlineparent-number",
+            "locator": "--mainline，仅在目标本身是 merge commit 时需解释父线",
+            "match": "mainline"
+          }
+        ]
+      }
+    ]
+  }
+]

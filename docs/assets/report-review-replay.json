@@ -1,0 +1,230 @@
+{
+  "revision": "stage2b-release",
+  "dataset_sha256": "089f860964b49e41b6eacb4186b8ab48b022a03eeb09513fa9b98eb7ea3c41f3",
+  "reports": 10,
+  "paragraphs": 77,
+  "without_label": 3,
+  "with_missing_numbers": 12,
+  "flagged_paragraphs": 15,
+  "cases": [
+    {
+      "case": "b01",
+      "task_id": "3b8b8c764a9442319c9361bc97a201b8",
+      "paragraphs": 9,
+      "flags": []
+    },
+    {
+      "case": "b02",
+      "task_id": "738fdd636e864b8fad97bd0bc7cff3d4",
+      "paragraphs": 10,
+      "flags": [
+        {
+          "paragraph": 3,
+          "section": "主要发现",
+          "labels": [
+            "E2",
+            "E4"
+          ],
+          "missing_numbers": [
+            "0.7"
+          ]
+        },
+        {
+          "paragraph": 6,
+          "section": "逐项分析",
+          "labels": [
+            "E2",
+            "E4"
+          ],
+          "missing_numbers": [
+            "0.7",
+            "91"
+          ]
+        },
+        {
+          "paragraph": 8,
+          "section": "逐项分析",
+          "labels": [
+            "E4",
+            "E2"
+          ],
+          "missing_numbers": [
+            "0.1"
+          ]
+        },
+        {
+          "paragraph": 9,
+          "section": "冲突与不确定性",
+          "labels": [
+            "E2",
+            "E4"
+          ],
+          "missing_numbers": [
+            "0.7"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "b03",
+      "task_id": "8b3aab54723f48088c3ec5b57fbbb9c8",
+      "paragraphs": 8,
+      "flags": []
+    },
+    {
+      "case": "b04",
+      "task_id": "ea0112d7b4594b5192b4e4db044911c7",
+      "paragraphs": 8,
+      "flags": [
+        {
+          "paragraph": 7,
+          "section": "冲突与不确定性",
+          "labels": [],
+          "missing_numbers": []
+        }
+      ]
+    },
+    {
+      "case": "b05",
+      "task_id": "7c149c98b20943ec8277d24753eac5f8",
+      "paragraphs": 6,
+      "flags": [
+        {
+          "paragraph": 2,
+          "section": "主要发现",
+          "labels": [
+            "E1"
+          ],
+          "missing_numbers": [
+            "72"
+          ]
+        },
+        {
+          "paragraph": 4,
+          "section": "逐项分析",
+          "labels": [
+            "E1",
+            "E2"
+          ],
+          "missing_numbers": [
+            "72"
+          ]
+        },
+        {
+          "paragraph": 5,
+          "section": "冲突与不确定性",
+          "labels": [],
+          "missing_numbers": []
+        },
+        {
+          "paragraph": 6,
+          "section": "结论",
+          "labels": [
+            "E1"
+          ],
+          "missing_numbers": [
+            "72"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "b06",
+      "task_id": "33bc7881c3434660ab48bb768fd0b284",
+      "paragraphs": 0,
+      "flags": []
+    },
+    {
+      "case": "b07",
+      "task_id": "1979b69a383e47b78b591ed4f99ae9d3",
+      "paragraphs": 12,
+      "flags": []
+    },
+    {
+      "case": "b08",
+      "task_id": "a5ceb210b3f24a74b5020e15d719d6f2",
+      "paragraphs": 8,
+      "flags": [
+        {
+          "paragraph": 5,
+          "section": "逐项分析",
+          "labels": [
+            "E3",
+            "E13",
+            "E9",
+            "E6"
+          ],
+          "missing_numbers": [
+            "1128"
+          ]
+        },
+        {
+          "paragraph": 6,
+          "section": "逐项分析",
+          "labels": [
+            "E3",
+            "E13",
+            "E1",
+            "E6"
+          ],
+          "missing_numbers": [
+            "129"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "b09",
+      "task_id": "2c1d3600fc4f4abb9edcc9260c0b3a32",
+      "paragraphs": 8,
+      "flags": [
+        {
+          "paragraph": 3,
+          "section": "主要发现",
+          "labels": [],
+          "missing_numbers": []
+        },
+        {
+          "paragraph": 4,
+          "section": "逐项分析",
+          "labels": [
+            "E2",
+            "E1"
+          ],
+          "missing_numbers": [
+            "2"
+          ]
+        },
+        {
+          "paragraph": 7,
+          "section": "冲突与不确定性",
+          "labels": [
+            "E2",
+            "E1"
+          ],
+          "missing_numbers": [
+            "2"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "b10",
+      "task_id": "fb69eaeced8f4a3f8b6f26d4af2a5bed",
+      "paragraphs": 8,
+      "flags": [
+        {
+          "paragraph": 5,
+          "section": "逐项分析",
+          "labels": [
+            "E4",
+            "E3"
+          ],
+          "missing_numbers": [
+            "0.1"
+          ]
+        }
+      ]
+    }
+  ]
+}

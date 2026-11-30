@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.research-agent.invalid/v1/search-result.schema.json",
+  "title": "SearchResult",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "query", "results", "truncated"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "query": {"type": "string", "minLength": 1, "maxLength": 500, "pattern": "\\S"},
+    "results": {"type": "array", "maxItems": 8, "items": {"$ref": "evidence.schema.json"}},
+    "truncated": {"type": "boolean"}
+  }
+}
