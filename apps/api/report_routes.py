@@ -22,7 +22,7 @@ EvidenceID = Annotated[str, StringConstraints(min_length=1, max_length=128)]
 PRIVATE_HEADERS = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
 
 
-def report_router(store, library, config, mutation_lock, require_scope) -> APIRouter:
+def report_router(store, library, config, mutation_lock, require_scope, rate) -> APIRouter:
     router = APIRouter()
     pricing = model_pricing(config.get("RESEARCH_MODEL_PRICING"))
 
@@ -39,6 +39,7 @@ def report_router(store, library, config, mutation_lock, require_scope) -> APIRo
             payload = await asyncio.to_thread(store.task_payload, task_id)
             document_ids = payload.get("frozen_document_ids", payload["document_ids"])
             await asyncio.to_thread(require_scope, task["conversation_id"], document_ids, user["id"])
+            await asyncio.to_thread(rate.check, "question", user["id"])
             return await asyncio.to_thread(store.retry, task_id, regenerate=True)
 
     @router.get("/api/tasks/{task_id}/usage")

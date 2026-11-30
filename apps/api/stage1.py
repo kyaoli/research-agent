@@ -1,10 +1,12 @@
-"""Stage-1 workbench HTTP API and single-process worker entrypoint."""
+"""Workbench HTTP API, lane workers, and combined development entrypoint."""
 
+import argparse
 import asyncio
 import fcntl
 import json
 import os
 import re
+import socket
 import sqlite3
 import sys
 import time
@@ -17,8 +19,9 @@ from typing import Annotated, Literal
 import psycopg
 import uvicorn
 from dotenv import dotenv_values
-from fastapi import FastAPI, Header, Query, Request
+from fastapi import APIRouter, FastAPI, Header, Query, Request
 from fastapi.exceptions import RequestValidationError
+from psycopg_pool import PoolTimeout
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from starlette.datastructures import Headers, UploadFile
 from starlette.exceptions import HTTPException
@@ -30,7 +33,11 @@ from research_core import DeepSeekWebProvider, Library, LibraryError, WebError, 
 
 from research_core.library import workbench_data_dir
 
+from apps.rate_limit import RateExceeded, RateLimiter, rate_response
+
 from .__main__ import tailscale_host
+from .event_notifications import EventNotifications
+from .mutation_lock import MutationLock
 from .auth import Identifier, OwnedTask, User, auth_router, session_token
 from .agent_tools import AgentTools, document_citation, web_citation
 from .pdf_preview import preview_metadata
@@ -48,6 +55,7 @@ STATUS = {
     "FORBIDDEN": 403,
     "OUT_OF_SCOPE": 403,
     "CONFLICT": 409,
+    "RATE_LIMITED": 429,
     "FILE_TOO_LARGE": 413,
     "SOURCE_UNAVAILABLE": 503,
 }
@@ -168,6 +176,36 @@ class RequestBoundary:
         await self.app(scope, bounded_receive, send_private)
 
 
+def bridge_router(tools: AgentTools, store: TaskStore) -> APIRouter:
+    router = APIRouter()
+
+    @router.post("/internal/tasks/{task_id}/model-permit")
+    async def model_permit(request: Request, task_id: Identifier):
+        session = tools.authorize(task_id, request.headers.get("authorization", ""))
+        if session is None or not session.research:
+            return failure(401, "UNAUTHORIZED", "需要本次研究的服务凭证。")
+        try:
+            await asyncio.to_thread(store.reserve_model_permit, task_id, session.deadline)
+        except TaskError as error:
+            return failure(429 if error.code == "BUDGET_EXCEEDED" else 409, error.code, error.message)
+        return {"ok": True}
+
+    @router.post("/internal/tasks/{task_id}/tools/{name}")
+    async def agent_tool(request: Request, task_id: Identifier, name: Identifier):
+        session = tools.authorize(task_id, request.headers.get("authorization", ""))
+        if session is None:
+            return failure(401, "UNAUTHORIZED", "需要本次运行的服务凭证。")
+        if request.headers.get("content-type", "").partition(";")[0].strip().lower() != "application/json":
+            return failure(415, "INVALID_ARGUMENT", "工具参数须使用 JSON。")
+        try:
+            payload = await request.json()
+        except ValueError:
+            payload = None
+        return await tools.execute(session, name, payload, request.is_disconnected)
+
+    return router
+
+
 def create_stage1_app(
     library: Library,
     *,
@@ -177,18 +215,27 @@ def create_stage1_app(
     host: str | None = None,
     serve_web: bool = True,
     start_workers: bool = True,
+    worker_only: bool = False,
+    slots: dict[str, int] | None = None,
     web_research: WebResearch | None = None,
 ) -> FastAPI:
     config = env if env is not None else dict(os.environ)
+    owns_store = store is None
     if store is None:
         if not config.get("RESEARCH_DATABASE_URL"):
             raise ValueError("需要配置 PostgreSQL 业务库 RESEARCH_DATABASE_URL。")
-        store = TaskStore.postgres(config["RESEARCH_DATABASE_URL"])
+        store = TaskStore.postgres(
+            config["RESEARCH_DATABASE_URL"], pool_size=int(config.get("RESEARCH_PG_POOL_SIZE") or 8),
+            slow_quota=int(config.get("RESEARCH_USER_SLOW_QUOTA") or 2),
+        )
     if store.dsn is not None:
         store.bind_library(library.namespace)
-    mutation_lock = asyncio.Lock()
+    mutation_lock = MutationLock(library.data_dir / ".mutation.lock")
+    notifications = EventNotifications(config.get("RESEARCH_REDIS_URL"), library.namespace)
+    store.notify_event = notifications.publish
+    rate = RateLimiter(config, library.namespace)
     web = web_research if web_research is not None else WebResearch(
-        library.data_dir, DeepSeekWebProvider(api_key=config.get("DEEPSEEK_API_KEY", "")),
+        library.data_dir, DeepSeekWebProvider(api_key=config.get("DEEPSEEK_API_KEY", "")), cache=library.cache,
     )
     tools = AgentTools(library, store, web)
     base_url = f"http://{host}" if host is not None else None
@@ -196,30 +243,43 @@ def create_stage1_app(
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
-        if not start_workers:
-            yield
-            return
-        with (library.data_dir / ".workbench.lock").open("a") as lease:
-            try:
-                fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
-                raise RuntimeError("The selected data directory already has a running worker.") from None
-            await asyncio.to_thread(worker.recover)
-            async with asyncio.TaskGroup() as group:
-                ingest = group.create_task(worker.run("ingest"))
-                answer = group.create_task(worker.run("answer"))
-                try:
-                    yield
-                finally:
-                    ingest.cancel()
-                    answer.cancel()
+        try:
+            # A shared lock permits peers but excludes offline migration/backup tools.
+            with (library.data_dir / ".workbench.lock").open("a") as live:
+                fcntl.flock(live, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                async with asyncio.TaskGroup() as group:
+                    jobs = []
+                    if notifications.url and not worker_only:
+                        jobs.append(group.create_task(notifications.listen()))
+                    if start_workers:
+                        async with mutation_lock:
+                            await asyncio.to_thread(worker.recover)
+                        if store.dsn is None:
+                            lanes = {"ingest": 1, "answer": 1}
+                        else:
+                            lanes = slots if slots is not None else {"fast": 1, "slow": 1, "ingest": 1}
+                            jobs.append(group.create_task(worker.maintain()))
+                        for lane, count in lanes.items():
+                            jobs.extend(group.create_task(worker.run(lane)) for _ in range(count))
+                    try:
+                        yield
+                    finally:
+                        for job in jobs:
+                            job.cancel()
+        finally:
+            notifications.close()
+            rate.close()
+            if owns_store:
+                store.close()
 
     app = FastAPI(
         lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False,
     )
     app.add_middleware(RequestBoundary, host=host)
     app.state.task_store = store
-    app.include_router(auth_router(store, library))
+    app.state.rate_limiter = rate
+    app.add_exception_handler(RateExceeded, rate_response)
+    app.include_router(bridge_router(tools, store))
     app.state.task_worker = worker
     app.state.agent_tools = tools
 
@@ -245,6 +305,10 @@ def create_stage1_app(
             return failure(405, "METHOD_NOT_ALLOWED", "请求方法不受支持。", headers=error.headers)
         return failure(error.status_code, "INVALID_ARGUMENT", "请求格式无效。")
 
+    @app.exception_handler(PoolTimeout)
+    async def store_busy(_: Request, __: PoolTimeout):
+        return failure(503, "SOURCE_UNAVAILABLE", "业务数据库繁忙，请稍后重试。", headers={"Retry-After": "1"})
+
     @app.exception_handler(Exception)
     async def unexpected_error(_: Request, __: Exception):
         return failure(500, "INTERNAL_ERROR", "应用暂时无法完成请求。")
@@ -253,12 +317,17 @@ def create_stage1_app(
     async def health():
         return {"status": "ok"}
 
+    if worker_only:
+        return app
+    app.include_router(auth_router(store, library))
+
     @app.get("/api/knowledge-bases")
     def list_knowledge_bases(user: User):
         return {"items": [public_record(item) for item in library.list_knowledge_bases(owner_id=user["id"])]}
 
     @app.post("/api/knowledge-bases", status_code=201)
     def create_knowledge_base(body: NewKnowledgeBase, user: User):
+        rate.check("write", user["id"])
         return public_record(library.create_knowledge_base(body.name, owner_id=user["id"]))
 
     @app.get("/api/knowledge-bases/{knowledge_base_id}")
@@ -277,6 +346,7 @@ def create_stage1_app(
 
     def register_and_enqueue(kb_id: str, upload: UploadFile, owner_id: str):
         library.require_knowledge_base(kb_id, owner_id, write=True)
+        rate.check("write", owner_id)
         doc, duplicate = library.register_upload(kb_id, upload.filename or "", upload.file)
         if duplicate and doc.status in {"ready", "processing"}:
             task = store.last_ingest(doc.id)
@@ -304,6 +374,7 @@ def create_stage1_app(
     async def delete_document(document_id: Identifier, user: User):
         async with mutation_lock:
             await asyncio.to_thread(library.require_document, document_id, user["id"], write=True)
+            await asyncio.to_thread(rate.check, "write", user["id"])
             await asyncio.to_thread(library.delete_document, document_id)
             task = await asyncio.to_thread(store.last_ingest, document_id)
             if task and task["status"] in {"queued", "running"}:
@@ -314,6 +385,7 @@ def create_stage1_app(
     async def reindex_document(document_id: Identifier, user: User):
         async with mutation_lock:
             doc = await asyncio.to_thread(library.require_document, document_id, user["id"], write=True)
+            await asyncio.to_thread(rate.check, "write", user["id"])
             task = await asyncio.to_thread(store.enqueue_ingest, doc.knowledge_base_id, doc.id, reindex=True, owner_id=user["id"])
         return {"document": public_record(doc), "task_id": task["id"]}
 
@@ -331,6 +403,7 @@ def create_stage1_app(
     @app.post("/api/conversations", status_code=201)
     def create_conversation(body: NewConversation, user: User):
         library.require_knowledge_base(body.knowledge_base_id, user["id"])
+        rate.check("write", user["id"])
         return store.create_conversation(body.knowledge_base_id, owner_id=user["id"])
 
     @app.get("/api/conversations")
@@ -359,6 +432,7 @@ def create_stage1_app(
         options = body.options()
         async with mutation_lock:
             await asyncio.to_thread(require_scope, body.conversation_id, body.document_ids, user["id"])
+            await asyncio.to_thread(rate.check, "question", user["id"])
             task = await asyncio.to_thread(
                 store.enqueue_question, body.conversation_id, body.question, body.document_ids,
                 request_key=request_key, options=options,
@@ -394,36 +468,13 @@ def create_stage1_app(
     def task_research(task: OwnedTask):
         return store.research_work(task["id"])
 
-    @app.post("/internal/tasks/{task_id}/model-permit")
-    async def model_permit(request: Request, task_id: Identifier):
-        session = tools.authorize(task_id, request.headers.get("authorization", ""))
-        if session is None or not session.research:
-            return failure(401, "UNAUTHORIZED", "需要本次研究的服务凭证。")
-        try:
-            await asyncio.to_thread(store.reserve_model_permit, task_id, session.deadline)
-        except TaskError as error:
-            return failure(429 if error.code == "BUDGET_EXCEEDED" else 409, error.code, error.message)
-        return {"ok": True}
-
-    @app.post("/internal/tasks/{task_id}/tools/{name}")
-    async def agent_tool(request: Request, task_id: Identifier, name: Identifier):
-        session = tools.authorize(task_id, request.headers.get("authorization", ""))
-        if session is None:
-            return failure(401, "UNAUTHORIZED", "需要本次运行的服务凭证。")
-        if request.headers.get("content-type", "").partition(";")[0].strip().lower() != "application/json":
-            return failure(415, "INVALID_ARGUMENT", "工具参数须使用 JSON。")
-        try:
-            payload = await request.json()
-        except ValueError:
-            payload = None
-        return await tools.execute(session, name, payload, request.is_disconnected)
-
     @app.post("/api/tasks/{task_id}/cancel")
     async def cancel_task(task: OwnedTask, user: User):
         task_id = task["id"]
         async with mutation_lock:
             if task["kind"] == "ingest":
                 await asyncio.to_thread(library.require_knowledge_base, task["knowledge_base_id"], user["id"], write=True)
+            await asyncio.to_thread(rate.check, "write", user["id"])
             task = await asyncio.to_thread(store.request_cancel, task_id)
             if task.get("mode") != "research":
                 tools.revoke(task_id)
@@ -442,6 +493,7 @@ def create_stage1_app(
             else:
                 payload = await asyncio.to_thread(store.task_payload, task_id)
                 await asyncio.to_thread(require_scope, task["conversation_id"], payload["document_ids"], user["id"])
+            await asyncio.to_thread(rate.check, "write" if task["kind"] == "ingest" else "question", user["id"])
             return await asyncio.to_thread(store.retry, task_id)
 
     @app.get("/api/tasks/{task_id}/resume")
@@ -461,13 +513,14 @@ def create_stage1_app(
         }}
 
     @app.post("/api/tasks/{task_id}/resume", status_code=202)
-    async def resume_task(task: OwnedTask):
+    async def resume_task(task: OwnedTask, user: User):
         task_id = task["id"]
         async with mutation_lock:
             receipt = await asyncio.to_thread(store.resume_receipt, task_id)
             if receipt is not None:
                 return receipt
             await asyncio.to_thread(tools.resume_checkpoint, task_id)
+            await asyncio.to_thread(rate.check, "question", user["id"])
             return await asyncio.to_thread(store.resume, task_id)
 
     @app.get("/api/tasks/{task_id}/events")
@@ -488,26 +541,28 @@ def create_stage1_app(
             cursor = after or 0
             keepalive = time.monotonic() + 12
             yield ": connected\n\n"
-            while True:
-                events, done = await asyncio.to_thread(store.events_after, task_id, cursor)
-                if events or time.monotonic() >= keepalive:
-                    try:
-                        await asyncio.to_thread(store.session_user, token)
-                    except TaskError as error:
-                        if error.code != "UNAUTHORIZED":
-                            raise
-                        return
-                for event in events:
-                    cursor = event["seq"]
-                    yield f"id: {cursor}\ndata: {encode(event)}\n\n"
-                    keepalive = time.monotonic() + 12
-                if done:
-                    return
-                if not events:
-                    if time.monotonic() >= keepalive:
-                        yield ": heartbeat\n\n"
+            with notifications.watch(task_id) as wake:
+                while True:
+                    wake.clear()
+                    events, done = await asyncio.to_thread(store.events_after, task_id, cursor)
+                    if events or time.monotonic() >= keepalive:
+                        try:
+                            await asyncio.to_thread(store.session_user, token)
+                        except TaskError as error:
+                            if error.code != "UNAUTHORIZED":
+                                raise
+                            return
+                    for event in events:
+                        cursor = event["seq"]
+                        yield f"id: {cursor}\ndata: {encode(event)}\n\n"
                         keepalive = time.monotonic() + 12
-                    await asyncio.sleep(0.25)
+                    if done:
+                        return
+                    if not events:
+                        if time.monotonic() >= keepalive:
+                            yield ": heartbeat\n\n"
+                            keepalive = time.monotonic() + 12
+                        await notifications.wait(wake, keepalive - time.monotonic())
 
         return StreamingResponse(
             stream(), media_type="text/event-stream",
@@ -531,7 +586,7 @@ def create_stage1_app(
         public.pop("label")
         return {**item.model_dump(mode="json", exclude_none=True), **public, **preview_metadata(item, doc, path)}
 
-    app.include_router(report_router(store, library, config, mutation_lock, require_scope))
+    app.include_router(report_router(store, library, config, mutation_lock, require_scope, rate))
 
     if serve_web:
         dist = root / Path(config.get("RESEARCH_WEB_DIST") or "apps/web/dist").expanduser()
@@ -554,14 +609,23 @@ def create_stage1_app(
     return app
 
 
-def main() -> int:
+def main(argv=()) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("role", nargs="?", choices=("dev", "api", "worker"), default="dev")
+    parser.add_argument("--port", type=int, help="HTTP port (workers default to a private ephemeral bridge port)")
+    for lane in ("fast", "slow", "ingest"):
+        parser.add_argument(f"--{lane}-workers", type=int, help=f"concurrent {lane} slots in this process")
+    args = parser.parse_args(argv)
     config = {key: value for key, value in dotenv_values(ROOT / ".env").items() if value is not None}
     config.update(os.environ)
     try:
         local_host = tailscale_host()
         host = config.get("RESEARCH_BIND_HOST") or local_host
-        port = int(config.get("RESEARCH_APP_PORT") or "18111")
-        if host != local_host or not 1024 <= port <= 65535:
+        worker_only = args.role == "worker"
+        port = args.port
+        if port is None:
+            port = 0 if worker_only else int(config.get("RESEARCH_APP_PORT") or "18111")
+        if host != local_host or not (1024 <= port <= 65535 or worker_only and port == 0):
             raise ValueError
         workbench_data_dir(ROOT, config)
         if not config.get("RESEARCH_DATABASE_URL"):
@@ -575,14 +639,29 @@ def main() -> int:
         print("需要本机 Tailscale IPv4 和 1024 至 65535 之间的应用端口。", file=sys.stderr)
         return 1
 
-    trusted_host = f"{host}:{port}" if port != 80 else host
-    app = create_stage1_app(library, root=ROOT, env=config, host=trusted_host)
-    uvicorn.run(
-        app, host=host, port=port, access_log=False, proxy_headers=False,
-        timeout_graceful_shutdown=10, limit_concurrency=64,
-    )
+    slots = {}
+    for lane in ("fast", "slow", "ingest"):
+        value = getattr(args, lane + "_workers")
+        slots[lane] = value if value is not None else int(config.get(f"RESEARCH_{lane.upper()}_WORKERS") or 1)
+    if min(slots.values()) < 0 or args.role != "api" and not any(slots.values()):
+        parser.error("worker slot counts must be nonnegative and enable at least one lane")
+    with socket.socket() as listener:
+        listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        listener.bind((host, port))
+        port = listener.getsockname()[1]
+        app = create_stage1_app(
+            library, root=ROOT, env=config, host=f"{host}:{port}",
+            start_workers=args.role != "api", worker_only=worker_only, slots=slots,
+        )
+        server = uvicorn.Server(uvicorn.Config(
+            app, host=host, port=port, access_log=False, proxy_headers=False,
+            timeout_graceful_shutdown=10, limit_concurrency=64,
+        ))
+        server.run(sockets=[listener])
+        if not server.started:
+            return 1
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))

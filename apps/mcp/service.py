@@ -190,7 +190,8 @@ class ResearchService:
             return None
         try:
             return self.library.search(
-                args.knowledge_base_id, args.query, args.document_ids, args.limit, authorized_document_ids=allowed,
+                args.knowledge_base_id, args.query, args.document_ids, args.limit,
+                authorized_document_ids=allowed, owner_id=self.owner_id,
             )
         finally:
             self._search_lock.release()
@@ -259,7 +260,7 @@ class ResearchService:
             return _page("candidates", rows, truncated=result.truncated)
         if isinstance(args, FetchWebSource):
             result = await self.web.fetch(
-                task_id, scope=self.web_scope, explicit_urls=self.explicit_urls, **args.model_dump(),
+                task_id, scope=self.web_scope, explicit_urls=self.explicit_urls, owner_id=self.owner_id, **args.model_dump(),
             )
         else:
             result = await asyncio.to_thread(

@@ -174,6 +174,7 @@ class ToolSession:
     explicit_urls: tuple[str, ...]
     token: str = field(repr=False)
     deadline: float
+    owner_id: str | None = None
     research: bool = False
     calls: int = 0
     busy: bool = False
@@ -198,7 +199,7 @@ class AgentTools:
             date_from=date.fromisoformat(payload["web_date_from"]) if payload["web_date_from"] else None,
             date_to=date.fromisoformat(payload["web_date_to"]) if payload["web_date_to"] else None,
             explicit_urls=question_urls(payload["question"]), token=secrets.token_urlsafe(32), deadline=deadline,
-            research=payload.get("mode") == "research",
+            owner_id=task.get("owner_id"), research=payload.get("mode") == "research",
             resume_ancestors=self.store.resume_ancestors(task["id"]) if task.get("resume_of") else (),
             web_retry_ancestors=self.store.web_retry_ancestors(task["id"]) if task.get("retry_of") and payload["allow_web"] else (),
         )
@@ -352,7 +353,7 @@ class AgentTools:
                 )
             result = await self.web.fetch(
                 session.task_id, scope=scope, candidate_id=arguments.candidate_id, url=arguments.url,
-                explicit_urls=session.explicit_urls, query=arguments.query, deadline=session.deadline,
+                explicit_urls=session.explicit_urls, query=arguments.query, deadline=session.deadline, owner_id=session.owner_id,
                 **budget,
             )
             return self._web_result(result)
@@ -394,7 +395,7 @@ class AgentTools:
     def _search_documents(self, session: ToolSession, arguments: SearchDocuments) -> tuple[dict, list[dict]]:
         result = self.library.search(
             session.kb_id, arguments.query, arguments.document_ids, arguments.limit,
-            authorized_document_ids=session.document_ids,
+            authorized_document_ids=session.document_ids, owner_id=session.owner_id,
         )
         fragments = [
             document_citation(item, self.library.get_document(item.document_id), label="", text=item.text)

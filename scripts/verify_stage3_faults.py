@@ -84,7 +84,8 @@ def main():
         def start(phase):
             nonlocal peer
             assert peer is None
-            env = {**os.environ, "RESEARCH_DATABASE_URL": database_url, "STAGE3_FAULT_DATA": str(data), "STAGE3_FAULT_PHASE": phase}
+            env = {**os.environ, "RESEARCH_DATABASE_URL": database_url, "STAGE3_FAULT_DATA": str(data),
+                   "STAGE3_FAULT_PHASE": phase, "RESEARCH_LEASE_SECONDS": "3", "RESEARCH_HEARTBEAT_SECONDS": "0.5"}
             peer = subprocess.Popen([sys.executable, "-m", PEER, "server", host, str(args.port)],
                                     cwd=ROOT, env=env, stdout=log, stderr=log)
             until(healthy, f"{phase} peer startup")
@@ -115,7 +116,7 @@ def main():
             return result["id"]
 
         def assert_interrupted(task_id):
-            value = task(task_id)
+            value = until(lambda: terminal(task_id), "expired worker lease")
             assert value["status"] == "interrupted" and value["result"] is None, value["status"]
 
         try:

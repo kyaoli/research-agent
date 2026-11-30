@@ -96,5 +96,5 @@ def load_service(root: Path = ROOT) -> ResearchService:
     api_key = os.environ.get("DEEPSEEK_API_KEY")
     if not api_key or not api_key.strip():
         raise ValueError("RESEARCH_MCP_ALLOW_WEB requires DEEPSEEK_API_KEY.")
-    web = WebResearch(library.data_dir, DeepSeekWebProvider(api_key=api_key))
+    web = WebResearch(library.data_dir, DeepSeekWebProvider(api_key=api_key), cache=library.cache)
     return ResearchService(library, scope, owner_id=owner_id, web=web, web_scope=web_scope, explicit_urls=tuple(urls))

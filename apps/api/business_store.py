@@ -11,6 +11,7 @@ from uuid import uuid4
 
 import psycopg
 from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
 
 
 class TaskError(Exception):
@@ -85,7 +86,10 @@ class Connection:
     def __init__(self, db, *, postgres: bool, write: bool):
         self.db = db
         self.postgres = postgres
-        self.for_update = " FOR UPDATE" if postgres and write else ""
+        # Business transitions never update identifiers. Permit concurrent FK
+        # checks for retries/admission while serializing edits to the same row.
+        self.for_update = " FOR NO KEY UPDATE" if postgres and write else ""
+        self.changed_tasks: set[str] = set()
 
     def execute(self, sql, params=()):
         if self.postgres:
@@ -111,18 +115,43 @@ def _user(row) -> dict:
 
 
 class BusinessStore:
-    def __init__(self, directory: Path | None = None, *, dsn: str | None = None):
+    def __init__(self, directory: Path | None = None, *, dsn: str | None = None,
+                 pool_size: int = 8, slow_quota: int = 2):
         if (directory is None) == (dsn is None):
             raise ValueError("Select a PostgreSQL DSN or an offline SQLite directory.")
         self.dsn = dsn
+        if slow_quota < 1 or pool_size < 1:
+            raise ValueError("pool_size and slow_quota must be positive.")
+        self.slow_quota = slow_quota
+        self.notify_event = None
+        self.pool = None
+        if dsn is not None:
+            # Reject malformed DSNs synchronously before a background pool thread logs them.
+            psycopg.conninfo.conninfo_to_dict(dsn)
+            self.pool = ConnectionPool(dsn, kwargs={"row_factory": dict_row}, min_size=0,
+                                       max_size=pool_size, timeout=8, open=True)
         if directory is not None:
             directory.mkdir(parents=True, exist_ok=True)
             self.path = directory / "application.sqlite"
             with closing(sqlite3.connect(self.path)) as db:
                 db.execute("PRAGMA journal_mode=WAL")
+        try:
+            self._initialize_schema()
+        except BaseException:
+            self.close()
+            raise
+
+    def _initialize_schema(self):
         with self.connection(write=True) as db:
             if db.postgres:
                 db.execute("SELECT pg_advisory_xact_lock(6108125413101)")
+                # Starting another API/worker against a live queue must not acquire
+                # schema modification locks on tables that the workers are using.
+                if db.execute("SELECT to_regclass('business_schema') AS version_table").fetchone()["version_table"]:
+                    version = db.execute("SELECT version FROM business_schema WHERE singleton=1").fetchone()
+                    if version and version["version"] == 2:
+                        return
+                    raise ValueError("Unsupported business schema version.")
             for statement in _SCHEMA.split(";"):
                 if statement.strip():
                     db.execute(statement)
@@ -130,32 +159,65 @@ class BusinessStore:
                 db.execute("ALTER TABLE messages ADD COLUMN IF NOT EXISTS ordinal BIGINT GENERATED ALWAYS AS IDENTITY")
             elif not any(row["name"] == "resume_of" for row in db.execute("PRAGMA table_info(tasks)")):
                 db.execute("ALTER TABLE tasks ADD COLUMN resume_of TEXT REFERENCES tasks(id)")
+            self._upgrade_scheduler(db)
             db.execute("""INSERT INTO users(id, username, is_demo, created_at)
                           VALUES ('demo','demo',1,?) ON CONFLICT(id) DO NOTHING""", (now(),))
+            if db.postgres:
+                db.execute("""CREATE TABLE business_schema (
+                    singleton INTEGER PRIMARY KEY CHECK(singleton=1), version INTEGER NOT NULL)""")
+                db.execute("INSERT INTO business_schema VALUES (1,2)")
 
     @classmethod
-    def postgres(cls, dsn: str):
+    def postgres(cls, dsn: str, *, pool_size: int = 8, slow_quota: int = 2):
         if not dsn or not dsn.strip():
             raise ValueError("RESEARCH_DATABASE_URL is required.")
-        return cls(dsn=dsn)
+        return cls(dsn=dsn, pool_size=pool_size, slow_quota=slow_quota)
+
+    @staticmethod
+    def _upgrade_scheduler(db: Connection) -> None:
+        # Derive the lane for existing rows and legacy imports as well as new tasks.
+        mode = "payload::jsonb ->> 'mode'" if db.postgres else "json_extract(payload, '$.mode')"
+        lane = f"CASE WHEN kind='ingest' THEN 'ingest' WHEN {mode} IN ('agent','research') THEN 'slow' ELSE 'fast' END"
+        storage = "STORED" if db.postgres else "VIRTUAL"
+        columns = {"lane": f"TEXT GENERATED ALWAYS AS ({lane}) {storage}", "leased_by": "TEXT",
+                   "lease_expires_at": "TIMESTAMPTZ" if db.postgres else "TEXT"}
+        if db.postgres:
+            # Avoid AccessExclusiveLock on every process startup after the initial upgrade.
+            existing = {row["attname"] for row in db.execute(
+                "SELECT attname FROM pg_attribute WHERE attrelid='tasks'::regclass AND NOT attisdropped")}
+        else:
+            existing = {row["name"] for row in db.execute("PRAGMA table_xinfo(tasks)")}
+        for name, definition in columns.items():
+            if name not in existing:
+                db.execute(f"ALTER TABLE tasks ADD COLUMN {name} {definition}")
+        db.execute("CREATE INDEX IF NOT EXISTS tasks_lane_queue ON tasks(lane,created_at,id) WHERE status='queued'")
+        db.execute("CREATE INDEX IF NOT EXISTS tasks_expired ON tasks(lease_expires_at) WHERE status='running'")
+        db.execute("""CREATE INDEX IF NOT EXISTS tasks_owner_pending ON tasks(owner_id,lane)
+                      WHERE status IN ('queued','running')""")
+
+    def close(self) -> None:
+        if self.pool is not None:
+            self.pool.close()
 
     @contextmanager
     def connection(self, *, write: bool = False):
-        if self.dsn is not None:
-            with psycopg.connect(self.dsn, row_factory=dict_row) as db:
+        if self.pool is not None:
+            with self.pool.connection() as db:
                 if not write:
                     db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-                yield Connection(db, postgres=True, write=write)
-            return
-        db = sqlite3.connect(self.path, timeout=8, isolation_level=None)
-        db.row_factory = sqlite3.Row
-        try:
-            db.execute("PRAGMA foreign_keys=ON")
-            db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
-            yield Connection(db, postgres=False, write=write)
-            db.commit()
-        finally:
-            db.close()
+                transaction = Connection(db, postgres=True, write=write)
+                yield transaction
+        else:
+            with closing(sqlite3.connect(self.path, timeout=8, isolation_level=None)) as db:
+                db.row_factory = sqlite3.Row
+                db.execute("PRAGMA foreign_keys=ON")
+                db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+                transaction = Connection(db, postgres=False, write=write)
+                yield transaction
+                db.commit()
+        if self.notify_event is not None:
+            for task_id in transaction.changed_tasks:
+                self.notify_event(task_id)
 
     @staticmethod
     def _bind_library(db, namespace: str) -> None:

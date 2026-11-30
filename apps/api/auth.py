@@ -38,6 +38,11 @@ def owned_task(request: Request, task_id: Identifier, user: User) -> dict:
 OwnedTask = Annotated[dict, Depends(owned_task)]
 
 
+def limit_sign_in(request: Request) -> None:
+    peer = request.client.host if request.client else "unknown"
+    request.app.state.rate_limiter.check("auth", peer)
+
+
 def auth_router(store, library) -> APIRouter:
     router = APIRouter(prefix="/api/auth")
 
@@ -47,16 +52,16 @@ def auth_router(store, library) -> APIRouter:
         )
         return {"user": user}
 
-    @router.post("/register", status_code=201)
+    @router.post("/register", status_code=201, dependencies=[Depends(limit_sign_in)])
     def register(body: Credentials, request: Request, response: Response):
         user = store.register_user(body.username, body.password)
         return signed_in(request, response, user, store.issue_session(user["id"]))
 
-    @router.post("/login")
+    @router.post("/login", dependencies=[Depends(limit_sign_in)])
     def login(body: Credentials, request: Request, response: Response):
         return signed_in(request, response, *store.login_user(body.username, body.password))
 
-    @router.post("/demo")
+    @router.post("/demo", dependencies=[Depends(limit_sign_in)])
     def demo(request: Request, response: Response):
         library.ensure_demo_knowledge_base()
         return signed_in(request, response, *store.demo_session())

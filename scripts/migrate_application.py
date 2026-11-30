@@ -124,7 +124,11 @@ def migrate(source: Path, target: Path, dsn: str, *, username: str, public_demo:
     source, target = source.resolve(strict=True), target.absolute()
     if target.resolve().is_relative_to(source):
         raise BackupError("目标必须是源目录之外的全新目录。")
-    store = TaskStore.postgres(dsn)
+    with closing(TaskStore.postgres(dsn)) as store:
+        return _migrate(store, source, target, username, public_demo)
+
+
+def _migrate(store, source, target, username, public_demo):
     if target.exists() or target.is_symlink():
         return finish_publication(store, source, target, username, public_demo, verify=True)
     with workbench_lock(source), new_directory(target) as pending:
@@ -184,7 +188,8 @@ def main():
     try:
         if args.create_owner:
             from getpass import getpass
-            TaskStore.postgres(dsn).register_user(args.owner, getpass("新账号密码："))
+            with closing(TaskStore.postgres(dsn)) as store:
+                store.register_user(args.owner, getpass("新账号密码："))
         counts = migrate(args.source, args.target, dsn, username=args.owner, public_demo=args.public_demo)
     except (BackupError, TaskError) as error:
         parser.exit(1, f"{error}\n")

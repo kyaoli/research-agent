@@ -4,6 +4,7 @@ import asyncio
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from hashlib import sha256
 from time import monotonic
 
 import httpx
@@ -43,6 +44,7 @@ class FetchedPage:
 class DeepSeekWebProvider:
     def __init__(self, api_key: str, *, transport: httpx.AsyncBaseTransport | None = None, timeout: float = 12):
         self._api_key = api_key
+        self.cache_identity = sha256((PROVIDER_URL + "\0" + api_key).encode()).hexdigest()
         self._transport = transport
         self._timeout = timeout
 

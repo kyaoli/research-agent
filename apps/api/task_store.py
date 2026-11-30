@@ -2,6 +2,8 @@
 
 import json
 from collections.abc import Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
 from time import monotonic
 from uuid import uuid4
 
@@ -15,6 +17,22 @@ TASK_FIELDS = (
     "document_id", "conversation_id", "retry_of", "resume_of",
 )
 CHECKPOINT_SCHEMA = 1
+_execution_lease = ContextVar("execution_lease", default=None)
+
+
+class LeaseLost(TaskError):
+    def __init__(self):
+        super().__init__("LEASE_LOST", "此执行者的租约已失效。")
+
+
+@contextmanager
+def execution_lease(task_id: str, owner: str):
+    # asyncio.to_thread copies this context into each synchronous store operation.
+    token = _execution_lease.set((task_id, owner))
+    try:
+        yield
+    finally:
+        _execution_lease.reset(token)
 
 
 def encode(value) -> str:
@@ -165,7 +183,8 @@ class TaskStore(BusinessStore):
 
     @staticmethod
     def _row(db: Connection, task_id: str, owner_id: str | None = None):
-        sql = "SELECT * FROM tasks WHERE id=?"
+        live = "(lease_expires_at IS NULL OR lease_expires_at > clock_timestamp())" if db.postgres else "1"
+        sql = f"SELECT *, {live} AS lease_live FROM tasks WHERE id=?"
         params = (task_id,)
         if owner_id is not None:
             sql += " AND owner_id=?"
@@ -173,6 +192,16 @@ class TaskStore(BusinessStore):
         row = db.execute(sql + db.for_update, params).fetchone()
         if row is None:
             raise TaskError("NOT_FOUND", "任务不存在。")
+        if db.for_update and row["lease_expires_at"] is not None:
+            # SELECT ... FOR UPDATE can evaluate its projection *before* waiting
+            # for a lock. Recheck the database clock after we own the row.
+            row["lease_live"] = db.execute(
+                "SELECT lease_expires_at > clock_timestamp() AS live FROM tasks WHERE id=?", (task_id,),
+            ).fetchone()["live"]
+        lease = _execution_lease.get()
+        if lease and lease[0] == task_id and row["status"] == "running":
+            if row["leased_by"] != lease[1] or not row["lease_live"]:
+                raise LeaseLost()
         return row
 
     def _insert_task(
@@ -181,6 +210,14 @@ class TaskStore(BusinessStore):
         request_key: str | None = None, retry_of: str | None = None, resume_of: str | None = None,
     ) -> dict:
         task_id, created = uuid4().hex, now()
+        if db.postgres and kind == "answer" and payload.get("mode") in {"agent", "research"}:
+            # Different conversations can submit for the same owner concurrently.
+            # Serialize admission only for this owner, after idempotency checks.
+            db.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 1))", (owner_id,))
+            active = db.execute("""SELECT COUNT(*) AS n FROM tasks
+                WHERE owner_id=? AND lane='slow' AND status IN ('queued','running')""", (owner_id,)).fetchone()
+            if active["n"] >= self.slow_quota:
+                raise TaskError("RATE_LIMITED", "此账号的查证或深研在途任务已达上限，请稍后重试。")
         db.execute(
             """INSERT INTO tasks (id, knowledge_base_id, kind, status, stage, created_at, payload,
                    conversation_id, document_id, request_key, retry_of, resume_of, owner_id)
@@ -202,6 +239,7 @@ class TaskStore(BusinessStore):
                SELECT ?, COALESCE(MAX(seq), 0)+1, ?, ?, ? FROM run_events WHERE task_id=?""",
             (task_id, event_type, encode(data), now(), task_id),
         )
+        db.changed_tasks.add(task_id)
 
     def list_tasks(self, kb_id: str | None, *, owner_id: str = "demo") -> list[dict]:
         with self.connection() as db:
@@ -227,7 +265,7 @@ class TaskStore(BusinessStore):
             if payload.get("mode") != "research":
                 raise TaskError("NOT_FOUND", "研究任务不存在。")
             if writing:
-                if task["status"] != "running" or task["cancel_requested"]:
+                if task["status"] != "running" or task["cancel_requested"] or not task["lease_live"]:
                     raise TaskError("CANCELLED", "任务已取消。")
                 if deadline is not None and monotonic() >= deadline:
                     raise TaskError("DEADLINE_EXCEEDED", "研究已超过任务时限。")
@@ -290,20 +328,38 @@ class TaskStore(BusinessStore):
                 **work, "report": report,
             }
 
-    def claim(self, kind: str) -> dict | None:
+    def claim(self, lane: str, *, leased_by: str | None = None, lease_seconds: float = 30) -> dict | None:
+        # "answer" is retained for legacy offline callers; service loops select an exact lane.
+        if lane not in {"answer", "fast", "slow", "ingest"}:
+            raise ValueError("Unknown worker lane")
+        scope = "kind=?" if lane == "answer" else "lane=?"
         with self.connection(write=True) as db:
             task = db.execute(
-                """SELECT * FROM tasks WHERE kind=? AND status='queued' AND cancel_requested=0
-                   ORDER BY created_at LIMIT 1""" + (" FOR UPDATE SKIP LOCKED" if db.postgres else ""),
-                (kind,),
+                f"""SELECT * FROM tasks WHERE {scope} AND status='queued' AND cancel_requested=0
+                    ORDER BY created_at,id LIMIT 1""" + (" FOR UPDATE SKIP LOCKED" if db.postgres else ""),
+                (lane,),
             ).fetchone()
             if task is None:
                 return None
             task_id = task["id"]
-            stage = "indexing" if kind == "ingest" else "retrieving"
-            db.execute("UPDATE tasks SET status='running', stage=? WHERE id=?", (stage, task_id))
+            stage = "indexing" if task["kind"] == "ingest" else "retrieving"
+            if db.postgres:
+                db.execute("""UPDATE tasks SET status='running', stage=?, leased_by=?,
+                              lease_expires_at=clock_timestamp() + ? * interval '1 second' WHERE id=?""",
+                           (stage, leased_by or uuid4().hex, lease_seconds, task_id))
+            else:
+                db.execute("UPDATE tasks SET status='running', stage=? WHERE id=?", (stage, task_id))
             self._event(db, task_id, "progress", {"stage": stage})
-            return {**public_task(self._row(db, task_id)), "payload": json.loads(task["payload"])}
+            return {**public_task(self._row(db, task_id)), "payload": json.loads(task["payload"]),
+                    "owner_id": task["owner_id"]}
+
+    def renew(self, task_id: str, owner: str, seconds: float) -> bool:
+        with self.connection(write=True) as db:
+            db.execute("SELECT id FROM tasks WHERE id=?" + db.for_update, (task_id,))
+            renewed = db.execute("""UPDATE tasks SET lease_expires_at=clock_timestamp() + ? * interval '1 second'
+                WHERE id=? AND leased_by=? AND status='running' AND lease_expires_at > clock_timestamp()""",
+                                 (seconds, task_id, owner))
+            return renewed.rowcount == 1
 
     def events_after(self, task_id: str, after: int) -> tuple[list[dict], bool]:
         with self.connection() as db:
@@ -330,7 +386,7 @@ class TaskStore(BusinessStore):
         with self.connection(write=True) as db:
             task = self._row(db, task_id)
             payload = json.loads(task["payload"])
-            if task["status"] != "running" or task["cancel_requested"]:
+            if task["status"] != "running" or task["cancel_requested"] or not task["lease_live"]:
                 raise TaskError("CANCELLED", "任务已取消。")
             if task["resume_of"] and payload["frozen_document_ids"] != document_ids:
                 raise TaskError("CONFLICT", "续跑不能更改原任务的文档范围。")
@@ -345,7 +401,7 @@ class TaskStore(BusinessStore):
             payload = json.loads(task["payload"])
             if payload.get("mode") != "research":
                 raise TaskError("OUT_OF_SCOPE", "此任务没有研究模型许可。")
-            if task["status"] != "running" or task["cancel_requested"]:
+            if task["status"] != "running" or task["cancel_requested"] or not task["lease_live"]:
                 raise TaskError("CANCELLED", "任务已停止。")
             if monotonic() >= deadline:
                 raise TaskError("DEADLINE_EXCEEDED", "研究已超过任务时限。")
@@ -358,7 +414,7 @@ class TaskStore(BusinessStore):
     def tool_task_active(self, task_id: str) -> bool:
         with self.connection() as db:
             task = self._row(db, task_id)
-            return task["status"] == "running" and not task["cancel_requested"]
+            return task["status"] == "running" and not task["cancel_requested"] and bool(task["lease_live"])
 
     def record(self, task_id: str, event_type: str, data: dict, *, stage: str | None = None) -> None:
         with self.connection(write=True) as db:
@@ -383,7 +439,8 @@ class TaskStore(BusinessStore):
 
     def stop_requested(self, task_id: str) -> bool:
         with self.connection() as db:
-            return bool(self._row(db, task_id)["cancel_requested"])
+            task = self._row(db, task_id)
+            return bool(task["cancel_requested"]) or task["status"] in TERMINAL
 
     def unclaimed_cancellations(self) -> list[dict]:
         with self.connection() as db:
@@ -394,6 +451,36 @@ class TaskStore(BusinessStore):
         with self.connection() as db:
             tasks = db.execute("SELECT * FROM tasks WHERE status IN ('queued', 'running')")
             return [{**public_task(task), "payload": json.loads(task["payload"])} for task in tasks]
+
+    def recover_one(self, reconcile, interrupted: dict, cancelled: dict) -> bool:
+        """Hold one expired row through filesystem reconciliation and terminal commit."""
+        with self.connection(write=True) as db:
+            task = db.execute("""SELECT * FROM tasks WHERE
+                    (status='running' AND (lease_expires_at IS NULL OR lease_expires_at <= clock_timestamp()))
+                    OR (status='queued' AND cancel_requested=1)
+                ORDER BY created_at,id LIMIT 1 FOR UPDATE SKIP LOCKED""").fetchone()
+            if task is None:
+                return False
+            status, error = ("cancelled", cancelled) if task["cancel_requested"] else ("interrupted", interrupted)
+            self._settle(db, task, status, error, reconcile)
+            return True
+
+    def settle_stopped(self, task_id: str, status: str, error: dict, reconcile, cancelled: dict) -> None:
+        with self.connection(write=True) as db:
+            task = self._row(db, task_id)
+            if task["status"] in TERMINAL:
+                return
+            if task["cancel_requested"]:
+                status, error = "cancelled", cancelled
+            self._settle(db, task, status, error, reconcile)
+
+    def _settle(self, db, task, status, error, reconcile):
+        if task["kind"] == "ingest":
+            document = reconcile({**public_task(task), "payload": json.loads(task["payload"])}, status, error["message"])
+            if document is not None:
+                self._finalize(db, task, "succeeded", result=document)
+                return
+        self._finalize(db, task, status, error=error)
 
     def finish(
         self, task_id: str, status: str, *, result: dict | None = None, error: dict | None = None,
@@ -419,7 +506,7 @@ class TaskStore(BusinessStore):
     ) -> None:
         stage = "completed" if status == "succeeded" else status
         db.execute(
-            "UPDATE tasks SET status=?, stage=?, error=?, result=? WHERE id=?",
+            "UPDATE tasks SET status=?, stage=?, error=?, result=?, leased_by=NULL, lease_expires_at=NULL WHERE id=?",
             (status, stage, encode(error) if error else None, encode(result) if result is not None else None, task["id"]),
         )
         if status == "succeeded" and task["kind"] == "answer":

@@ -17,7 +17,8 @@ def test_client_cancellation_keeps_cpu_search_permit_until_worker_exits():
         def require_knowledge_base(self, kb, owner_id):
             assert (kb, owner_id) == ("allowed", "reader")
 
-        def search(self, kb, query, document_ids, limit, *, authorized_document_ids):
+        def search(self, kb, query, document_ids, limit, *, authorized_document_ids, owner_id):
+            assert owner_id == "reader"
             calls.append(query)
             entered.set()
             assert release.wait(5)

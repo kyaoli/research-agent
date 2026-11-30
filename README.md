@@ -63,7 +63,7 @@ Python 负责文档解析、混合检索、证据管理与主运行时（默认 
 ### 环境要求
 
 - Linux x86_64、Python 3.12（`uv`）、Node.js 22.19+（`npm`）
-- Docker Compose（PostgreSQL 业务库与 Qdrant 向量库）
+- Docker Compose（PostgreSQL 16、Qdrant、Redis 7）
 
 ### 1. 安装依赖与构建前端
 
@@ -82,10 +82,11 @@ npm run build --prefix apps/web
 cp .env.example .env
 ```
 
-将 `RESEARCH_BIND_HOST` 设为本机 `tailscale ip -4` 的结果，为 Qdrant 和 PostgreSQL 分别生成随机凭据。将 `RESEARCH_POSTGRES_PASSWORD` 设为随机十六进制字符串，并在同一份 `.env` 填写如下连接串，替换尖括号中的值。
+将 `RESEARCH_BIND_HOST` 设为本机 `tailscale ip -4` 的结果，为 Qdrant、PostgreSQL 和 Redis 分别生成随机凭据。将 `RESEARCH_POSTGRES_PASSWORD` 与 `RESEARCH_REDIS_PASSWORD` 分别设为随机十六进制字符串，在同一份 `.env` 填写对应连接串。
 
 ```dotenv
 RESEARCH_DATABASE_URL=postgresql://research_agent:<同一数据库密码>@<Tailscale IPv4>:18113/research_agent
+RESEARCH_REDIS_URL=redis://:<Redis 密码>@<Tailscale IPv4>:18128/0
 ```
 
 已有单用户数据时，先按阶段验收文档迁移，再启动新版。[迁移与验收](docs/postgres-tenancy.md)
@@ -93,13 +94,24 @@ RESEARCH_DATABASE_URL=postgresql://research_agent:<同一数据库密码>@<Tails
 ### 3. 启动服务
 
 ```bash
-# 启动 Qdrant（18112）和 PostgreSQL（默认 18113，可配置）
+# 启动 Qdrant（18112）、PostgreSQL（默认 18113）和 Redis（默认 18128）
 mkdir -p data/stage1/qdrant
 docker compose --project-directory . --env-file .env -f deploy/compose.yaml up -d
 
 # 启动 Web 工作台与 API（默认端口 18111）
 python3 scripts/stage1.py serve
 ```
+
+独立部署可在不同终端运行以下命令。两个 API 和各 Worker 共用根目录配置、业务库、检索目录与向量集合。
+
+```bash
+.venv/bin/python -m apps.api.stage1 api --port 18111
+.venv/bin/python -m apps.api.stage1 api --port 18121
+.venv/bin/python -m apps.api.stage1 worker --fast-workers 2 --slow-workers 0 --ingest-workers 1
+.venv/bin/python -m apps.api.stage1 worker --fast-workers 0 --slow-workers 2 --ingest-workers 0
+```
+
+车道容量、租约恢复、Redis 降级与故障验收见[阶段 2 技术验收](docs/stage2-workers-redis.md)。
 
 启动后在浏览器打开 `http://<RESEARCH_BIND_HOST>:18111/`，注册、登录或点击「一键体验 Demo」后即可**创建资料库 → 上传文档 → 等待可检索 → 选择模式提问 → 点击引用核对原文**。
 

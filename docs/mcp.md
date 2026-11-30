@@ -63,7 +63,7 @@ RESEARCH_MCP_ALLOW_WEB=false
 
 业务结果在 `structuredContent` 中，同时提供等价的 JSON 文本。`status` 取 `ok`、`empty`、`partial` 或 `error`。检查 `truncated`、`degraded` 和 `next_cursor` 可区分截断、降级与可继续分页。每份结构化结果的紧凑 UTF-8 JSON 上限为 32,000 字节，传输包还包含兼容文本与协议字段。普通错误置 `isError=true`，`error` 含 `code`、固定消息和 `retryable`。常见代码有 `OUT_OF_SCOPE`、`INVALID_ARGUMENT`、`WEB_DISABLED`、`RESPONSE_TOO_LARGE` 和 `RATE_LIMITED`。未知工具使用 JSON-RPC `-32602`。超限补读可缩小 `limit`。
 
-每进程每滚动 60 秒最多接受 120 次已知工具调用，同时最多执行一次 CPU 文档检索。忙时客户端可稍后重试。HTTP 请求体最多 64 KiB，最多 64 个并存会话，空闲 30 分钟回收。
+同一检索目录下，绑定到同一工作台用户的 MCP 实例，通过 `RESEARCH_REDIS_URL` 共享一个滚动 60 秒的额度。`RESEARCH_RATE_MCP` 默认 120。HTTP 在验证 Host、Origin 和 Bearer 后，对每次 POST 计数，包括初始化和工具调用。超限返回 HTTP 429，`Retry-After` 是再次尝试前需等待的整秒数。stdio 对已知工具调用计数，超限时在工具结果中返回 `RATE_LIMITED`。Redis 未配置或不可达时，各进程使用各自的内存窗口。每进程同时最多执行一次 CPU 文档检索。HTTP 请求体最多 64 KiB，最多 64 个并存会话，空闲 30 分钟回收。
 
 ## 显式授权网页访问
 

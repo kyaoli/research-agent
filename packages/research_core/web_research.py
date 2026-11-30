@@ -17,6 +17,7 @@ from pydantic import ValidationError
 from .contracts import ContractModel, Locator, SourceReadRequest
 from .documents import _split_text, _text_chunks
 from .library_index import focus_index
+from .shared_cache import SharedCache, fingerprint
 from .web_provider import DeepSeekWebProvider, WebError
 from .web_urls import PublicURL, domain_matches, public_hostname, public_url
 
@@ -110,8 +111,15 @@ class WebReadResult(ContractModel):
     reused: bool = False
 
 
+class CachedPage(ContractModel):
+    title: str
+    markdown: str
+    fetched_at: datetime
+
+
 class WebResearch:
-    def __init__(self, data_dir: Path, provider: DeepSeekWebProvider):
+    def __init__(self, data_dir: Path, provider: DeepSeekWebProvider, *, cache: SharedCache | None = None):
+        self.cache = cache
         directory = Path(data_dir)
         directory.mkdir(parents=True, exist_ok=True)
         self.db_path = directory / "web.sqlite"
@@ -166,7 +174,7 @@ class WebResearch:
     async def fetch(
         self, task_id: str, *, scope: WebScope, candidate_id: str | None = None, url: str | None = None,
         explicit_urls: Sequence[str] = (), query: str | None = None, deadline: float | None = None,
-        before_fetch: Callable[[str], None] | None = None,
+        owner_id: str | None = None, before_fetch: Callable[[str], None] | None = None,
         reuse_snapshot: Callable[[str, str | None], WebReadResult | None] | None = None,
     ) -> WebReadResult:
         request = _read_request(None, 3, query)
@@ -199,8 +207,8 @@ class WebResearch:
             raise WebError("OUT_OF_SCOPE", "网页没有符合本次日期限制的发布时间，请先搜索并核对日期。")
         if before_fetch is not None:
             before_fetch(target.canonical)
-        page = await self._provider.fetch(target.canonical, deadline=deadline)
-        fetched_at = datetime.now(UTC)
+        page = await self._fetch_page(target, scope, owner_id or task_id, deadline)
+        fetched_at = page.fetched_at
         raw_title = page.title
         title = (raw_title.strip() or target.hostname)[:256]
         markdown = page.markdown
@@ -233,6 +241,32 @@ class WebResearch:
             start = focus_index([item[0] for item in paragraphs], request.query) if request.query else 0
             _check_deadline(deadline)
         return _page_of_evidence(row, paragraphs, start, request.limit)
+
+    async def _fetch_page(
+        self, target: PublicURL, scope: WebScope, owner: str, deadline: float | None,
+    ) -> CachedPage:
+        async def fetch() -> CachedPage:
+            page = await self._provider.fetch(target.canonical, deadline=deadline)
+            return CachedPage(title=page.title, markdown=page.markdown, fetched_at=datetime.now(UTC))
+
+        if self.cache is None:
+            return await fetch()
+        scope_id = fingerprint(
+            owner, target.canonical, sorted(scope.domains), str(scope.date_from), str(scope.date_to),
+            self._provider.cache_identity,
+        )
+        key = f"{self.cache.prefix}:web:{scope_id}"
+        async with self.cache.async_slot(key, ttl=120, deadline=deadline) as slot:
+            _check_deadline(deadline)
+            if slot.value is not None:
+                try:
+                    return CachedPage.model_validate_json(slot.value)
+                except ValidationError:
+                    pass
+            page = await fetch()
+            if slot.owns_lock:
+                slot.publish = page.model_dump_json()
+            return page
 
     def reuse_for_retry(
         self, task_id: str, ancestors: Sequence[str], canonical_url: str, *, scope: WebScope,

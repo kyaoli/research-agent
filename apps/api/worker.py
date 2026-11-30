@@ -2,12 +2,18 @@
 
 import asyncio
 import json
+import logging
+import math
 import os
 import signal
 import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
+from uuid import uuid4
+
+import psycopg
+from psycopg_pool import PoolClosed
 
 from research_core import Library, LibraryError
 
@@ -16,7 +22,7 @@ from research_core.research import (
     RESEARCH_MODELS, RESEARCH_SECONDS, RESEARCH_TOOLS, covers_research_notes, matching_report_references,
     partial_report, valid_report_structure,
 )
-from .task_store import TaskError, TaskStore, encode, notebook_observation
+from .task_store import LeaseLost, TaskError, TaskStore, encode, execution_lease, notebook_observation
 
 
 REFUSAL = "现有资料不足以回答这个问题。"
@@ -42,7 +48,30 @@ MODEL_ERRORS = {
     "INVALID_CITATION": "模型生成的报告使用了缺失或无效的引用。",
 }
 INTERRUPTED = {"code": "INTERRUPTED", "message": "应用重启时任务尚未完成，可以重新提交。"}
+EXPIRED = {"code": "INTERRUPTED", "message": "执行者租约过期，已保存的研究记录可供重试或续跑。"}
 CANCELLED = {"code": "CANCELLED", "message": "任务已取消。"}
+
+
+async def supervise_database_loop(operation, *args) -> None:
+    """Restart a scheduling loop after connectivity/transaction contention clears."""
+    delay = 0.5
+    while True:
+        started = time.monotonic()
+        try:
+            await operation(*args)
+            return
+        except psycopg.OperationalError as error:
+            code = error.sqlstate or ""
+            transient = (not code or code.startswith(("08", "40", "53"))
+                         or code in {"55P03", "57014", "57P01", "57P02", "57P03"})
+            if isinstance(error, PoolClosed) or not transient:
+                raise
+            if time.monotonic() - started > 30:
+                delay = 0.5
+            logging.getLogger(__name__).warning("Worker database operation %s unavailable (%s), retry in %.1fs",
+                                                operation.__name__, code or type(error).__name__, delay)
+            await asyncio.sleep(delay)
+            delay = min(8, delay * 2)
 
 
 def public_record(record) -> dict:
@@ -67,6 +96,10 @@ class TaskWorker:
         self.ingest_timeout = ingest_timeout
         self.agent_tools = agent_tools
         self.bridge_base_url = bridge_base_url
+        self.lease_seconds = float(env.get("RESEARCH_LEASE_SECONDS", 30))
+        self.heartbeat_seconds = float(env.get("RESEARCH_HEARTBEAT_SECONDS", self.lease_seconds / 3))
+        if not (math.isfinite(self.lease_seconds) and 0 < self.heartbeat_seconds < self.lease_seconds):
+            raise ValueError("Heartbeat must be positive and shorter than the finite worker lease.")
         self.runner = (env.get("RESEARCH_RUNNER") or "langgraph").strip()
         if self.runner not in {"langgraph", "pi"}:
             raise ValueError("RESEARCH_RUNNER must be langgraph or pi.")
@@ -78,13 +111,12 @@ class TaskWorker:
         return ["node", "--disable-warning=ExperimentalWarning", str(script)]
 
     def recover(self) -> None:
-        for task in self.store.recoverable_tasks():
-            if task["kind"] == "ingest":
-                doc = self._reconcile_ingest(task, "interrupted", INTERRUPTED["message"])
-                if doc is not None:
-                    self.store.finish(task["id"], "succeeded", result=doc, already_published=True)
-                    continue
-            self.store.finish(task["id"], "interrupted", error=INTERRUPTED)
+        if self.store.dsn is None:
+            # Offline single-process fixtures retain the original restart semantics.
+            for task in self.store.recoverable_tasks():
+                self.finish_stopped(task, "interrupted", INTERRUPTED)
+        else:
+            self.recover_expired()
 
         # Registration and queue creation have separate owners. An upload whose
         # request died between those writes remains visible and can be retried.
@@ -93,38 +125,85 @@ class TaskWorker:
                 if doc.status in {"queued", "processing"} and self.store.last_ingest(doc.id) is None:
                     self.library.mark_ingest_stopped(doc.id, "interrupted", message=INTERRUPTED["message"])
 
-    async def run(self, kind: str) -> None:
+    def recover_expired(self):
+        while self.store.recover_one(self._reconcile_ingest, EXPIRED, CANCELLED):
+            pass
+
+    async def maintain(self) -> None:
+        await supervise_database_loop(self._maintain)
+
+    async def _maintain(self) -> None:
+        while True:
+            await asyncio.to_thread(self.recover_expired)
+            await asyncio.sleep(min(self.heartbeat_seconds, 2))
+
+    async def run(self, lane: str) -> None:
+        await supervise_database_loop(self._run_lane, lane)
+
+    async def _run_lane(self, lane: str) -> None:
+        owner = f"{os.getpid()}:{lane}:{uuid4().hex}"
         next_cleanup = 0.0
         while True:
-            if kind == "ingest":
+            if self.store.dsn is None and lane == "ingest":
                 for stopped in await asyncio.to_thread(self.store.unclaimed_cancellations):
                     await asyncio.to_thread(self.finish_stopped, stopped, "cancelled", CANCELLED)
-            task = await asyncio.to_thread(self.store.claim, kind)
+            task = await asyncio.to_thread(self.store.claim, lane, leased_by=owner, lease_seconds=self.lease_seconds)
             if task is None:
-                if kind == "ingest" and time.monotonic() >= next_cleanup:
+                if lane == "ingest" and time.monotonic() >= next_cleanup:
                     await self.clean_up_vectors()
                     next_cleanup = time.monotonic() + 30
                 await asyncio.sleep(0.25)
                 continue
+            if self.store.dsn is None:
+                await self.execute(task)
+            else:
+                with execution_lease(task["id"], owner):
+                    work = asyncio.create_task(self.execute(task))
+                    pulse = asyncio.create_task(self.heartbeat(task["id"], owner))
+                    try:
+                        done, _ = await asyncio.wait((work, pulse), return_when=asyncio.FIRST_COMPLETED)
+                        for finished in done:
+                            finished.result()
+                    except LeaseLost:
+                        # The reaper owns reconciliation after expiry. A stale worker
+                        # must neither fail nor requeue the task.
+                        pass
+                    finally:
+                        work.cancel()
+                        pulse.cancel()
+                        await asyncio.gather(work, pulse, return_exceptions=True)
+
+    async def heartbeat(self, task_id: str, owner: str) -> None:
+        while True:
+            await asyncio.sleep(self.heartbeat_seconds)
             try:
-                if kind == "ingest":
-                    await self.ingest(task)
-                elif task["payload"].get("mode") in {"agent", "research"}:
-                    await self.research(task)
-                else:
-                    await self.answer(task)
-            except asyncio.CancelledError:
-                raise
-            except (TaskError, LibraryError) as error:
-                status = "cancelled" if error.code == "CANCELLED" else "failed"
-                await asyncio.to_thread(
-                    self.finish_stopped, task, status, {"code": error.code, "message": error.message},
+                renewed = await asyncio.wait_for(
+                    asyncio.to_thread(self.store.renew, task_id, owner, self.lease_seconds),
+                    self.lease_seconds - self.heartbeat_seconds,
                 )
-            except Exception:
-                await asyncio.to_thread(
-                    self.finish_stopped, task, "failed",
-                    {"code": "TASK_FAILED", "message": "任务执行失败，可以在任务面板重试。"},
-                )
+            except TimeoutError:
+                raise LeaseLost() from None
+            if not renewed:
+                raise LeaseLost()
+
+    async def execute(self, task: dict) -> None:
+        try:
+            if task["kind"] == "ingest":
+                await self.ingest(task)
+            elif task["payload"].get("mode") in {"agent", "research"}:
+                await self.research(task)
+            else:
+                await self.answer(task)
+        except (LeaseLost, psycopg.Error):
+            # A lost commit acknowledgement has an unknown outcome. Stop the
+            # execution and let the reaper observe the durable publication state.
+            raise
+        except (TaskError, LibraryError) as error:
+            status = "cancelled" if error.code == "CANCELLED" else "failed"
+            await asyncio.to_thread(self.finish_stopped, task, status, {"code": error.code, "message": error.message})
+        except Exception:
+            await asyncio.to_thread(self.finish_stopped, task, "failed",
+                                    {"code": "TASK_FAILED", "message": "任务执行失败，可以在任务面板重试。"})
 
     async def clean_up_vectors(self) -> None:
         try:
@@ -147,14 +226,7 @@ class TaskWorker:
         return None
 
     def finish_stopped(self, task: dict, status: str, error: dict) -> None:
-        if status == "failed" and self.store.stop_requested(task["id"]):
-            status, error = "cancelled", CANCELLED
-        if task["kind"] == "ingest":
-            result = self._reconcile_ingest(task, status, error["message"])
-            if result is not None:
-                self.store.finish(task["id"], "succeeded", result=result, already_published=True)
-                return
-        self.store.finish(task["id"], status, error=error)
+        self.store.settle_stopped(task["id"], status, error, self._reconcile_ingest, CANCELLED)
 
     async def ensure_active(self, task_id: str) -> None:
         if await asyncio.to_thread(self.store.stop_requested, task_id):
@@ -199,6 +271,7 @@ class TaskWorker:
         await self.ensure_active(task_id)
         search = await asyncio.to_thread(
             self.library.search, task["knowledge_base_id"], question, payload["document_ids"], 8,
+            owner_id=task.get("owner_id"),
         )
         retrieval_ms = elapsed(started)
         await self.ensure_active(task_id)
@@ -526,7 +599,11 @@ async def terminate(process: asyncio.subprocess.Process, *, on_event=None) -> No
                 if isinstance(event, dict) and event.get("type") in {
                     "model.started", "model.completed", "tool.started", "tool.completed",
                 }:
-                    await on_event(event)
+                    try:
+                        await on_event(event)
+                    except (LeaseLost, psycopg.Error):
+                        # Discard stale accounting but keep draining/reaping the child.
+                        continue
         await process.wait()
 
     if process.returncode is None:

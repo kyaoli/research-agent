@@ -15,12 +15,13 @@ from typing import BinaryIO, Literal
 from uuid import uuid4
 
 from dotenv import dotenv_values
-from pydantic import ValidationError
+from pydantic import Field, FiniteFloat, ValidationError
 
 from .contracts import ContractModel, Evidence, SearchRequest, SearchResult, SourceReadRequest
 from .documents import DOCUMENT_FORMATS, ParsedDocument, parse_snapshot
 from .library_index import QdrantIndex, focus_index, lexical_query, lexical_terms, reciprocal_ranks
 from .library_tenancy import DEMO_OWNER_ID, Visibility, upgrade_legacy_ownership
+from .shared_cache import SharedCache, fingerprint
 from .search import (
     MINILM_RERANKER, BgeSmallZhEmbedder, CpuCrossEncoder, PassageReranker, TextEmbedder,
     configured_embedder, configured_path, configured_threshold, rerank_order,
@@ -76,6 +77,19 @@ class LibrarySearchResult(SearchResult):
     degraded: bool
 
 
+class CachedRanking(ContractModel):
+    matches: list[tuple[str, FiniteFloat]] = Field(max_length=8)
+    truncated: bool
+
+
+def _model_identity(model) -> tuple:
+    implementation = type(model)
+    return (
+        implementation.__module__, implementation.__qualname__, getattr(model, "model_name", None),
+        str(getattr(model, "model_path", None)), getattr(model, "query_instruction", None),
+    )
+
+
 class DocumentReadResult(ContractModel):
     evidence: list[Evidence]
     truncated: bool
@@ -95,6 +109,7 @@ class Library:
         score_threshold: float | None = 0.55,
         reranker: PassageReranker | None = None,
         rerank_depth: int = 12,
+        redis_url: str | None = None,
     ) -> None:
         if not 1 <= rerank_depth <= _CANDIDATE_COUNT:
             raise ValueError(f"rerank_depth must be between 1 and {_CANDIDATE_COUNT}")
@@ -125,6 +140,8 @@ class Library:
                     "或在独立的 RESEARCH_DATA_DIR 和 RESEARCH_QDRANT_COLLECTION 中用新模型重新入库。",
                 )
             self.namespace = profile["namespace"]
+            self.cache = SharedCache(redis_url, self.namespace) if redis_url else None
+            self._index_profile = (qdrant_url, collection, score_threshold)
             self._vectors = QdrantIndex(qdrant_url, qdrant_api_key, collection, self.namespace,
                                         score_threshold=score_threshold)
 
@@ -155,6 +172,7 @@ class Library:
                 collection=values.get("RESEARCH_QDRANT_COLLECTION") or "research_stage1",
                 embedder=embedder, score_threshold=configured_threshold(values), reranker=reranker,
                 rerank_depth=int(values.get("RESEARCH_RERANK_DEPTH") or "12"),
+                redis_url=values.get("RESEARCH_REDIS_URL"),
                 rapidocr_model_dir=configured_path(root, values, "RESEARCH_RAPIDOCR_MODEL_DIR"),
             )
         except ValueError as exc:
@@ -402,6 +420,12 @@ class Library:
             db.execute("BEGIN IMMEDIATE")
             row = _document_row(db, document_id)
             pending = row["pending_generation"]
+            if attempt_id is not None:
+                # Recovery may beat a paused ingest child to its very first SQLite
+                # transaction. Reserve the attempt as unpublished so it cannot start later.
+                db.execute("""INSERT INTO core_generations(id,document_id,attempt_id) VALUES (?,?,?)
+                              ON CONFLICT(document_id,attempt_id) DO NOTHING""",
+                           (str(uuid4()), document_id, attempt_id))
             if pending is not None:
                 pending_attempt = db.execute("SELECT attempt_id FROM core_generations WHERE id = ?", (pending,)).fetchone()[0]
                 if attempt_id is not None and pending_attempt != attempt_id:
@@ -450,7 +474,7 @@ class Library:
 
     def search(
         self, knowledge_base_id: str, query: str, document_ids: Sequence[str] = (), limit: int = 8,
-        *, authorized_document_ids: Collection[str] | None = None,
+        *, authorized_document_ids: Collection[str] | None = None, owner_id: str | None = None,
     ) -> LibrarySearchResult:
         if isinstance(document_ids, str):
             raise LibraryError("INVALID_ARGUMENT", "文档范围必须为文档 ID 列表。")
@@ -459,10 +483,11 @@ class Library:
         except (ValidationError, TypeError):
             raise LibraryError("INVALID_ARGUMENT", "查询或文档范围不符合要求。") from None
 
-        match = lexical_query(request.query)
         with self._connection() as db:
             db.execute("BEGIN")
-            _knowledge_base(db, knowledge_base_id)
+            kb = _knowledge_base(db, knowledge_base_id)
+            if owner_id is not None and kb["visibility"] != "public_demo" and kb["owner_id"] != owner_id:
+                raise LibraryError("NOT_FOUND", "资料库不存在。")
             scope = set(request.document_ids)
             documents = db.execute(
                 "SELECT id, active_generation FROM core_documents WHERE knowledge_base_id = ? AND status != 'deleted'",
@@ -475,10 +500,44 @@ class Library:
                 raise LibraryError("OUT_OF_SCOPE", "所选文档不在当前检索范围内。")
             generations = [row["active_generation"] for row in documents
                            if row["active_generation"] and (not scope or row["id"] in scope)]
-            lexical = _lexical_candidates(db, match, generations) if match and generations else []
         if not generations:
             return LibrarySearchResult(query=request.query, results=[], truncated=False, degraded=False)
 
+        if self.cache is None:
+            return self._search_generations(knowledge_base_id, generations, request)
+
+        generation_id = generations[0] if len(generations) == 1 else fingerprint(sorted(generations))
+        parameters = fingerprint(
+            kb["owner_id"], owner_id, self._index_profile, _model_identity(self._embedder),
+            _model_identity(self._reranker), self._rerank_depth, request.query, request.limit,
+        )
+        key = f"{self.cache.prefix}:search:{knowledge_base_id}:{generation_id}:{parameters}"
+        with self.cache.slot(key, ttl=300) as slot:
+            if slot.value is not None:
+                try:
+                    ranking = CachedRanking.model_validate_json(slot.value)
+                except ValidationError:
+                    ranking = None
+                if ranking is not None:
+                    # A hit carries no document body. Recheck active membership
+                    # after waiting for Redis or another worker's inference.
+                    with self._connection() as db:
+                        valid = _active_candidates(db, knowledge_base_id, generations, [eid for eid, _ in ranking.matches])
+                    results = [Evidence.model_validate_json(valid[eid]).model_copy(update={"score": score})
+                               for eid, score in ranking.matches if eid in valid]
+                    return LibrarySearchResult(query=request.query, results=results,
+                                               truncated=ranking.truncated, degraded=False)
+
+            result = self._search_generations(knowledge_base_id, generations, request)
+            if slot.owns_lock and not result.degraded:
+                slot.publish = CachedRanking(matches=[(item.evidence_id, item.score) for item in result.results],
+                                             truncated=result.truncated).model_dump_json()
+            return result
+
+    def _search_generations(self, knowledge_base_id: str, generations: list[str], request: SearchRequest) -> LibrarySearchResult:
+        match = lexical_query(request.query)
+        with self._connection() as db:
+            lexical = _lexical_candidates(db, match, generations) if match else []
         degraded = False
         try:
             vector = self._embedder.embed_query(request.query).tolist()
@@ -506,7 +565,7 @@ class Library:
             with self._connection() as db:
                 active = _active_candidates(db, knowledge_base_id, generations, [item.evidence_id for item in results])
             results = [item for item in results if item.evidence_id in active]
-        return LibrarySearchResult(query=request.query, results=results[:limit], truncated=len(results) > limit,
+        return LibrarySearchResult(query=request.query, results=results[:request.limit], truncated=len(results) > request.limit,
                                    degraded=degraded)
 
     def read_source(

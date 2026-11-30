@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
+import os
 import re
 import sys
-from collections import deque
 from contextlib import asynccontextmanager, redirect_stdout
 from hmac import compare_digest
 from ipaddress import ip_address, ip_network
-from time import monotonic
 from uuid import uuid4
 
 from mcp import types
@@ -23,14 +23,15 @@ from starlette.responses import Response
 from starlette.routing import Route
 from starlette.types import Receive, Scope, Send
 
+from apps.rate_limit import RateExceeded, RateLimiter, rate_response
+
 from .service import TOOL_DESCRIPTIONS, TOOL_INPUTS, ResearchService, tool_error
 
 
 TAILNETS = (ip_network("100.64.0.0/10"), ip_network("fd7a:115c:a1e0::/48"))
-CALLS_PER_MINUTE = 120
 
 
-def create_server(service: ResearchService) -> Server:
+def create_server(service: ResearchService, *, stdio_rate: RateLimiter | None = None) -> Server:
     @asynccontextmanager
     async def lifespan(_server):
         # The SDK enters this context once per ServerSession (including stdio).
@@ -41,7 +42,6 @@ def create_server(service: ResearchService) -> Server:
             service.close_session(owner)
 
     server = Server("research-agent", version="0.1.0", lifespan=lifespan)
-    recent_calls: deque[float] = deque()
     tools = [
         types.Tool(
             name=name,
@@ -63,25 +63,22 @@ def create_server(service: ResearchService) -> Server:
     async def call_tool(request: types.CallToolRequest) -> types.ServerResult:
         if request.params.name not in TOOL_INPUTS:
             raise McpError(types.ErrorData(code=types.INVALID_PARAMS, message="Unknown tool."))
-        now = monotonic()
-        while recent_calls and recent_calls[0] <= now - 60:
-            recent_calls.popleft()
         try:
-            if len(recent_calls) >= CALLS_PER_MINUTE:
-                payload = tool_error("RATE_LIMITED", retryable=True)
-            else:
-                recent_calls.append(now)
-                payload = await service.call(
-                    request.params.name, request.params.arguments or {},
-                    owner=server.request_context.lifespan_context,
-                )
-            encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-            return types.ServerResult(types.CallToolResult(
-                content=[types.TextContent(type="text", text=encoded)],
-                structuredContent=payload, isError=payload["status"] == "error",
-            ))
+            if stdio_rate is not None:
+                await asyncio.to_thread(stdio_rate.check, "mcp", service.owner_id)
+            payload = await service.call(
+                request.params.name, request.params.arguments or {},
+                owner=server.request_context.lifespan_context,
+            )
+        except RateExceeded:
+            payload = tool_error("RATE_LIMITED", retryable=True)
         except Exception:
             raise McpError(types.ErrorData(code=types.INTERNAL_ERROR, message="Unable to complete tool call.")) from None
+        encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        return types.ServerResult(types.CallToolResult(
+            content=[types.TextContent(type="text", text=encoded)],
+            structuredContent=payload, isError=payload["status"] == "error",
+        ))
 
     # Preserve the protocol error for unknown tools and the service's structured
     # errors for invalid arguments. The convenience decorator flattens both.
@@ -90,18 +87,24 @@ def create_server(service: ResearchService) -> Server:
 
 
 async def run_stdio(service: ResearchService) -> None:
-    server = create_server(service)
-    async with stdio_server() as (read_stream, write_stream):
-        # The SDK now owns a dedicated UTF-8 writer. Business-library output goes to stderr.
-        with redirect_stdout(sys.stderr):
-            await server.run(read_stream, write_stream, server.create_initialization_options())
+    rate = RateLimiter(os.environ, service.library.namespace)
+    server = create_server(service, stdio_rate=rate)
+    try:
+        async with stdio_server() as (read_stream, write_stream):
+            # The SDK now owns a dedicated UTF-8 writer. Business-library output goes to stderr.
+            with redirect_stdout(sys.stderr):
+                await server.run(read_stream, write_stream, server.create_initialization_options())
+    finally:
+        rate.close()
 
 
 class _HttpEndpoint:
-    def __init__(self, manager: StreamableHTTPSessionManager, authority: str, token: str):
+    def __init__(self, manager: StreamableHTTPSessionManager, authority: str, token: str, rate, owner_id: str):
         self.manager = manager
         self.authority = authority
         self.token = token.encode("ascii")
+        self.rate = rate
+        self.owner_id = owner_id
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         headers = Headers(scope=scope)
@@ -113,6 +116,12 @@ class _HttpEndpoint:
             credentials = headers.getlist("authorization")
             scheme, _, token = credentials[0].partition(" ") if len(credentials) == 1 else ("", "", "")
             if scheme.lower() == "bearer" and compare_digest(token.encode("latin-1"), self.token):
+                if scope["method"] == "POST":
+                    try:
+                        await asyncio.to_thread(self.rate.check, "mcp", self.owner_id)
+                    except RateExceeded as error:
+                        response = rate_response(None, error)
+                        return await response(scope, receive, send)
                 await self.manager.handle_request(scope, receive, send)
                 return
             response = Response(status_code=401, headers={"WWW-Authenticate": "Bearer"})
@@ -138,12 +147,17 @@ def create_http_app(service: ResearchService, *, host: str, port: int, token: st
 
     authority = f"[{address}]:{port}" if address.version == 6 else f"{address}:{port}"
     manager = StreamableHTTPSessionManager(create_server(service), max_request_body_size=65536, max_sessions=64)
+    rate = RateLimiter(os.environ, service.library.namespace)
 
     @asynccontextmanager
     async def lifespan(_app):
-        async with manager.run():
-            yield
+        try:
+            async with manager.run():
+                yield
+        finally:
+            rate.close()
 
-    app = Starlette(routes=[Route("/mcp", _HttpEndpoint(manager, authority, token))], lifespan=lifespan)
+    endpoint = _HttpEndpoint(manager, authority, token, rate, service.owner_id)
+    app = Starlette(routes=[Route("/mcp", endpoint)], lifespan=lifespan)
     app.router.redirect_slashes = False
     return app

@@ -51,6 +51,7 @@ def main():
     output.mkdir(parents=True)
     collection = f"research_lifecycle_{identity}"
     env = {**config, "RESEARCH_BIND_HOST": host, "RESEARCH_APP_PORT": str(args.port),
+           "RESEARCH_LEASE_SECONDS": "3", "RESEARCH_HEARTBEAT_SECONDS": "0.5",
            "RESEARCH_DATA_DIR": str(output / "data"), "RESEARCH_QDRANT_COLLECTION": collection}
     result = {"data_directory": str(output / "data"), "checks": {}}
     server = None
@@ -119,7 +120,7 @@ def main():
             until(children_stopped, 10)
             result["checks"]["hard_kill_stops_parser_child"] = True
             server = start()
-            assert call("GET", f"/api/tasks/{task_id}")["status"] == "interrupted"
+            assert until(lambda: terminal(task_id))["status"] == "interrupted"
             assert document(doc_id)["status"] == "interrupted"
             result["checks"]["restart_marks_unfinished_task_and_document_interrupted"] = True
             retry = call("POST", f"/api/tasks/{task_id}/retry")
